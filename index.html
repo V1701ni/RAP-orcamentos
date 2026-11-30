@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -630,6 +629,49 @@ html.escuro .an-check .bola{border-color:#6B7891}
 html.escuro .an-mic.gravando{background:rgba(255,142,128,.16);color:#FF8E80;border-color:#5A3530}
 html.escuro .an-novo{border-color:#86ADFF;color:#86ADFF}
 html.escuro .nav-cont-notas{background:#C0392B}
+/* ordem de compra */
+.oc-lista{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.oc-item{display:flex;align-items:stretch;border:1px solid var(--linha);border-radius:12px;overflow:hidden;background:var(--branco)}
+.oc-abrir{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;text-align:left;padding:10px 12px}
+.oc-abrir:active{background:#F3F6FB}
+.oc-ic{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 13px Plex,sans-serif;letter-spacing:.5px}
+.oc-ic.pdf{background:#FBE7E4;color:#9B2C20}
+.oc-ic.img{background:#EAF1FD;color:var(--azul)}
+.oc-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
+.oc-txt b{color:var(--tinta);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.oc-txt small{color:var(--suave);font-size:13.5px}
+.oc-exc{flex:none;width:52px;border:0;border-left:1px solid var(--linha);background:none;color:var(--vermelho)}
+.oc-foto{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--linha)}
+.np-item .oc-chips{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.np-item .oc-chips:empty{display:none}
+.np-item .oc-chip{border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.oc-chip.sim{background:#E7F4EC;color:#167A3E}
+.oc-chip.nao{background:#FBE7E4;color:#9B2C20}
+.oc-chip.des{background:#EAF1FD;color:var(--azul)}
+html.escuro .oc-chip.des{background:#1E2A44;color:#A9C3F7}
+html.escuro .oc-abrir:active{background:#1E2A44}
+html.escuro .oc-ic.pdf,html.escuro .oc-chip.nao{background:rgba(255,142,128,.16);color:#FF8E80}
+html.escuro .oc-ic.img{background:#1E2A44;color:#A9C3F7}
+html.escuro .oc-chip.sim{background:rgba(88,200,130,.16);color:#7FD8A0}
+html.tm .oc-txt b{font-size:18px} html.tm .oc-txt small{font-size:15px}
+.puxar-cli{margin-bottom:10px}
+.pc-lista{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.pc-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;width:100%;background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:12px 14px}
+.pc-item b{color:var(--tinta);font-size:16.5px}
+.pc-item small{color:var(--suave);font-size:14px}
+.pc-item:active{background:#F3F6FB}
+html.escuro .pc-item:active{background:#1E2A44}
+.mais-lista{margin-top:12px}
+.em-grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.em-mes{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border:1px solid var(--linha);border-radius:12px;background:var(--branco);color:var(--tinta)}
+.em-mes small{color:var(--suave);font-size:13px}
+.em-mes[aria-pressed="true"]{border-color:var(--azul);background:#EAF1FD}
+.em-mes:disabled{opacity:.45}
+.em-ano{grid-column:1 / -1;flex-direction:row;justify-content:center;gap:10px}
+.fora-per{margin:12px 0;padding:12px 14px;border-radius:12px;background:#FFF6E0;color:#5E4508;font-size:15px}
+.busca-data{margin:4px 2px 10px}
+html.escuro .em-mes[aria-pressed="true"]{background:#1E2A44}
+html.escuro .fora-per{background:#3A2F14;color:#F4DC9A}
 </style>
 </head>
 <body>
@@ -659,6 +701,8 @@ html.escuro .nav-cont-notas{background:#C0392B}
   <symbol id="i-planilha" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 9.5h18M3 15h18M9.5 4v16" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
   <symbol id="i-nota" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></g></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="i-clipe" viewBox="0 0 24 24"><path d="M20.5 11.5l-8.2 8.2a5 5 0 01-7.1-7.1l8.6-8.6a3.4 3.4 0 014.8 4.8l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-foto" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></g></symbol>
   <symbol id="i-certo" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -1250,9 +1294,34 @@ function migrar(D){
 }
 
 let E;
-function carregar(){
+/* os dados ficam no navegador. Até ~4 MB, no localStorage (rápido); quando crescem,
+   passam sozinhos para o IndexedDB, que aguenta muito mais (anos de orçamentos) */
+const CHAVE_MODO = `${CHAVE}-modo`, TAM_LOCAL = 4000000;
+let modoIDB = false, _bancoDados = null, _filaIDB = Promise.resolve();
+try{ modoIDB = localStorage.getItem(CHAVE_MODO) === 'idb'; }catch(e){}
+function bancoDados(){
+  if(_bancoDados) return _bancoDados;
+  _bancoDados = new Promise((ok, falha)=>{
+    const r = indexedDB.open(`${CHAVE}-dados`, 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('e');
+    r.onsuccess = ()=> ok(r.result); r.onerror = ()=> falha(r.error);
+  });
+  return _bancoDados;
+}
+function idbDados(modo, fn){
+  return bancoDados().then(db => new Promise((ok, falha)=>{
+    const tx = db.transaction('e', modo), req = fn(tx.objectStore('e'));
+    tx.oncomplete = ()=> ok(req && req.result); tx.onerror = tx.onabort = ()=> falha(tx.error);
+  }));
+}
+async function carregarInicio(){
   let bruto = null;
-  try{ bruto = localStorage.getItem(CHAVE); }catch(e){}
+  if(modoIDB){ try{ bruto = await idbDados('readonly', st=>st.get('estado')); }catch(e){ console.error('idb', e); } }
+  carregar(bruto);
+}
+function carregar(brutoIDB){
+  let bruto = brutoIDB || null;
+  if(!bruto){ try{ bruto = localStorage.getItem(CHAVE); }catch(e){} }
   try{ E = bruto ? JSON.parse(bruto) : estadoInicial(); }
   catch(e){
     try{ localStorage.setItem(`${CHAVE}-recuperar-${Date.now()}`, bruto); }catch(_){}   // guarda o que não deu para ler
@@ -1267,7 +1336,8 @@ function ativos(){ return E.orcs.filter(o => !o.excluidoEm); }
 function lixoVencido(o){ return !!o.excluidoEm && (Date.now() - Date.parse(o.excluidoEm)) >= 30*DIA; }
 function limparLixeira(){
   const n = E.orcs.length;
-  E.orcs.filter(lixoVencido).forEach(o=>{ if(!E._apagarNuvem) E._apagarNuvem = []; if(!E._apagarNuvem.includes(o.id)) E._apagarNuvem.push(o.id); });
+  E.orcs.filter(lixoVencido).forEach(o=>{ if(!E._apagarNuvem) E._apagarNuvem = []; if(!E._apagarNuvem.includes(o.id)) E._apagarNuvem.push(o.id);
+    ((o.pedido && o.pedido.anexos) || []).forEach(a=>{ if(a.partes) (E._anexosApagar = E._anexosApagar || []).push({id:a.id, partes:a.partes}); try{ apagarAnexoLocal(a.id); }catch(e){} }); });
   E.orcs = E.orcs.filter(o => !lixoVencido(o));
   return n - E.orcs.length;
 }
@@ -1276,8 +1346,17 @@ function limparLixeira(){
 let tSalvar, tSalvo;
 function gravar(){
   tSalvar = null;
-  try{ localStorage.setItem(CHAVE, JSON.stringify(E)); mostrarSalvo(); return true; }
-  catch(e){ aviso('Não foi possível salvar. Salve uma cópia de segurança e fale com o Vinicius.', 8000); return false; }
+  let txt;
+  try{ txt = JSON.stringify(E); }catch(e){ aviso('Não foi possível salvar.', 6000); return false; }
+  if(!modoIDB && txt.length < TAM_LOCAL){
+    try{ localStorage.setItem(CHAVE, txt); mostrarSalvo(); return true; }catch(e){ /* cheio: passa para o IndexedDB */ }
+  }
+  /* grande: grava no IndexedDB, um de cada vez, na ordem */
+  _filaIDB = _filaIDB.then(()=> idbDados('readwrite', st=>st.put(txt, 'estado'))).then(()=>{
+    if(!modoIDB){ modoIDB = true; try{ localStorage.setItem(CHAVE_MODO, 'idb'); localStorage.removeItem(CHAVE); }catch(e){} }
+    mostrarSalvo();
+  }).catch(e=>{ console.error('gravar', e); aviso('Não foi possível salvar. Salve uma cópia de segurança e fale com o Vinicius.', 8000); });
+  return true;
 }
 function salvar(){ clearTimeout(tSalvar); tSalvar = setTimeout(gravar, 200); }
 function salvarJa(){ clearTimeout(tSalvar); return gravar(); }
@@ -1290,6 +1369,7 @@ function mostrarSalvo(){
 window.addEventListener('pagehide', ()=>{ if(tSalvar) salvarJa(); });
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden && tSalvar) salvarJa(); });
 function espacoUsado(){
+  if(modoIDB){ try{ return JSON.stringify(E).length / 10; }catch(e){ return 0; } }   // no IndexedDB o limite é bem maior (~50 MB)
   let n = 0;
   try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); n += k.length + (localStorage.getItem(k)||'').length; } }catch(e){}
   return n;
@@ -1380,7 +1460,7 @@ function numPDF(o){ return o.revisao ? `${o.num.replace(/-R\d+$/,'')} · Revisã
 /* ================= navegação ================= */
 let tela = {nome:'inicio'};
 const telasAnt = [];
-let filtro = 'todos', periodo = 'tudo', ordem = 'recentes', busca = '';
+let filtro = 'todos', periodo = 'tudo', ordem = 'recentes', busca = '', mesEscolhido = '';   // mesEscolhido: 'AAAA-MM' ou 'AAAA' (ano inteiro)
 function ir(t){ tela = t; desenhar(); window.scrollTo(0,0); }
 function irComHistorico(t){ telasAnt.push(tela); history.pushState({tela:1}, ''); ir(t); }
 function voltar(){ if(history.state) history.back(); else { telasAnt.length = 0; ir({nome:'inicio'}); } }
@@ -1429,7 +1509,52 @@ function noPeriodo(o){
   if(periodo==='mes') return d.startsWith(chaveMes(h));
   if(periodo==='mespassado') return d.startsWith(chaveMes(new Date(h.getFullYear(), h.getMonth()-1, 1)));
   if(periodo==='ano') return d.startsWith(String(h.getFullYear()));
+  if(periodo==='escolher') return !!mesEscolhido && d.startsWith(mesEscolhido);
   return true;
+}
+const MES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const rotuloMes = k => k.length===4 ? `Ano de ${k}` : `${MES_CURTO[Number(k.slice(5,7))-1]}/${k.slice(0,4)}`;
+/* escolher um mês (ou um ano inteiro) de qualquer ano: mostra quantos orçamentos tem em cada um */
+function escolherMes(lista, atual, aoEscolher, oque='orçamentos'){
+  const anos = [...new Set(lista.map(d=>d.slice(0,4)).filter(Boolean))].sort().reverse();
+  if(!anos.length){ aviso('Ainda não tem nada para filtrar.'); return; }
+  let ano = (atual||'').slice(0,4); if(!anos.includes(ano)) ano = anos[0];
+  const v = abrirFolha('Escolher mês', `<div class="filtros" id="em-anos" style="margin-top:0"></div><div class="em-grade" id="em-meses"></div>`);
+  const desenharM = ()=>{
+    v.querySelector('#em-anos').innerHTML = anos.map(a=>`<button class="filtro" data-a="${a}" aria-pressed="${a===ano}">${a}</button>`).join('');
+    const n = k => lista.filter(d=>d.startsWith(k)).length;
+    v.querySelector('#em-meses').innerHTML = `<button class="em-mes em-ano" data-k="${ano}"><b>Ano inteiro</b><small>${n(ano)} ${oque}</small></button>`
+      + MES_CURTO.map((m,i)=>{ const k = `${ano}-${String(i+1).padStart(2,'0')}`, q = n(k);
+        return `<button class="em-mes" data-k="${k}" ${q?'':'disabled'} aria-pressed="${atual===k}"><b>${MESES[i].charAt(0).toUpperCase()+MESES[i].slice(1)}</b><small>${q || 'nenhum'}</small></button>`; }).join('');
+  };
+  v.addEventListener('click', e=>{
+    const a = e.target.closest('[data-a]'); if(a){ ano = a.dataset.a; desenharM(); return; }
+    const m = e.target.closest('[data-k]'); if(m && !m.disabled){ fecharFolha(()=> aoEscolher(m.dataset.k)); }
+  });
+  desenharM();
+}
+/* busca por data: "13/11", "13/11/2025", "11/2025", "dez/2025", "dezembro 2025", "dezembro".
+   Devolve o teste da data e o resto do texto (ex.: "tarumã 11/2025" busca Tarumã em novembro de 2025) */
+function lerDataBusca(txt){
+  const MES = {jan:1,janeiro:1,fev:2,fevereiro:2,mar:3,marco:3,abr:4,abril:4,mai:5,maio:5,jun:6,junho:6,jul:7,julho:7,ago:8,agosto:8,set:9,setembro:9,out:10,outubro:10,nov:11,novembro:11,dez:12,dezembro:12};
+  const t = norm(txt);
+  const ano4 = y => { y = Number(y); return y < 100 ? 2000 + y : y; };
+  let m, dia = null, mes = null, ano = null, achou = '';
+  if((m = t.match(/(^|\s)(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?=\s|$)/))){ dia = +m[2]; mes = +m[3]; ano = ano4(m[4]); achou = m[0]; }
+  else if((m = t.match(/(^|\s)(\d{1,2})\/(\d{2,4})(?=\s|$)/))){
+    const a = +m[2], b = +m[3];
+    if(m[3].length === 4 || b > 12){ mes = a; ano = ano4(m[3]); }
+    else if(m[2].length === 1 && m[3].length === 1) return null;   // "1/4", "3/8": é medida em polegada, não data
+    else { dia = a; mes = b; }
+    achou = m[0];
+  }
+  else if((m = t.match(/(^|\s)([a-z]{3,9})(?:\s*(?:\/|de)?\s*(\d{4}|\d{2}))?(?=\s|$)/)) && MES[m[2]]){ mes = MES[m[2]]; if(m[3]) ano = ano4(m[3]); achou = m[0]; }
+  if(!mes || mes > 12 || (dia && (dia < 1 || dia > 31)) || (ano && (ano < 2020 || ano > 2100))) return null;   // "3/16" vira 2016: é medida
+  const mm = String(mes).padStart(2,'0'), dd = dia ? String(dia).padStart(2,'0') : null;
+  const teste = iso => { if(!iso) return false; const [y,mo,d] = iso.slice(0,10).split('-');
+    return mo === mm && (!dd || d === dd) && (!ano || Number(y) === ano); };
+  return {teste, resto: (t.replace(achou, ' ')).replace(/\s+/g,' ').trim(),
+    rotulo: (dd ? dd+'/' : '') + mm + (ano ? '/'+ano : '')};
 }
 function ordenar(l){
   const rec = (a,b)=> (b.criado||'').localeCompare(a.criado||'');
@@ -1442,13 +1567,32 @@ function ordenar(l){
 }
 function filtrarLista(){
   const q = norm(busca.trim()), qd = busca.replace(/\D/g,'');
+  const bate = casaBuscaOrc(busca);
   let l = ativos().filter(noPeriodo).filter(o => filtro==='todos' || o.status===filtro);
-  if(q) l = l.filter(o=>{
-    const txt = norm([o.num,o.cliente.nome,o.cliente.empresa,o.cliente.cidade,o.cliente.cnpj,o.representada,o.pedido&&o.pedido.num?'pedido '+o.pedido.num:'',...o.itens.map(i=>i.prod)].join(' '));
-    if(txt.includes(q)) return true;
-    return qd.length >= 4 && ((o.cliente.tel||'').replace(/\D/g,'').includes(qd) || (o.cliente.cnpj||'').replace(/\D/g,'').includes(qd));
-  });
+  if(busca.trim()) l = l.filter(bate);
   return ordenar(l);
+}
+/* fora do período escolhido, quantos também batem com a busca (para avisar) */
+function foraDoPeriodo(){
+  if(!busca.trim() || periodo==='tudo') return 0;
+  const bate = casaBuscaOrc(busca);
+  return ativos().filter(o => !noPeriodo(o) && (filtro==='todos' || o.status===filtro) && bate(o)).length;
+}
+function casaBuscaOrc(texto){
+  const dt = lerDataBusca(texto);
+  const resto = dt ? dt.resto : texto;
+  const q = norm(resto.trim()), qd = dt ? '' : resto.replace(/\D/g,'');
+  return o=>{
+    if(dt){
+      if(!dt.teste(o.data)) return false;   // a data do orçamento, a mesma do filtro de mês
+      if(!q) return true; }
+    const c = o.cliente||{}, P = o.pedido;
+    const txt = norm([o.num,c.nome,c.empresa,c.cidade,c.cnpj,c.email,c.endereco,o.representada,o.obs,o.origem,
+      P&&P.num?'pedido '+P.num:'', P&&P.ocNum?'oc '+P.ocNum:'', P&&P.representada,
+      ...o.itens.map(i=>i.prod+' '+(i.espec||'')), ...((P&&P.anexos)||[]).map(a=>a.nome)].filter(Boolean).join(' '));
+    if(txt.includes(q)) return true;
+    return qd.length >= 3 && [c.tel, c.cnpj, o.num, P&&P.num, P&&P.ocNum].join(' ').replace(/\D/g,'').includes(qd);
+  };
 }
 function telaInicio(){
   const A = ativos();
@@ -1478,7 +1622,7 @@ function telaInicio(){
 function listaOrcHTML(A, cont){
   return `
     <div class="busca">${ic('busca')}<label class="sr" for="q">Buscar</label>
-      <input id="q" type="search" placeholder="Buscar cliente, empresa ou número" value="${esc(busca)}" oninput="busca=this.value;atualizarLista()">
+      <input id="q" type="search" placeholder="Buscar cliente, CNPJ, número, produto ou data" value="${esc(busca)}" oninput="busca=this.value;atualizarLista()">
     </div>
     <div class="filtros" role="group" aria-label="Filtrar">
       ${[['todos','Todos'],['aberto','Em aberto'],['fechado','Fechados'],['perdido','Perdidos']].map(([k,t])=>
@@ -1487,6 +1631,7 @@ function listaOrcHTML(A, cont){
     ${A.length ? `
     <div class="filtros filtros-per" role="group" aria-label="Período">
       ${PERIODOS.map(([k,t])=>`<button class="filtro" aria-pressed="${periodo===k}" onclick="periodo='${k}';redesenharLista()">${t}</button>`).join('')}
+      <button class="filtro filtro-mes" aria-pressed="${periodo==='escolher'}" onclick="escolherMesOrc()">${periodo==='escolher' && mesEscolhido ? `${rotuloMes(mesEscolhido)} ▾` : 'Escolher mês ▾'}</button>
     </div>
     <div class="linha-lista"><span id="lista-info"></span>
       <label class="sr" for="ordem">Ordenar</label>
@@ -1495,6 +1640,7 @@ function listaOrcHTML(A, cont){
     <div class="lista" id="lista"></div>
 `;
 }
+function escolherMesOrc(){ escolherMes(ativos().map(o=>o.data||''), periodo==='escolher' ? mesEscolhido : '', k=>{ periodo = 'escolher'; mesEscolhido = k; redesenharLista(); }); }
 function redesenharLista(){ if(tela.nome==='orcamentos') telaOrcamentos(); else telaInicio(); }
 function telaOrcamentos(){
   const A = ativos();
@@ -1511,12 +1657,20 @@ function telaOrcamentos(){
   </main>`;
   atualizarLista();
 }
+let limiteLista = 60, _chaveLista = '';
 function atualizarLista(){
   const el = document.getElementById('lista'); if(!el) return;
   const l = filtrarLista();
-  el.innerHTML = listaHTML(l);
+  const chave = [busca, filtro, periodo, ordem].join('|');
+  if(chave !== _chaveLista){ _chaveLista = chave; limiteLista = 60; }
+  el.innerHTML = listaHTML(l.slice(0, limiteLista), l.length) + (l.length > limiteLista
+    ? `<button class="btn btn-sec btn-cheio mais-lista" onclick="limiteLista+=60;atualizarLista()">Mostrar mais ${Math.min(60, l.length-limiteLista)} (de ${l.length.toLocaleString('pt-BR')})</button>` : '');
   const info = document.getElementById('lista-info');
   if(info) info.textContent = l.length ? `${l.length} ${l.length===1?'orçamento':'orçamentos'} · ${moedaCurta(l.reduce((s,o)=>s+totais(o).total,0))}` : '';
+  const fora = foraDoPeriodo();
+  if(fora) el.insertAdjacentHTML(l.length ? 'beforeend' : 'afterbegin', `<div class="fora-per">${l.length ? 'Tem mais' : 'Não achei neste período, mas tem'} ${fora} em outros períodos. <button class="link-simples" onclick="periodo='tudo';redesenharLista()">Ver todos os períodos</button></div>`);
+  const dt = lerDataBusca(busca);
+  if(dt && l.length) el.insertAdjacentHTML('afterbegin', `<p class="txt-suave busca-data">Buscando pela data ${esc(dt.rotulo)}${dt.resto ? ` e por “${esc(dt.resto)}”` : ''}.</p>`);
 }
 const NOME_ST = {aberto:'Em aberto',fechado:'Fechado',perdido:'Perdido'};
 function etiquetaValidade(o){
@@ -1529,7 +1683,7 @@ function etiquetaValidade(o){
   if(d <= 3) return `<span class="etq etq-vence">Vence em ${d} dias</span>`;
   return '';
 }
-function listaHTML(lista){
+function listaHTML(lista, total){
   if(!ativos().length) return `<div class="vazio"><strong>Nenhum orçamento ainda</strong>Toque em “Novo orçamento” para começar.</div>`;
   if(!lista.length) return `<div class="vazio"><strong>Nada encontrado</strong>Tente outro nome ou filtro.</div>`;
   return lista.map(o=>{
@@ -1699,6 +1853,38 @@ function clientesConhecidos(){
     .forEach(x=>{ const c = x.cliente; if(!(c.nome||c.empresa)) return; m.set(norm(c.empresa||c.nome), {...c}); });
   return [...m.values()];
 }
+
+/* puxar os dados de um cliente que já existe (cadastrado ou de orçamento antigo) */
+let buscaPuxar = '';
+function escolherClienteOrc(oid){
+  const o = acharOrc(oid); if(!o) return;
+  buscaPuxar = '';
+  const todos = clientesConhecidos().sort((a,b)=> norm(a.empresa||a.nome).localeCompare(norm(b.empresa||b.nome)));
+  const v = abrirFolha('Escolher cliente', `
+    <div class="busca" style="margin-top:0">${ic('busca')}<label class="sr" for="qpc">Buscar cliente</label>
+      <input id="qpc" type="search" placeholder="Nome, empresa, CNPJ ou telefone" autocomplete="off"></div>
+    <div id="pc-lista" class="pc-lista"></div>`);
+  const lista = v.querySelector('#pc-lista'), inp = v.querySelector('#qpc');
+  const desenharL = ()=>{
+    const q = norm(inp.value.trim()), d = inp.value.replace(/\D/g,'');
+    const l = todos.filter(c=> !q || norm([c.empresa,c.nome,c.cnpj,c.tel,c.cidade].join(' ')).includes(q) || (d.length>=3 && [c.cnpj,c.tel].join(' ').replace(/\D/g,'').includes(d)));
+    lista.innerHTML = l.length ? l.slice(0,60).map((c,k)=>`<button class="pc-item" data-k="${todos.indexOf(c)}"><b>${esc(c.empresa||c.nome)}</b>
+        <small>${esc([c.empresa ? c.nome : '', c.cnpj, c.tel, c.cidade].filter(Boolean).join(' · '))}</small></button>`).join('')
+      + (l.length > 60 ? `<p class="txt-suave">Mostrando 60 de ${l.length}. Digite mais para achar.</p>` : '')
+      : `<div class="vazio" style="margin:6px 0"><strong>Nenhum cliente encontrado</strong>Feche e preencha os dados do cliente novo.</div>`;
+  };
+  inp.addEventListener('input', desenharL); desenharL(); setTimeout(()=>inp.focus(), 80);
+  lista.addEventListener('click', async e=>{
+    const b = e.target.closest('[data-k]'); if(!b) return;
+    const c = todos[Number(b.dataset.k)];
+    const tinha = o.cliente.nome || o.cliente.empresa;
+    fecharFolha(async ()=>{
+      if(tinha && norm(tinha)!==norm(c.nome||c.empresa) && !await confirmar(`Trocar ${o.cliente.empresa||o.cliente.nome} por ${c.empresa||c.nome} neste orçamento?`, 'Trocar')) return;
+      o.cliente = {nome:c.nome||'', empresa:c.empresa||'', cnpj:c.cnpj||'', tel:c.tel||'', email:c.email||'', endereco:c.endereco||'', cidade:c.cidade||''};
+      mudou(o); salvarJa(); telaOrc(o.id); aviso(`Dados de ${c.empresa||c.nome} preenchidos.`);
+    });
+  });
+}
 const rotuloNome = c => c.empresa ? `${c.nome} (${c.empresa})` : c.nome;
 function telaOrc(id){
   const o = acharOrc(id); if(!o || o.excluidoEm){ ir({nome:'inicio'}); return; }
@@ -1712,6 +1898,7 @@ function telaOrc(id){
   <main>
     <div id="faixa-ped">${faixaPedidoHTML(o)}</div>
     <section class="bloco"><h2>Cliente</h2>
+      ${clientes.length ? `<button class="btn ${o.cliente.nome||o.cliente.empresa ? 'btn-sec' : 'btn-pri'} btn-cheio puxar-cli" onclick="escolherClienteOrc('${o.id}')">${ic('cliente')} ${o.cliente.nome||o.cliente.empresa ? 'Trocar por cliente já cadastrado' : 'Puxar cliente já cadastrado'}</button>` : ''}
       <div class="cartao cli-grid">
         ${linkHistoricoHTML(o)}
         <label class="campo"><span>Empresa <small>(opcional)</small></span>
@@ -2520,6 +2707,7 @@ function gerarPDF(o0, comoPedido){
     const cf = (E.config.fornec||{})[P.representada]; if(cf) re.push(['CNPJ', cf]);
     const rd = [['Orçamento', `Nº ${numPDF(o0)} de ${dataBR(o0.data)}`]];
     if(o0.fechadoEm) rd.push(['Venda fechada em', dataBR(dataFechado(o0))]);
+    if(P.ocNum) rd.push(['Ordem de compra', `Nº ${P.ocNum}`]);
     const meioR = M + (R-M)*0.56;
     const hR = Math.max(pares(re, M+5, 0, meioR-M-10, 19, false), pares(rd, meioR, 0, R-meioR-5, 30, false));
     doc.setFillColor(246,248,252); doc.setDrawColor(...LIN); doc.setLineWidth(.3);
@@ -3278,6 +3466,7 @@ function telaPedido(oid){
       ${prox ? `<button class="btn btn-pri btn-cheio" onclick="confirmarEtapa('${o.id}','${prox[0]}')">${ic('check')} ${prox[1]}</button>` : ''}
       ${k>0 ? `<button class="link-simples" onclick="confirmarEtapa('${o.id}','${ETAPAS[k-1][0]}')">Voltar para “${ETAPAS[k-1][1]}”</button>` : ''}
     </div></section>
+    ${blocoOC(o)}
     ${P.base && P.base !== assinaturaItens(o.itens) ? `<div class="preco-velho" style="margin:0 0 18px"><b>O orçamento foi alterado depois que este pedido foi montado.</b> Quer trazer as mudanças para o pedido? Os itens que você tirou continuam fora, mas o que você alterou só no pedido volta a ficar igual ao orçamento.
       <div class="duas" style="margin-top:8px"><button class="btn btn-pri" onclick="trazerDoOrcamento('${o.id}')">Trazer mudanças</button><button class="btn btn-sec" onclick="ignorarMudanca('${o.id}')">Manter o pedido</button></div></div>` : ''}
     ${st!=='rascunho' ? `<p class="preco-velho" style="margin:0 0 18px">Este pedido já foi enviado. Se alterar alguma coisa, gere o PDF de novo e mande para a ${esc(P.representada||'representada')}.</p>` : ''}
@@ -3336,6 +3525,9 @@ async function confirmarEtapa(oid, st){
     entregue:'O material já foi entregue ao cliente?', rascunho:'Voltar o pedido para “A fazer”? Ele volta a aparecer como pendente.'}[st];
   const volta = ETAPAS.findIndex(e=>e[0]===st) < ETAPAS.findIndex(e=>e[0]===atual);
   if(volta && st!=='rascunho'){ mudarEtapa(oid, st); telaPedido(oid); return; }
+  if(st==='enviado' && !temOC(o)){
+    if(await confirmar('Este pedido ainda não tem a ordem de compra do cliente anexada. Quer anexar agora?', 'Anexar agora', 'Enviar sem ordem de compra')){ anexarOC(oid); return; }
+  }
   if(await confirmar(pergunta, st==='rascunho' ? 'Voltar' : 'Sim, confirmar', 'Ainda não')){ mudarEtapa(oid, st); telaPedido(oid); }
 }
 /* alterar um item só no pedido */
@@ -3376,13 +3568,40 @@ function mensagemPedido(o){
   const P = o.pedido, c = o.cliente, quem = ((E.config.nome||'').trim().split(/\s+/)[0]) || 'Ralfe';
   return `Olá! Tudo bem?\nSegue a emissão de pedido nº ${P.num} do cliente ${c.empresa||c.nome}${c.cnpj?` (${tipoDoc(c.cnpj)} ${c.cnpj})`:''}, referente ao orçamento nº ${numPDF(o)}, no valor total de ${moeda(totais(orcDoPedido(o)).total)}.\nQualquer dúvida, estou à disposição.\n\n${quem} – RAP Representações`;
 }
-function pdfPedido(oid){
+/* desenhos: uma página para cada no fim do PDF do pedido */
+async function juntarDesenhos(doc, o){
+  const l = anexosDe(o, 'desenho').filter(a=>a.tipo==='img');
+  let faltou = 0;
+  for(const [n,a] of l.entries()){
+    let b; try{ b = await pegarAnexo(a); }catch(e){ faltou++; continue; }
+    const url = await new Promise((ok,falha)=>{ const r = new FileReader(); r.onload = ()=>ok(r.result); r.onerror = ()=>falha(r.error); r.readAsDataURL(b); });
+    let w = 1, h = 1; try{ const bmp = await createImageBitmap(b); w = bmp.width; h = bmp.height; }catch(e){}
+    const paisagem = w > h * 1.15;
+    doc.addPage('a4', paisagem ? 'l' : 'p');
+    const PW = paisagem ? 297 : 210, PH = paisagem ? 210 : 297, M = 14;
+    doc.setFont('Barlow','bold'); doc.setFontSize(13); doc.setTextColor(19,41,92);
+    doc.text(`Desenho ${n+1} de ${l.length}${o.pedido.num ? ' · Pedido Nº '+o.pedido.num : ''}`, M, M+4);
+    doc.setFont('Barlow','normal'); doc.setFontSize(9.5); doc.setTextColor(107,116,132);
+    doc.text(String(a.nome).slice(0,90), M, M+10);
+    const aw = PW - 2*M, ah = PH - 2*M - 16, k = Math.min(aw / w, ah / h);
+    const fmt = /png/i.test(b.type) ? 'PNG' : 'JPEG';
+    doc.addImage(url, fmt, M + (aw - w*k)/2, M + 16 + (ah - h*k)/2, w*k, h*k, undefined, 'FAST');
+  }
+  return faltou;
+}
+async function pdfPedido(oid){
   const o = acharOrc(oid), P = o.pedido;
   if(!P.representada){ aviso('Escolha para qual representada vai o pedido.'); document.getElementById('p-rep').focus(); return; }
   const inc = P.itens.findIndex(i=>faltaNoItem(i).length);
   if(inc>=0){ aviso(`O item ${P.itens[inc].prod} está sem ${faltaNoItem(P.itens[inc]).join(' e ')}. Corrija no orçamento.`, 4500); return; }
   if(!P.num){ darNumeroPedido(o); mudou(o); salvarJa(); telaPedido(oid); }   // o número do pedido é dado aqui, no primeiro PDF
-  let blob; try{ blob = gerarPDF(o, true).output('blob'); }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
+  let blob, faltou = 0;
+  try{
+    const doc = gerarPDF(o, true);
+    if(anexosDe(o,'desenho').length){ aviso('Juntando os desenhos…', 2500); faltou = await juntarDesenhos(doc, o); }
+    blob = doc.output('blob');
+  }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
+  if(faltou) aviso(`${faltou===1 ? '1 desenho não entrou' : faltou+' desenhos não entraram'} no PDF: ainda não chegaram neste aparelho. Confira a internet.`, 6000);
   const quem = (o.cliente.empresa||o.cliente.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
   const nome = `Emissao-de-pedido-RAP-${P.num}-${quem}.pdf`;
   const arq = new File([blob], nome, {type:'application/pdf'});
@@ -3724,6 +3943,7 @@ function nuvemFirebase(cfg){
   if(cfg.emuladorBanco) F.connectFirestoreEmulator(db, cfg.emuladorBanco[0], cfg.emuladorBanco[1]);
   const pasta = uid => F.collection(db, 'usuarios', uid, NUVEM_PASTA + 'orcamentos');
   const geral = uid => F.doc(db, 'usuarios', uid, 'dados', NUVEM_PASTA + 'geral');
+  const anexos = uid => F.collection(db, 'usuarios', uid, NUVEM_PASTA + 'anexos');
   const marcaDe = ts => (ts && typeof ts.seconds === 'number') ? {s:ts.seconds, n:ts.nanoseconds} : null;
   return {
     aoMudarUsuario: cb => F.onAuthStateChanged(auth, u => cb(u ? {uid:u.uid, email:u.email||''} : null)),
@@ -3743,6 +3963,16 @@ function nuvemFirebase(cfg){
     salvarOrcamento: (uid, dados) => F.setDoc(F.doc(pasta(uid), dados.id), {...dados, sinc:F.serverTimestamp()}),
     salvarGeral: (uid, dados) => F.setDoc(geral(uid), {...dados, sinc:F.serverTimestamp()}),
     apagarOrcamento: (uid, id) => F.deleteDoc(F.doc(pasta(uid), id)),
+    async salvarAnexo(uid, id, b64, tam){
+      const n = Math.max(1, Math.ceil(b64.length / tam));
+      for(let k=0;k<n;k++) await F.setDoc(F.doc(anexos(uid), `${id}_${k}`), {dados:b64.slice(k*tam,(k+1)*tam), k, n});
+    },
+    async buscarAnexo(uid, id, n){
+      let b64 = '';
+      for(let k=0;k<n;k++){ const d = await F.getDoc(F.doc(anexos(uid), `${id}_${k}`)); if(!d.exists()) throw new Error('anexo-faltando'); b64 += d.data().dados; }
+      return b64;
+    },
+    async apagarAnexo(uid, id, n){ for(let k=0;k<n;k++) await F.deleteDoc(F.doc(anexos(uid), `${id}_${k}`)); },
   };
 }
 
@@ -3760,7 +3990,7 @@ function substituirObjeto(alvo, novo){ Object.keys(alvo).forEach(k=>{ if(!(k in 
 function pendentesNuvem(){
   return E.orcs.filter(o => o.alterado && o._sinc !== o.alterado).length
     + (E.geralAlterado && E._geralSinc !== E.geralAlterado ? 1 : 0)
-    + (E._apagarNuvem||[]).length;
+    + (E._apagarNuvem||[]).length + (E._anexosEnviar||[]).length;
 }
 
 function iniciarNuvem(){
@@ -3814,7 +4044,8 @@ async function sincronizar(){
     if(aplicarGeral(g)) mudouAlgo = true;
     SINC.geralLido = true;
     if(mudouAlgo){ corrigirNumerosRepetidos(); salvarJa(); }
-    /* 2) enviar o que mudou aqui */
+    /* 2) enviar o que mudou aqui (primeiro os arquivos da ordem de compra) */
+    await sincAnexos(uid);
     for(const o of E.orcs.slice()){
       if(!o.alterado || o._sinc === o.alterado) continue;
       const versao = o.alterado;
@@ -4049,6 +4280,191 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('/sw-orcamentos.js', {scope:'/'}).catch(()=>{});
 }
 
+
+/* ================= ordem de compra (anexos do pedido) ================= */
+/* o pedido guarda só a lista: P.anexos = [{id, nome, tipo:'pdf'|'img', mime, tam, partes, criado}]
+   o arquivo fica no aparelho (IndexedDB) e na nuvem, em pedaços (usuarios/{uid}/anexos/{id}_{n}),
+   porque um documento do Firestore aceita no máximo 1 MB */
+const TAM_MAX_ANEXO = 15*1024*1024;          // 15 MB por arquivo
+const PEDACO = 700000;                        // caracteres de base64 por documento na nuvem
+let _bancoAnexos = null;
+function bancoAnexos(){
+  if(_bancoAnexos) return _bancoAnexos;
+  _bancoAnexos = new Promise((ok, falha)=>{
+    if(!window.indexedDB){ falha(new Error('sem IndexedDB')); return; }
+    const r = indexedDB.open(`${CHAVE}-anexos`, 1);
+    r.onupgradeneeded = ()=> r.result.createObjectStore('arq');
+    r.onsuccess = ()=> ok(r.result);
+    r.onerror = ()=> falha(r.error);
+  });
+  return _bancoAnexos;
+}
+async function idb(modo, fn){
+  const db = await bancoAnexos();
+  return new Promise((ok, falha)=>{
+    const tx = db.transaction('arq', modo), st = tx.objectStore('arq'), req = fn(st);
+    tx.oncomplete = ()=> ok(req && req.result);
+    tx.onerror = tx.onabort = ()=> falha(tx.error);
+  });
+}
+const guardarAnexoLocal = (id, blob) => idb('readwrite', st=>st.put(blob, id));
+const lerAnexoLocal = id => idb('readonly', st=>st.get(id));
+const apagarAnexoLocal = id => idb('readwrite', st=>st.delete(id));
+
+const blobParaBase64 = b => new Promise((ok, falha)=>{ const r = new FileReader(); r.onload = ()=> ok(String(r.result).split(',')[1]||''); r.onerror = ()=> falha(r.error); r.readAsDataURL(b); });
+function base64ParaBlob(b64, mime){
+  const bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for(let i=0;i<n;i++) u[i] = bin.charCodeAt(i);
+  return new Blob([u], {type:mime});
+}
+function tamanhoTxt(b){ return b < 1024*1024 ? `${Math.max(1, Math.round(b/1024))} KB` : `${(b/1024/1024).toFixed(1).replace('.',',')} MB`; }
+
+/* foto da ordem de compra: diminui para ocupar pouco (máx. 2000 px, JPEG) */
+async function prepararImagem(file){
+  try{
+    const bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+    const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(ok=> c.toBlob(ok, 'image/jpeg', .82));
+    return b && b.size < file.size ? b : file;
+  }catch(e){ return file; }
+}
+
+/* escolher o arquivo (PDF ou foto). No celular dá para tirar a foto na hora. */
+function anexarOC(oid, cat='oc'){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = cat==='desenho' ? 'image/*' : 'application/pdf,image/*'; inp.multiple = true;
+  inp.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+  inp.onchange = ()=>{ const l = [...inp.files]; inp.remove(); receberAnexos(oid, l, cat); };
+  document.body.appendChild(inp); inp.click();
+  setTimeout(()=>{ if(inp.isConnected && !inp.files.length) inp.remove(); }, 120000);
+}
+async function receberAnexos(oid, files, cat='oc'){
+  const o = acharOrc(oid); if(!o || !o.pedido || !files.length) return;
+  const P = o.pedido; if(!Array.isArray(P.anexos)) P.anexos = [];
+  let ok = 0;
+  for(const f of files){
+    const ehPdf = f.type==='application/pdf' || /\.pdf$/i.test(f.name);
+    const ehImg = /^image\//.test(f.type);
+    if(cat==='desenho' && !ehImg){ aviso(`“${f.name}” não é uma imagem. Os desenhos precisam ser foto ou imagem (JPG, PNG).`, 5000); continue; }
+    if(!ehPdf && !ehImg){ aviso(`“${f.name}” não é PDF nem foto.`, 4000); continue; }
+    if(f.size > TAM_MAX_ANEXO){ aviso(`“${f.name}” passa de 15 MB. Mande um arquivo menor.`, 5000); continue; }
+    const blob = ehImg ? await prepararImagem(f) : f;
+    const id = uid();
+    try{ await guardarAnexoLocal(id, blob); }
+    catch(e){ aviso('Não foi possível guardar o arquivo neste aparelho.', 5000); continue; }
+    const nome = ehImg && blob !== f ? f.name.replace(/\.[^.]+$/, '') + '.jpg' : f.name;
+    const padrao = cat==='desenho' ? 'desenho.jpg' : ehPdf ? 'ordem-de-compra.pdf' : 'ordem-de-compra.jpg';
+    P.anexos.push({id, cat, nome: nome || padrao, tipo: ehPdf ? 'pdf' : 'img',
+      mime: ehPdf ? 'application/pdf' : (blob.type || 'image/jpeg'), tam: blob.size, partes: 0, criado: agora()});
+    (E._anexosEnviar = E._anexosEnviar || []).push({oid, id});
+    ok++;
+  }
+  if(!ok) return;
+  mudou(o); salvarJa(); agendarSinc();
+  if(tela.nome==='pedido') telaPedido(oid);
+  aviso(cat==='desenho' ? (ok===1 ? 'Desenho anexado.' : `${ok} desenhos anexados.`) : (ok===1 ? 'Ordem de compra anexada.' : `${ok} arquivos anexados.`));
+}
+
+/* abrir: do aparelho; se não estiver aqui (anexado em outro aparelho), baixa da nuvem */
+async function pegarAnexo(a){
+  let b = null;
+  try{ b = await lerAnexoLocal(a.id); }catch(e){}
+  if(b) return b;
+  if(!NUVEM || !SINC.u || !NUVEM.buscarAnexo) throw new Error('sem-nuvem');
+  if(!a.partes) throw new Error('nao-enviado');
+  const b64 = await NUVEM.buscarAnexo(SINC.u.uid, a.id, a.partes);
+  b = base64ParaBlob(b64, a.mime || (a.tipo==='pdf' ? 'application/pdf' : 'image/jpeg'));
+  try{ await guardarAnexoLocal(a.id, b); }catch(e){}
+  return b;
+}
+async function abrirAnexo(oid, aid){
+  const o = acharOrc(oid), a = o && o.pedido && (o.pedido.anexos||[]).find(x=>x.id===aid); if(!a) return;
+  aviso('Abrindo…', 1500);
+  let b;
+  try{ b = await pegarAnexo(a); }
+  catch(e){
+    const m = String(e && e.message);
+    aviso(m==='nao-enviado' ? 'Este arquivo ainda não chegou na nuvem. Abra o app no aparelho em que ele foi anexado, com internet.'
+        : m==='sem-nuvem' ? 'Para ver este arquivo aqui, entre na sua conta (Ajustes) e conecte na internet.'
+        : 'Não foi possível abrir agora. Confira a internet e tente de novo.', 6000);
+    return;
+  }
+  const url = URL.createObjectURL(b);
+  if(a.tipo==='img'){
+    abrirFolha(a.nome, `<img class="oc-foto" src="${url}" alt="Ordem de compra: ${esc(a.nome)}">`,
+      `<button class="btn btn-sec" onclick="fecharFolha()">Fechar</button><a class="btn btn-pri" href="${url}" download="${esc(a.nome)}">${ic('baixar')} Baixar</a>`);
+  } else {
+    const w = window.open(url, '_blank');
+    if(!w){ const l = document.createElement('a'); l.href = url; l.download = a.nome; document.body.appendChild(l); l.click(); l.remove(); }
+  }
+  setTimeout(()=> URL.revokeObjectURL(url), 10*60*1000);
+}
+async function excluirAnexo(oid, aid){
+  const o = acharOrc(oid), P = o && o.pedido, a = P && (P.anexos||[]).find(x=>x.id===aid); if(!a) return;
+  if(!await confirmar(`Excluir “${a.nome}” deste pedido?`, 'Excluir')) return;
+  P.anexos = P.anexos.filter(x=>x.id!==aid);
+  E._anexosEnviar = (E._anexosEnviar||[]).filter(x=>x.id!==aid);
+  if(a.partes) (E._anexosApagar = E._anexosApagar || []).push({id:a.id, partes:a.partes});
+  try{ await apagarAnexoLocal(aid); }catch(e){}
+  mudou(o); salvarJa(); agendarSinc(); telaPedido(oid);
+  aviso('Arquivo excluído.');
+}
+
+/* blocos na tela do pedido: ordem de compra e desenhos */
+const anexosDe = (o, cat) => ((o.pedido && o.pedido.anexos) || []).filter(a => (a.cat||'oc')===cat);
+function blocoAnexos(o, cat){
+  const l = anexosDe(o, cat), d = cat==='desenho';
+  const itens = l.map(a=>`<div class="oc-item">
+      <button class="oc-abrir" onclick="abrirAnexo('${o.id}','${a.id}')">
+        <span class="oc-ic ${a.tipo}">${a.tipo==='pdf' ? 'PDF' : ic('foto',20)}</span>
+        <span class="oc-txt"><b>${esc(a.nome)}</b><small>${tamanhoTxt(a.tam||0)} · anexad${d?'o':'a'} em ${dataBR(dataLocal(a.criado))}${(E._anexosEnviar||[]).some(x=>x.id===a.id) ? ' · enviando para a nuvem' : ''}</small></span>
+      </button>
+      <button class="oc-exc" onclick="excluirAnexo('${o.id}','${a.id}')" aria-label="Excluir ${esc(a.nome)}">${ic('lixo',18)}</button></div>`).join('');
+  const titulo = d ? 'Desenhos' : 'Ordem de compra';
+  const vazio = d ? `<p class="txt-suave" style="margin:0 0 12px">Nenhum desenho. Se o pedido tiver peças com desenho, anexe a imagem aqui.</p>`
+                  : `<p class="preco-velho" style="margin:0 0 12px">Falta anexar a ordem de compra do cliente.</p>`;
+  const botao = d ? (l.length ? 'Anexar outro desenho' : 'Anexar desenho') : (l.length ? 'Anexar outro arquivo' : 'Anexar ordem de compra');
+  const ajuda = d ? 'Foto ou imagem (JPG, PNG). Os desenhos vão junto no PDF do pedido, uma página para cada.' : 'PDF ou foto. No celular, dá para tirar a foto na hora.';
+  const numOC = d ? '' : `<label class="campo" style="margin-top:0"><span>Nº da ordem de compra do cliente <small>(se tiver)</small></span>
+      <input id="p-ocnum" inputmode="text" autocomplete="off" placeholder="Ex.: 4512" value="${esc(o.pedido.ocNum||'')}" oninput="mudarNumOC('${o.id}', this.value)"></label>`;
+  return `<section class="bloco"><h2>${titulo}${l.length ? ` <small class="h-sub">${l.length} ${l.length===1?'arquivo':'arquivos'}</small>` : ''}</h2><div class="cartao">
+    ${numOC}
+    ${l.length ? `<div class="oc-lista">${itens}</div>` : vazio}
+    <button class="btn ${l.length || d ? 'btn-sec' : 'btn-pri'} btn-cheio" onclick="anexarOC('${o.id}','${cat}')">${ic(d ? 'foto' : 'clipe')} ${botao}</button>
+    <p class="txt-suave" style="margin:8px 2px 0">${ajuda}</p>
+  </div></section>`;
+}
+const blocoOC = o => blocoAnexos(o, 'oc') + blocoAnexos(o, 'desenho');
+function mudarNumOC(oid, v){ const o = acharOrc(oid); if(!o || !o.pedido) return; o.pedido.ocNum = v.trim(); mudou(o); }
+const temOC = o => anexosDe(o, 'oc').length > 0;
+function chipsAnexos(o, soSeTiver){
+  const n = anexosDe(o,'oc').length, d = anexosDe(o,'desenho').length;
+  const num = o.pedido && o.pedido.ocNum ? ` nº ${esc(o.pedido.ocNum)}` : '';
+  return `<span class="oc-chips">${n ? `<span class="oc-chip sim">${ic('clipe',14)} Ordem de compra${num} anexada${n>1?` (${n})`:''}</span>` : soSeTiver ? '' : `<span class="oc-chip nao">${ic('clipe',14)} Sem ordem de compra${num}</span>`}${d ? `<span class="oc-chip des">${ic('foto',14)} ${d} ${d===1?'desenho':'desenhos'}</span>` : ''}</span>`;
+}
+
+/* nuvem: enviar os anexos novos e apagar os excluídos */
+async function sincAnexos(uid){
+  if(!NUVEM.salvarAnexo) return;
+  for(const x of (E._anexosEnviar||[]).slice()){
+    const o = acharOrc(x.oid), a = o && o.pedido && (o.pedido.anexos||[]).find(y=>y.id===x.id);
+    const tirar = ()=>{ E._anexosEnviar = (E._anexosEnviar||[]).filter(y=>y.id!==x.id); salvarJa(); };
+    if(!a){ tirar(); continue; }
+    let b = null; try{ b = await lerAnexoLocal(a.id); }catch(e){}
+    if(!b){ tirar(); continue; }
+    const b64 = await blobParaBase64(b);
+    const partes = Math.max(1, Math.ceil(b64.length / PEDACO));
+    await NUVEM.salvarAnexo(uid, a.id, b64, PEDACO);
+    a.partes = partes; mudou(o); tirar();
+    if(tela.nome==='pedido' && tela.id===o.id) redesenharSeguro();
+  }
+  for(const x of (E._anexosApagar||[]).slice()){
+    await NUVEM.apagarAnexo(uid, x.id, x.partes);
+    E._anexosApagar = (E._anexosApagar||[]).filter(y=>y.id!==x.id); salvarJa();
+  }
+}
 
 /* ================= anotações e lembretes ================= */
 /* cada anotação: {id, texto, quando:'AAAA-MM-DDTHH:MM' ou '', cli:{empresa,nome,cnpj,tel}|null, feito:ISO|null, excluido, criado, alterado}
@@ -4312,7 +4728,7 @@ function pedirAvisos(){
 function dispararLembrete(n){
   const cli = nomeCliNota(n.cli);
   aviso(`Lembrete: ${String(n.texto).slice(0,90)}`, 9000);
-  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+  try{ if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate([200,100,200]); }catch(e){}
   if(!('Notification' in window) || Notification.permission!=='granted') return;
   const op = {body: n.texto + (cli ? `\nCliente: ${cli}` : ''), tag:'nota-'+n.id, icon:'/icone-orcamentos-192.png', data:{nota:n.id}};
   const simples = ()=>{ try{ new Notification('Lembrete', op); }catch(e){} };
@@ -4396,7 +4812,15 @@ function atualizarNav(){
 });
 
 /* ================= tela: pedidos ================= */
-let filtroPed = 'fazer';
+let filtroPed = 'fazer', buscaPed = '', limitePed = 60, _chavePed = '', mesPed = '';
+const dataDoPedido = o => o.pedido ? (o.pedido.data || dataFechado(o)) : dataFechado(o);
+function escolherMesPed(){ const L = listaPedidos(); escolherMes([].concat(...Object.values(L)).map(dataDoPedido), mesPed, k=>{ mesPed = k; listarPedidos(); }, 'pedidos'); }
+function textoPedido(o){
+  const c = o.cliente||{}, P = o.pedido;
+  return norm([c.empresa, c.nome, c.cnpj, c.tel, c.cidade, o.num, o.representada,
+    P && P.num ? 'pedido '+P.num : '', P && P.ocNum ? 'oc '+P.ocNum : '', P && P.representada, P && P.obs,
+    ...((P ? P.itens : o.itens)||[]).map(i=>i.prod+' '+(i.espec||'')), ...((P && P.anexos)||[]).map(a=>a.nome)].filter(Boolean).join(' '));
+}
 function listaPedidos(){
   const A = ativos(), com = A.filter(o=>o.pedido && etapa(o.pedido)!=='rascunho');
   const quando = o => dataEtapa(o.pedido, etapa(o.pedido)) || o.pedido.criado || '';
@@ -4404,25 +4828,49 @@ function listaPedidos(){
   return {fazer: semPedido(), enviado: por('enviado'), confirmado: por('confirmado'), entregue: por('entregue')};
 }
 function telaPedidos(){
-  const L = listaPedidos(), l = L[filtroPed] || [];
+  app.innerHTML = `
+  <header class="topo"><span class="titulo">Pedidos</span></header>
+  <main>
+    <div class="busca">${ic('busca')}<label class="sr" for="qp">Buscar pedido</label>
+      <input id="qp" type="search" placeholder="Buscar cliente, CNPJ, nº do pedido, OC, produto ou data" value="${esc(buscaPed)}" oninput="buscaPed=this.value;listarPedidos()"></div>
+    <div id="ped-corpo"></div>
+  </main>`;
+  listarPedidos();
+}
+function listarPedidos(){
+  const el = document.getElementById('ped-corpo'); if(!el) return;
+  const dt = lerDataBusca(buscaPed), resto = dt ? dt.resto : buscaPed;
+  const L0 = listaPedidos(), q = norm(resto.trim()), dig = dt ? '' : resto.replace(/\D/g,'');
+  const naData = o => { const P = o.pedido; return [P && P.data, dataFechado(o), P && P.enviadoEm && dataLocal(P.enviadoEm), P && P.confirmadoEm && dataLocal(P.confirmadoEm), P && P.entregueEm && dataLocal(P.entregueEm)].some(dt.teste); };
+  const bate = o => (!mesPed || dataDoPedido(o).startsWith(mesPed)) && (!dt || naData(o)) &&
+    (!q || textoPedido(o).includes(q) || (dig.length >= 3 && [o.cliente&&o.cliente.cnpj, o.cliente&&o.cliente.tel, o.pedido&&o.pedido.num, o.pedido&&o.pedido.ocNum, o.num].join(' ').replace(/\D/g,'').includes(dig)));
+  const L = Object.fromEntries(Object.entries(L0).map(([k,l])=>[k, l.filter(bate)]));
+  let l = L[filtroPed] || [];
   const abas = [['fazer','A fazer'],['enviado','Enviados'],['confirmado','Confirmados'],['entregue','Entregues']];
   const vazio = {fazer:['Nada para fazer','Quando você marcar um orçamento como “Fechado”, ele aparece aqui para virar pedido.'],
     enviado:['Nenhum pedido enviado','Depois de mandar o PDF, toque em “Marcar como enviado” e o pedido vem para cá.'],
     confirmado:['Nenhum confirmado','Quando a representada confirmar, marque no pedido.'], entregue:['Nenhum entregue ainda','Quando o material chegar no cliente, marque como entregue.']}[filtroPed];
-  app.innerHTML = `
-  <header class="topo"><span class="titulo">Pedidos</span></header>
-  <main>
-    <div class="filtros ped-filtros" role="group" aria-label="Etapa do pedido">${abas.map(([k,t])=>`<button class="filtro" aria-pressed="${filtroPed===k}" onclick="filtroPed='${k}';telaPedidos()">${t}<span class="f-n">${L[k].length}</span></button>`).join('')}</div>
+  const outras = q && !l.length ? abas.filter(([k])=>L[k].length) : [];
+  const chave = [buscaPed, filtroPed, mesPed].join('|');
+  if(chave !== _chavePed){ _chavePed = chave; limitePed = 60; }
+  const todosL = l; l = l.slice(0, limitePed);
+  el.innerHTML = `
+    <div class="filtros filtros-per" role="group" aria-label="Período dos pedidos">
+      <button class="filtro" aria-pressed="${!mesPed}" onclick="mesPed='';listarPedidos()">Todos os meses</button>
+      <button class="filtro filtro-mes" aria-pressed="${!!mesPed}" onclick="escolherMesPed()">${mesPed ? `${rotuloMes(mesPed)} ▾` : 'Escolher mês ▾'}</button></div>
+    <div class="filtros ped-filtros" role="group" aria-label="Etapa do pedido">${abas.map(([k,t])=>`<button class="filtro" aria-pressed="${filtroPed===k}" onclick="filtroPed='${k}';listarPedidos()">${t}<span class="f-n">${L[k].length}</span></button>`).join('')}</div>
     <p class="txt-suave ped-ajuda">${{fazer:'Orçamentos fechados esperando o pedido. Toque para montar e enviar.', enviado:'Pedidos já mandados para a representada.', confirmado:'Pedidos que a representada confirmou.', entregue:'Material entregue ao cliente.'}[filtroPed]}</p>
     <div class="lista">${l.length ? l.map(o => filtroPed==='fazer' ? `<button class="np-item" onclick="emitirPedido('${o.id}')">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(o.pedido?orcDoPedido(o):o).total)}</span>
         <span class="meta">Orçamento Nº ${esc(o.num)} · fechado em ${dataBR(dataFechado(o))}${o.representada ? ' · '+esc(o.representada) : ''}</span>
-        ${o.pedido ? `<span class="np-rasc">Pedido começado, ainda não enviado. Toque para continuar.</span>` : ''}</button>`
+        ${o.pedido ? `<span class="np-rasc">Pedido começado, ainda não enviado. Toque para continuar.</span>` : ''}${o.pedido ? chipsAnexos(o, true) : ''}</button>`
       : `<button class="np-item" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(orcDoPedido(o)).total)}</span>
-        <span class="meta">Pedido Nº ${esc(o.pedido.num)} · ${esc(o.pedido.representada||'')} · ${NOME_ETAPA[etapa(o.pedido)].toLowerCase()} em ${dataBR(dataLocal(dataEtapa(o.pedido, etapa(o.pedido))))}</span></button>`).join('')
+        <span class="meta">Pedido Nº ${esc(o.pedido.num)} · Orç. ${esc(o.num)} · ${esc(o.pedido.representada||'')} · ${NOME_ETAPA[etapa(o.pedido)].toLowerCase()} em ${dataBR(dataLocal(dataEtapa(o.pedido, etapa(o.pedido))))}</span>
+        ${chipsAnexos(o)}</button>`).join('')
+      : q ? `<div class="vazio"><strong>Nada encontrado em “${abas.find(a=>a[0]===filtroPed)[1]}”</strong>${outras.length ? 'Achei em: ' + outras.map(([k,t])=>`<button class="link-simples" onclick="filtroPed='${k}';listarPedidos()">${t} (${L[k].length})</button>`).join(' ') : 'Tente outra palavra: nome do cliente, CNPJ, número do pedido ou produto.'}</div>`
       : `<div class="vazio"><strong>${vazio[0]}</strong>${vazio[1]}</div>`}</div>
-  </main>`;
+    ${todosL.length > limitePed ? `<button class="btn btn-sec btn-cheio mais-lista" onclick="limitePed+=60;listarPedidos()">Mostrar mais ${Math.min(60, todosL.length-limitePed)} (de ${todosL.length.toLocaleString('pt-BR')})</button>` : ''}`;
 }
 
 /* ================= tela: clientes ================= */
@@ -4505,7 +4953,7 @@ document.addEventListener('focusin', e=>{
     if(r.bottom > vh - 90 || r.top < 70) el.scrollIntoView({block:'center', behavior:'smooth'});
   }, 350);
 });
-carregar(); desenhar(); iniciarNuvem(); setTimeout(checarLembretes, 1500);
+carregarInicio().then(()=>{ desenhar(); iniciarNuvem(); setTimeout(checarLembretes, 1500); });
 </script>
 </body>
 </html>
