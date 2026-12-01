@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -824,6 +823,10 @@ html.escuro .retorno.acomp .rt-linha{border-top-color:var(--linha)}
 .ac-l{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 14px;border:0;background:none;text-align:left;color:var(--tinta)}
 .ac-l span{font-weight:700;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ac-l .etq{flex:none;font-style:normal}
+.out-ok{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:var(--tinta);font-size:16px}
+.out-ok svg{color:var(--azul);flex:none}
+.lista-div{display:flex;align-items:center;gap:10px;margin:18px 2px 6px;font-size:14px;font-weight:700;color:var(--suave)}
+.lista-div::after{content:'';flex:1;height:1px;background:var(--linha)}
 .ac-l:active{background:#F3F6FB}
 .ac-ver{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;margin-top:6px;border:0;border-top:1px solid var(--linha);background:none;color:var(--azul);font-weight:700;font-size:16px}
 .ac-ver:active{background:#F3F6FB}
@@ -1499,7 +1502,9 @@ function idbDados(modo, fn){
     tx.oncomplete = ()=> ok(req && req.result); tx.onerror = tx.onabort = ()=> falha(tx.error);
   }));
 }
+const RETORNO_LOGIN = !!(window.opener && /[?&](code|error)=/.test(location.search) && /[?&]state=/.test(location.search));
 async function carregarInicio(){
+  if(RETORNO_LOGIN){ document.body.innerHTML = '<p style="font:18px system-ui,sans-serif;padding:32px;color:#13295C">Conectando ao Outlook…</p>'; return new Promise(()=>{}); }
   let bruto = null;
   if(modoIDB){ try{ bruto = await idbDados('readonly', st=>st.get('estado')); }catch(e){ console.error('idb', e); } }
   carregar(bruto);
@@ -1744,13 +1749,15 @@ function lerDataBusca(txt){
     rotulo: (dd ? dd+'/' : '') + mm + (ano ? '/'+ano : '')};
 }
 function ordenar(l){
+  // os em aberto sempre primeiro (são a prioridade); dentro de cada grupo, a ordem escolhida
+  const ab = (a,b)=> (a.status==='aberto' ? 0 : 1) - (b.status==='aberto' ? 0 : 1);
   const rec = (a,b)=> (b.criado||'').localeCompare(a.criado||'');
-  if(ordem==='valor') return l.sort((a,b)=> (totais(b).total - totais(a).total) || rec(a,b));
+  if(ordem==='valor') return l.sort((a,b)=> ab(a,b) || (totais(b).total - totais(a).total) || rec(a,b));
   if(ordem==='vencendo'){
     const peso = o => { const v = vencimento(o); if(o.status!=='aberto' || !v) return [2,0]; const d = diasAte(v); return d>=0 ? [0,d] : [1,-d]; };
     return l.sort((a,b)=>{ const pa = peso(a), pb = peso(b); return (pa[0]-pb[0]) || (pa[1]-pb[1]) || rec(a,b); });
   }
-  return l.sort(rec);
+  return l.sort((a,b)=> ab(a,b) || rec(a,b));
 }
 function filtrarLista(){
   const q = norm(busca.trim()), qd = busca.replace(/\D/g,'');
@@ -1881,14 +1888,16 @@ function etiquetaValidade(o){
 function listaHTML(lista, total){
   if(!ativos().length) return `<div class="vazio"><strong>Nenhum orçamento ainda</strong>Toque em “Novo orçamento” para começar.</div>`;
   if(!lista.length) return `<div class="vazio"><strong>Nada encontrado</strong>Tente outro nome ou filtro.</div>`;
-  return lista.map(o=>{
+  return lista.map((o,k)=>{
+    // divisória entre os em aberto e os já resolvidos
+    const div = k>0 && o.status!=='aberto' && lista[k-1].status==='aberto' ? `<p class="lista-div">Fechados e perdidos</p>` : '';
     const quem = o.cliente.empresa || o.cliente.nome || 'Sem cliente';
     const meta = [o.cliente.empresa && o.cliente.nome ? esc(o.cliente.nome) : '', `Nº ${esc(o.num)}`, dataBR(o.data)].filter(Boolean).join(' · ');
     const quando = o.status==='fechado' && o.fechadoEm ? diaMes(dataLocal(o.fechadoEm)) : o.status==='perdido' && o.perdidoEm ? diaMes(dataLocal(o.perdidoEm)) : '';
     const enviado = o.status!=='aberto' ? '' : o.enviadoEm ? `<span class="o-info">Enviado em ${diaMes(dataLocal(o.enviadoEm))}</span>`
       : naoEnviado(o) ? `<span class="etq etq-naoenv">Não enviado</span>` : '';
     const ped = o.pedido && o.pedido.num ? `<span class="etq etq-ped">${ic('caixa',13)} Pedido ${esc(o.pedido.num)} · ${nomeEtapaPed(o)}</span>` : '';
-    return `<div class="orc-card c-${o.status}"><button class="orc" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
+    return `${div}<div class="orc-card c-${o.status}"><button class="orc" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
       <span class="o-topo"><span class="cli">${esc(quem)}</span><span class="tot">${moeda(totais(o).total)}</span></span>
       <span class="meta">${meta}</span>
       <span class="o-tags"><span class="status st-${o.status}"><i aria-hidden="true"></i>${NOME_ST[o.status]}${quando ? ` em ${quando}` : ''}</span>${ped}${etiquetaValidade(o)}${enviado}</span>
@@ -2860,7 +2869,7 @@ function pdfPronto(o){
       ${podeCompartilhar ? `<p class="dica-envio">Escolha o WhatsApp e depois a conversa do cliente. O PDF e a mensagem vão juntos.</p>`
         : `<p class="dica-envio">O PDF é baixado e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
-      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} Enviar por e-mail</button>
+      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
@@ -2889,12 +2898,164 @@ function pdfPronto(o){
     const corpoEmail = `Olá${o.cliente.nome?', '+o.cliente.nome:''}!\n\nSegue em anexo o orçamento nº ${o.num}, no valor total de ${moeda(totais(o).total)}.\n\nQualquer dúvida, estou à disposição.\n\n${c.nome}\n${c.cargo}\n${c.whats}\n${c.email}`;
     if(podeCompartilhar){
       navigator.share({files:[arq], title:`Orçamento ${o.num} – RAP Representações`, text:corpoEmail}).then(()=>enviou(bEmail, 'email')).catch(()=>{});
+    } else if(outlookConectado()){
+      emailPeloOutlook(bEmail, {para:o.cliente.email, assunto:`Orçamento ${o.num} – RAP Representações`, texto:corpoEmail, blob, nome}, ()=> enviou(bEmail, 'outlook'));
+    } else if(emailNoOutlookWeb()){
+      salvarArq(); window.open(linkOutlookWeb(o.cliente.email, `Orçamento ${o.num} – RAP Representações`, corpoEmail), '_blank');
+      enviou(bEmail, 'outlookweb', true);
     } else {
       salvarArq();
       location.href = `mailto:${encodeURIComponent(o.cliente.email||'')}?subject=${encodeURIComponent('Orçamento '+o.num+' – RAP Representações')}&body=${encodeURIComponent(corpoEmail)}`;
       enviou(bEmail, 'email', true);
     }
   };
+}
+
+/* ===================== Outlook (Microsoft Graph): e-mail já com o PDF anexado =====================
+   Ele conecta a conta do Outlook uma vez (em Configurações). Depois, no computador, "Enviar pelo Outlook"
+   cria o e-mail como rascunho no Outlook dele — destinatário, assunto, mensagem e PDF anexado — e abre
+   numa aba nova para ele conferir e clicar em Enviar. Login: OAuth com PKCE, sem servidor. */
+const OUTLOOK_CLIENT_ID = '';   // ID do aplicativo (client ID) registrado no portal da Microsoft — passo a passo no README
+const MS_AUT = 'https://login.microsoftonline.com/common/oauth2/v2.0';
+const MS_ESCOPOS = 'openid profile offline_access User.Read Mail.ReadWrite';
+const OUTLOOK_SIMULADO = TESTE && !OUTLOOK_CLIENT_ID;   // na versão de teste dá para experimentar sem a conta
+const outlookDisponivel = ()=> !!OUTLOOK_CLIENT_ID || OUTLOOK_SIMULADO;
+const chaveOut = ()=> CHAVE+'-outlook';
+function outlookConta(){ try{ return JSON.parse(localStorage.getItem(chaveOut())||'null'); }catch(e){ return null; } }
+function guardarOutlook(x){ try{ if(x) localStorage.setItem(chaveOut(), JSON.stringify(x)); else localStorage.removeItem(chaveOut()); }catch(e){} }
+const outlookConectado = ()=> outlookDisponivel() && !!outlookConta();
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function aleatorio(n){ const a = new Uint8Array(n); crypto.getRandomValues(a); return b64url(a); }
+const redirOutlook = ()=> location.origin + location.pathname;
+function aguardeNaJanela(w, txt){ try{ w.document.title = 'RAP Orçamentos'; w.document.body.innerHTML = `<p style="font:18px system-ui,sans-serif;color:#13295C;padding:32px">${txt}</p>`; }catch(e){} }
+async function pedirToken(campos){
+  const r = await fetch(`${MS_AUT}/token`, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({client_id:OUTLOOK_CLIENT_ID, scope:MS_ESCOPOS, ...campos})});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error_description || j.error || 'Não deu para entrar na conta.');
+  return {access:j.access_token, refresh:j.refresh_token, exp: Date.now() + ((j.expires_in||3600) - 120)*1000};
+}
+async function graph(caminho, op, token){
+  op = op || {};
+  const r = await fetch('https://graph.microsoft.com/v1.0'+caminho, {method: op.method||'GET', body: op.body,
+    headers: {'Authorization':'Bearer '+token, ...(op.body ? {'Content-Type':'application/json'} : {})}});
+  if(r.status===204) return null;
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j && j.error && j.error.message) || ('Erro '+r.status+' no Outlook.'));
+  return j;
+}
+/* abre a janelinha da Microsoft; se ele já está logado no Outlook do navegador, ela fecha sozinha */
+async function loginOutlook(w, escolherConta){
+  const verif = aleatorio(48), state = aleatorio(16);
+  const desafio = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verif)));
+  const q = {client_id:OUTLOOK_CLIENT_ID, response_type:'code', redirect_uri:redirOutlook(), response_mode:'query', scope:MS_ESCOPOS,
+    state, code_challenge:desafio, code_challenge_method:'S256'};
+  if(escolherConta) q.prompt = 'select_account';
+  w.location.href = `${MS_AUT}/authorize?${new URLSearchParams(q)}`;
+  const p = await new Promise((ok, falha)=>{
+    const fim = setTimeout(()=>{ clearInterval(t); falha(new Error('O tempo para entrar na conta acabou.')); }, 5*60*1000);
+    const t = setInterval(()=>{
+      if(w.closed){ clearInterval(t); clearTimeout(fim); falha(new Error('A janela da Microsoft foi fechada antes de terminar.')); return; }
+      let href = ''; try{ href = w.location.href; }catch(e){ return; }   // ainda no site da Microsoft
+      if(href.startsWith(redirOutlook()) && /[?&](code|error)=/.test(href)){ clearInterval(t); clearTimeout(fim); ok(new URL(href).searchParams); }
+    }, 300);
+  });
+  if(p.get('error')) throw new Error(p.get('error_description') || p.get('error'));
+  if(p.get('state') !== state) throw new Error('A resposta da Microsoft não confere. Tente de novo.');
+  const tk = await pedirToken({grant_type:'authorization_code', code:p.get('code'), redirect_uri:redirOutlook(), code_verifier:verif});
+  const eu = await graph('/me', null, tk.access);
+  const conta = {...tk, email: eu.mail || eu.userPrincipalName || '', nome: eu.displayName || ''};
+  guardarOutlook(conta); return conta;
+}
+async function tokenOutlook(w){
+  let c = outlookConta(); if(!c) throw new Error('O Outlook não está conectado.');
+  if(c.exp > Date.now()) return c.access;
+  if(c.refresh){ try{ const tk = await pedirToken({grant_type:'refresh_token', refresh_token:c.refresh}); c = {...c, ...tk}; guardarOutlook(c); return c.access; }catch(e){} }
+  aguardeNaJanela(w, 'Entrando de novo na sua conta do Outlook…');
+  c = await loginOutlook(w, false); return c.access;
+}
+async function conectarOutlook(){
+  if(OUTLOOK_SIMULADO){ guardarOutlook({simulado:true, email:'seu.email@outlook.com', nome:E.config.nome||''}); aviso('Outlook conectado (simulação da versão de teste).'); desenhar(); return; }
+  const w = window.open('', 'rap-outlook', 'width=520,height=700');
+  if(!w){ aviso('O navegador bloqueou a janela da Microsoft. Permita janelas deste site e tente de novo.', 6000); return; }
+  aguardeNaJanela(w, 'Abrindo a Microsoft…');
+  try{ const c = await loginOutlook(w, true); try{ w.close(); }catch(e){} aviso(`Outlook conectado: ${c.email}.`, 4000); }
+  catch(e){ try{ w.close(); }catch(_){} aviso('Não deu para conectar: '+e.message, 6000); }
+  desenhar();
+}
+async function desconectarOutlook(){
+  if(!await confirmar('Desconectar o Outlook deste computador? O e-mail volta a abrir sem o PDF anexado.', 'Desconectar', 'Cancelar')) return;
+  guardarOutlook(null); desenhar(); aviso('Outlook desconectado.');
+}
+const blobBase64 = b => new Promise((ok,falha)=>{ const r = new FileReader(); r.onload = ()=>ok(String(r.result).split(',')[1]); r.onerror = ()=>falha(r.error); r.readAsDataURL(b); });
+/* cria o rascunho com o PDF anexado e devolve o link para abrir no Outlook */
+async function rascunhoOutlook({para, assunto, texto, blob, nome}, w){
+  if(OUTLOOK_SIMULADO) return simularRascunho({para, assunto, texto, blob, nome});
+  const tk = await tokenOutlook(w);
+  aguardeNaJanela(w, 'Preparando o e-mail no Outlook, com o PDF anexado…');
+  const msg = {subject:assunto, body:{contentType:'Text', content:texto},
+    toRecipients: String(para||'').split(/[;,\s]+/).filter(a=>/@/.test(a)).map(a=>({emailAddress:{address:a}}))};
+  let m;
+  if(blob.size < 2.8*1024*1024){
+    msg.attachments = [{'@odata.type':'#microsoft.graph.fileAttachment', name:nome, contentType:'application/pdf', contentBytes: await blobBase64(blob)}];
+    m = await graph('/me/messages', {method:'POST', body:JSON.stringify(msg)}, tk);
+  } else {   // PDF grande (com muitos desenhos): sobe o anexo em partes
+    m = await graph('/me/messages', {method:'POST', body:JSON.stringify(msg)}, tk);
+    const up = await graph(`/me/messages/${m.id}/attachments/createUploadSession`, {method:'POST',
+      body:JSON.stringify({AttachmentItem:{attachmentType:'file', name:nome, size:blob.size, contentType:'application/pdf'}})}, tk);
+    const PASSO = 320*1024*10;
+    for(let i = 0; i < blob.size; i += PASSO){
+      const parte = blob.slice(i, Math.min(blob.size, i+PASSO));
+      const r = await fetch(up.uploadUrl, {method:'PUT', headers:{'Content-Range':`bytes ${i}-${i+parte.size-1}/${blob.size}`}, body:parte});
+      if(!r.ok) throw new Error('Não deu para anexar o PDF.');
+    }
+  }
+  return m.webLink || 'https://outlook.live.com/mail/0/drafts';
+}
+/* versão de teste: mostra como o e-mail ficaria, sem conta de verdade */
+function simularRascunho({para, assunto, texto, blob, nome}){
+  const kb = Math.max(1, Math.round(blob.size/1024));
+  const html = `<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Simulação do e-mail</title>
+  <body style="margin:0;background:#EEF1F5;font:16px system-ui,sans-serif;color:#1C2433">
+  <div style="max-width:760px;margin:32px auto;background:#fff;border:1px solid #D8DEE8;border-radius:14px;overflow:hidden">
+   <div style="background:#FFF4D6;color:#6B4E0E;padding:12px 20px;font-weight:600">Simulação da versão de teste: no app de verdade, este e-mail abre no Outlook, pronto para clicar em Enviar.</div>
+   <div style="padding:18px 22px;border-bottom:1px solid #E6EAF0"><b>Para:</b> ${esc(para||'(digite o e-mail)')}</div>
+   <div style="padding:18px 22px;border-bottom:1px solid #E6EAF0"><b>Assunto:</b> ${esc(assunto)}</div>
+   <div style="padding:18px 22px;border-bottom:1px solid #E6EAF0;display:flex;align-items:center;gap:12px"><span style="background:#C62828;color:#fff;font-weight:700;border-radius:6px;padding:6px 8px;font-size:13px">PDF</span><span><b>${esc(nome)}</b><br><small style="color:#6B7484">${kb} KB · anexado</small></span></div>
+   <pre style="margin:0;padding:22px;font:16px/1.55 system-ui,sans-serif;white-space:pre-wrap">${esc(texto)}</pre>
+  </div></body></html>`;
+  return URL.createObjectURL(new Blob([html], {type:'text/html'}));
+}
+/* o botão de e-mail no computador: com o Outlook conectado, já vai com o PDF */
+async function emailPeloOutlook(botao, dados, depois){
+  const w = window.open('', '_blank');
+  if(!w){ aviso('O navegador bloqueou a aba nova. Permita janelas deste site e tente de novo.', 6000); return; }
+  aguardeNaJanela(w, 'Preparando o e-mail no Outlook, com o PDF anexado…');
+  const rotulo = botao.innerHTML; botao.disabled = true; botao.innerHTML = 'Preparando no Outlook…';
+  try{ const link = await rascunhoOutlook(dados, w); w.location.href = link; depois(); }
+  catch(e){ try{ w.close(); }catch(_){} botao.disabled = false; botao.innerHTML = rotulo;
+    aviso('Não deu para criar o e-mail no Outlook: '+e.message+' Tente de novo ou use “Baixar PDF”.', 7000); }
+}
+/* sem a conta conectada: abre o Outlook do navegador com o e-mail já preenchido (o PDF fica em Downloads) */
+const emailNoOutlookWeb = ()=> E.config.emailWeb !== false;
+function linkOutlookWeb(para, assunto, corpo){
+  return 'https://outlook.live.com/mail/0/deeplink/compose?' + new URLSearchParams({to: String(para||'').trim(), subject: assunto, body: corpo}).toString().replace(/\+/g, '%20');
+}
+function mudarEmailWeb(v){ E.config.emailWeb = v; mudouGeral(); salvarJa(); }
+function secaoOutlookHTML(){
+  const web = `<label class="opcao"><input type="checkbox" ${emailNoOutlookWeb() ? 'checked' : ''} onchange="mudarEmailWeb(this.checked)">
+      <span>Abrir o e-mail no Outlook do navegador<small>No computador, o botão de e-mail abre o outlook.live.com já com para quem vai, assunto e mensagem.</small></span></label>`;
+  if(!outlookDisponivel()) return `<section class="bloco"><h2>E-mail no computador</h2><div class="cartao">${web}
+    <p class="txt-suave" style="margin-bottom:0">O PDF fica na pasta Downloads. No Outlook, é só clicar em <b>Anexar</b> › <b>Procurar neste computador</b> e escolher o arquivo.</p></div></section>`;
+  const c = outlookConta();
+  return `<section class="bloco"><h2>Outlook</h2><div class="cartao">
+    ${c ? `<p class="out-ok">${ic('check',20)} <span>Conectado: <b>${esc(c.email)}</b></span></p>
+      <p class="txt-suave">No computador, o botão <b>Enviar pelo Outlook</b> já cria o e-mail com o PDF anexado. É só conferir e clicar em Enviar.</p>
+      <button class="btn btn-sec btn-cheio" onclick="desconectarOutlook()">Desconectar o Outlook</button>`
+    : `<p class="txt-suave" style="margin-top:0">Conecte a sua conta do Outlook para o e-mail do orçamento e do pedido já sair com o PDF anexado, sem procurar o arquivo em Downloads.</p>
+      <button class="btn btn-pri btn-cheio" onclick="conectarOutlook()">${ic('email')} Conectar o Outlook</button>
+      <p class="txt-suave" style="margin-bottom:0">Abre uma janela da Microsoft para você entrar. É só uma vez neste computador.</p>${web}`}
+  </div></section>`;
 }
 
 /* ===== depois de enviar: botão "Enviado", volta para o Início e mostra o que foi enviado ===== */
@@ -2917,13 +3078,13 @@ function concluirEnvio(v, botao, info){
 function ultimoEnvioHTML(){
   const u = ultimoEnvio; if(!u || Date.now() - u.em > 3*3600*1000) return '';
   const o = acharOrc(u.oid); if(!o || o.excluidoEm) return '';
-  const ped = u.tipo==='pedido', meio = u.meio==='email' ? 'e-mail' : 'WhatsApp';
-  const dica = !u.anexar ? '' : u.meio==='email'
+  const ped = u.tipo==='pedido', meio = u.meio==='email' ? 'e-mail' : /^outlook/.test(u.meio) ? 'Outlook' : 'WhatsApp';
+  const dica = u.meio==='outlookweb' ? 'O Outlook abriu numa aba nova com o e-mail pronto. Falta só anexar o PDF: clique em Anexar (o clipe) › Procurar neste computador › escolha o arquivo em Downloads › Enviar.' : u.meio==='outlook' ? 'O e-mail abriu no Outlook, numa aba nova, com o PDF já anexado. Confira e clique em Enviar.' : !u.anexar ? '' : u.meio==='email'
     ? 'O PDF foi baixado na pasta Downloads. Se ainda não anexou, no e-mail clique no clipe e escolha o arquivo.'
     : 'O PDF foi baixado na pasta Downloads. Se ainda não anexou, no WhatsApp clique no clipe, depois em Documento, e escolha o arquivo.';
   return `<div class="envio-ok" id="ultimo-envio" role="status">
     <span class="eo-ic" aria-hidden="true">${ic('check',22)}</span>
-    <div class="eo-txt"><b>${ped ? `Pedido Nº ${esc(u.num)} enviado` : `Orçamento Nº ${esc(u.num)} enviado`}</b>
+    <div class="eo-txt"><b>${ped ? `Pedido Nº ${esc(u.num)}` : `Orçamento Nº ${esc(u.num)}`} ${/^outlook/.test(u.meio) ? 'pronto no Outlook' : 'enviado'}</b>
       <span>${u.para ? `Para ${esc(u.para)}, pelo ${meio}.` : `Pelo ${meio}.`}${ped ? '' : ' Ele já aparece como enviado na lista.'}</span>
       ${dica ? `<span class="eo-dica">${dica}</span>` : ''}</div>
     <div class="eo-bts"><button onclick="abrirUltimoEnvio()">Abrir</button><button onclick="fecharUltimoEnvio()">OK</button></div>
@@ -3181,6 +3342,7 @@ function telaConfig(){
   <main>
     <button class="aj-cfg" onclick="abrirGuia()">${ic('ajuda',28)}<span><b>Guia do app</b><small>Como fazer cada coisa, passo a passo</small></span>${ic('seta',20)}</button>
     ${secaoNuvemHTML()}
+    ${secaoOutlookHTML()}
     <section class="bloco"><h2>Seus dados no PDF</h2><div class="cartao">
       ${campo('nome','Nome')}${campo('cargo','Cargo')}${campo('whats','WhatsApp','', 'inputmode="tel"')}${campo('email','E-mail','','type="email"')}${campo('site','Site')}
       <label class="opcao" style="margin-top:18px"><input type="checkbox" id="op-aceite" ${c.aceite?'checked':''}><span>Incluir campo de aceite do cliente no PDF<small>Duas linhas no final do PDF, para assinatura e data.</small></span></label>
@@ -3976,7 +4138,7 @@ async function pdfPedido(oid){
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
-      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} Enviar por e-mail</button>
+      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>
     ${etapa(P)==='rascunho' ? `<div class="conf-env" id="a-conf" hidden><p>Já mandou o pedido para a ${esc(P.representada)}?</p>
@@ -4009,6 +4171,8 @@ async function pdfPedido(oid){
     const assunto = `Emissão de pedido ${P.num} – ${o.cliente.empresa||o.cliente.nome} – RAP Representações`;
     const c = E.config, texto = msg() + `\n${c.cargo||''}\n${c.whats||''}\n${c.email||''}`;
     if(podeCompartilhar){ navigator.share({files:[arq], title:assunto, text:texto}).then(()=>enviou(bEmail, 'email')).catch(()=>{}); return; }
+    if(outlookConectado()){ emailPeloOutlook(bEmail, {para:'', assunto, texto, blob, nome}, ()=> enviou(bEmail, 'outlook')); return; }
+    if(emailNoOutlookWeb()){ salvarArq(); window.open(linkOutlookWeb('', assunto, texto), '_blank'); enviou(bEmail, 'outlookweb', true); return; }
     salvarArq(); location.href = `mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
     enviou(bEmail, 'email', true);
   };
@@ -5626,7 +5790,7 @@ const GUIA = [
       `A mensagem que vai junto já vem pronta. Pode mudar, se quiser.`,
       `Toque em <b>Enviar pelo WhatsApp</b>. No celular, escolha o WhatsApp e depois a conversa do cliente: o PDF e a mensagem vão juntos.`,
       `Pronto. O botão mostra <b>✓ Enviado</b> e o app volta sozinho para o Início, com um aviso do que foi enviado.`],
-   fim:`Também dá para <b>Enviar por e-mail</b>, só <b>Baixar PDF</b> (salva o arquivo na pasta Downloads) ou <b>Ver PDF</b> antes de mandar.`,
+   fim:`Também dá para <b>Enviar pelo Outlook</b> (no computador, abre o e-mail já preenchido), só <b>Baixar PDF</b> (salva o arquivo na pasta Downloads) ou <b>Ver PDF</b> antes de mandar.`,
    dica:`no computador, o PDF é baixado e o WhatsApp abre na conversa do cliente com a mensagem pronta. Falta só anexar: clique no clipe (ou no +), depois em <b>Documento</b>, e escolha o arquivo na pasta Downloads.`},
   {id:'enviado', t:'Como saber se já enviei um orçamento', k:'enviado nao enviado mandei saber conferir',
    l:[`Na lista, os orçamentos em aberto mostram <b>Enviado em</b> e a data.`,
@@ -5797,6 +5961,13 @@ const GUIA = [
       `Digite o e-mail e a senha e toque em <b>Entrar</b>. Faça isso uma vez em cada aparelho.`,
       `Pronto: o que você faz num aparelho aparece no outro.`],
    dica:`esqueceu a senha? Toque em <b>Esqueci minha senha</b> e veja o e-mail. O rodapé do Início mostra se está tudo sincronizado.`},
+  {id:'outlook', t:'Mandar o orçamento por e-mail pelo Outlook (computador)', k:'outlook email e-mail anexar pdf anexo hotmail computador',
+   p:[`No PDF pronto, toque em <b>Enviar pelo Outlook</b>.`,
+      `O PDF é baixado na pasta Downloads e o Outlook abre numa aba nova, com para quem vai, assunto e mensagem já preenchidos.`,
+      `No Outlook, clique em <b>Anexar</b> (o clipe) e depois em <b>Procurar neste computador</b>.`,
+      `Escolha o arquivo na pasta <b>Downloads</b>: é o mais recente, que começa com “Orcamento-RAP”.`,
+      `Clique em <b>Enviar</b>.`],
+   dica:`se preferir que o e-mail abra em outro programa, desmarque “Abrir o e-mail no Outlook do navegador” nas Configurações, em “E-mail no computador”. No celular, o botão de e-mail continua abrindo a tela de compartilhar, onde dá para escolher o Outlook e o PDF já vai junto.`, ir:'config'},
   {id:'tela', t:'Letras maiores e modo escuro', k:'letra maior texto grande fonte modo escuro noite tela',
    l:[`Nas Configurações, em <b>Tela</b>, marque <b>Texto maior</b> para aumentar as letras de todo o app.`,
       `Marque <b>Modo escuro</b> para deixar o fundo escuro. Vale só no aparelho em que você marcar. O PDF continua claro.`], ir:'config'},
@@ -5816,6 +5987,7 @@ const GUIA = [
       `No Início, o quadro <b>Para acompanhar</b> lembra dos orçamentos que ainda não fecharam e dos pedidos parados. Em “Ver todos e resolver”, cada um se resolve com um toque.`,
       `Pedido agora pode ser <b>cancelado</b>: sai do total e da comissão, mas fica guardado.`,
       `O botão <b>+ Novo</b>, no canto de baixo da tela (no celular e no computador), abre as ações principais: novo orçamento, emitir pedido, anotar e cadastrar cliente.`,
+      `No computador, o botão de e-mail abre o <b>Outlook</b> do navegador com o e-mail já preenchido. Falta só anexar o PDF, que fica em Downloads.`,
       `Este guia, que fica sempre no botão <b>Ajuda</b>.`]},
   {id:'salvar', t:'Preciso apertar Salvar?', k:'salvar salvo perder guardar',
    txt:`Não. O app guarda tudo enquanto você digita. O botão <b>Salvar</b> só confirma, mostrando “✓ Salvo”.`},
