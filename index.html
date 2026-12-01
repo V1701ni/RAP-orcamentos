@@ -641,7 +641,7 @@ html.escuro .nav-cont-notas{background:#C0392B}
 .oc-txt b{color:var(--tinta);font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .oc-txt small{color:var(--suave);font-size:13.5px}
 .oc-exc{flex:none;width:52px;border:0;border-left:1px solid var(--linha);background:none;color:var(--vermelho)}
-.oc-foto{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--linha)}
+.oc-foto{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;margin:0 auto;object-fit:contain;border-radius:10px;border:1px solid var(--linha)}
 .np-item .oc-chips{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .np-item .oc-chips:empty{display:none}
 .np-item .oc-chip{border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
@@ -751,6 +751,46 @@ html.escuro .aj-t summary:active{background:#1B2640}
 html.escuro .aj-t[open] summary{color:#A9C3F7}
 html.escuro .aj-dica{background:#1A2233;color:#E4D5B5;border-left:3px solid #E3AA3E}
 html.escuro .aj-dica b{color:#F2C770}
+/* vendas do mês por representada */
+.vm-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.vm-nav b{font-family:Plex,sans-serif;font-size:19px;color:var(--marinho);text-align:center;flex:1}
+.vm-nav .btn{min-height:48px;width:52px;padding:0}
+.vm-nav .btn:disabled{opacity:.3}
+.vm-geral{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.vm-geral>div{background:var(--marinho);color:#fff;border-radius:var(--raio);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.vm-geral span{font-size:14px;color:#C9D6EE}
+.vm-geral b{font-family:Plex,sans-serif;font-size:21px}
+.vm-geral small{font-size:13px;color:#C9D6EE}
+.vm-grade{display:grid;gap:14px}
+@media (min-width:1000px){ .vm-grade{grid-template-columns:1fr 1fr;align-items:start} }
+.vm-rep{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.vm-topo{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 14px;background:#EEF3FB;border-bottom:1px solid var(--linha)}
+.vm-topo b{font-family:Plex,sans-serif;font-size:18px;color:var(--marinho);text-transform:uppercase;letter-spacing:.3px}
+.vm-topo small{color:var(--suave);font-size:14px}
+.vm-l{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;border:0;border-bottom:1px solid #EEF1F5;background:none;text-align:left;padding:10px 14px;color:var(--tinta)}
+.vm-l:active{background:#F3F6FB}
+.vm-d{font-weight:700;color:var(--suave);font-size:15px;font-variant-numeric:tabular-nums;padding-top:1px}
+.vm-c{min-width:0;display:flex;flex-direction:column;gap:1px}
+.vm-c b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vm-c small{font-size:13.5px;color:var(--suave);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.vm-tag{font-style:normal;font-weight:700;font-size:12.5px;background:#FFF1D6;color:#8A5A0B;border-radius:6px;padding:0 6px}
+.vm-v{font-weight:700;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vm-tot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px 0;font-size:15px;color:var(--suave)}
+.vm-tot b{font-family:Plex,sans-serif;font-size:18px;color:var(--tinta)}
+.vm-com{padding-bottom:4px}
+.vm-com b{color:var(--marinho)}
+.vm-aviso{margin:4px 14px 0;font-size:14px;color:#8A5A0B}
+.vm-pct{margin:2px 10px 6px}
+.vm-vazios{margin:12px 2px}
+.vm-nada{padding:28px 16px}
+html.tm .vm-c b,html.tm .vm-v{font-size:18px} html.tm .vm-d,html.tm .vm-tot{font-size:16.5px} html.tm .vm-c small{font-size:15px}
+html.escuro .vm-geral>div{background:#1B2640;border:1px solid #2E4778}
+html.escuro .vm-topo{background:#1E2A44}
+html.escuro .vm-topo b,html.escuro .vm-com b,html.escuro .vm-nav b{color:#A9C3F7}
+html.escuro .vm-l{border-bottom-color:var(--linha)}
+html.escuro .vm-l:active{background:#1B2640}
+html.escuro .vm-tag{background:rgba(227,170,62,.16);color:#F2C770}
+html.escuro .vm-aviso{color:#F2C770}
 </style>
 </head>
 <body>
@@ -1283,6 +1323,8 @@ const CNPJ_FORNECEDORES = {
   'Itajé':'05.413.512/0001-01',
 };
 const FORNECEDORES = Object.keys(CNPJ_FORNECEDORES);
+/* a lista fixa + os que ele mesmo adicionar nas Configurações */
+function fornecedores(){ return [...new Set([...FORNECEDORES, ...((E && E.config && E.config.fornecExtra) || [])])]; }
 const ORIGENS = ['Google / site','Indicação','Cliente antigo','Visita','Outro'];
 const MOTIVOS = ['Preço','Prazo','Comprou de outro','Desistiu da obra','Sem resposta','Outro'];
 const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -1860,7 +1902,7 @@ function resumoMes(){
   const h = new Date(), ym = chaveMes(h), A = ativos();
   const soma = l => r2(l.reduce((s,o)=>s+totais(o).total,0));
   const doMes = A.filter(o=>(o.data||'').startsWith(ym));
-  const fech = A.filter(o=>o.status==='fechado' && dataFechado(o).startsWith(ym));
+  const fech = A.filter(o=>o.status==='fechado' && dataVenda(o).startsWith(ym));
   const abertos = A.filter(o=>o.status==='aberto');
   return {
     mes: MESES[h.getMonth()],
@@ -1874,8 +1916,8 @@ function resumoMes(){
 const qtdTxt = n => `${n} ${n===1?'orçamento':'orçamentos'}`;
 function resumoMesHTML(){
   const r = resumoMes();
-  return `<button class="resumo-mes" onclick="irComHistorico({nome:'relatorio'})" aria-label="Resumo de ${r.mes}. Abrir relatório">
-    <span class="rm-topo"><span>Resumo de ${r.mes}</span><span class="rm-link">Ver relatório ›</span></span>
+  return `<button class="resumo-mes" onclick="irComHistorico({nome:'relatorio'})" aria-label="Resumo de ${r.mes}. Ver as vendas do mês por representada">
+    <span class="rm-topo"><span>Resumo de ${r.mes}</span><span class="rm-link">Ver vendas do mês ›</span></span>
     <span class="rm-cel"><small>Orçado</small><strong>${moedaCurta(r.orcado)}</strong><em>${qtdTxt(r.qOrc)}</em></span>
     <span class="rm-cel"><small>Fechado</small><strong>${moedaCurta(r.fechado)}</strong><em>${qtdTxt(r.qFech)}</em></span>
     <span class="rm-cel"><small>Taxa de fechamento</small><strong>${r.taxa==null?'—':r.taxa+'%'}</strong><em>dos orçamentos do mês</em></span>
@@ -2051,7 +2093,7 @@ function telaOrc(id){
         <div class="campo"><span>Validade da proposta</span>${escolha('o','validade',o.validade,VALIDADES,'Ex.: 15 dias úteis após confirmação','Não informar')}</div>
         <label class="campo"><span>Empresa fornecedora</span>
           <select data-o="representada"><option value="" ${!o.representada?'selected':''}>Não informar</option>
-          ${[...new Set([...FORNECEDORES, ...(o.representada?[o.representada]:[])])].map(r=>`<option ${o.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+          ${[...new Set([...fornecedores(), ...(o.representada?[o.representada]:[])])].map(r=>`<option ${o.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
         <p id="cnpj-forn" style="margin:8px 2px 0;font-size:15px;color:var(--suave)">${textoCnpjForn(o.representada)}</p>
         <div class="com-box">
           <label class="campo"><span>Sua comissão neste orçamento</span>
@@ -3018,11 +3060,13 @@ function telaConfig(){
     </div></section>
     <section class="bloco"><h2>CNPJ dos fornecedores</h2><div class="cartao">
       <p style="margin:0 0 4px;color:var(--suave);font-size:15px">Sai no PDF quando o fornecedor é escolhido no orçamento.</p>
-      ${FORNECEDORES.map(r=>`<label class="campo"><span>${r}</span><input data-forn="${r}" inputmode="numeric" value="${esc(c.fornec[r]||'')}" placeholder="00.000.000/0000-00"></label>`).join('')}
+      ${fornecedores().map(r=>`<label class="campo"><span>${esc(r)}</span><input data-forn="${esc(r)}" inputmode="numeric" value="${esc(c.fornec[r]||'')}" placeholder="00.000.000/0000-00"></label>
+        ${(c.fornecExtra||[]).includes(r) ? `<button class="link-simples exc-txt" data-f="${esc(r)}" onclick="tirarFornecedor(this.dataset.f)">Tirar ${esc(r)} da lista</button>` : ''}`).join('')}
+      <button class="btn btn-sec btn-cheio" style="margin-top:16px" onclick="novoFornecedor()">${ic('mais')} Adicionar fornecedor</button>
     </div></section>
     <section class="bloco"><h2>Sua comissão por fornecedor</h2><div class="cartao">
       <p style="margin:0 0 4px;color:var(--suave);font-size:15px">Quanto cada fornecedor paga para você, em %. Já vem preenchido em cada orçamento e aparece no resumo do mês. Nunca aparece no PDF.</p>
-      ${FORNECEDORES.map(r=>`<label class="campo"><span>${r}</span><div class="com-linha"><input data-com="${esc(r)}" inputmode="decimal" value="${esc(paraCampo((c.comissao||{})[r]||''))}" placeholder="—" aria-label="Comissão da ${esc(r)} em %"><b>%</b></div></label>`).join('')}
+      ${fornecedores().map(r=>`<label class="campo"><span>${esc(r)}</span><div class="com-linha"><input data-com="${esc(r)}" inputmode="decimal" value="${esc(paraCampo((c.comissao||{})[r]||''))}" placeholder="—" aria-label="Comissão da ${esc(r)} em %"><b>%</b></div></label>`).join('')}
       <p class="nota">A comissão é calculada sobre o valor dos produtos, já com desconto, sem a taxa de entrega.</p>
     </div></section>
     <section class="bloco"><h2>Produtos</h2><div class="cartao">
@@ -3629,7 +3673,7 @@ function telaPedido(oid){
     ${st!=='rascunho' ? `<p class="preco-velho" style="margin:0 0 18px">Este pedido já foi enviado. Se alterar alguma coisa, gere o PDF de novo e mande para a ${esc(P.representada||'representada')}.</p>` : ''}
     <section class="bloco"><h2>Representada</h2><div class="cartao">
       <label class="campo" style="margin-top:0"><span>Para qual representada vai o pedido</span>
-        <select id="p-rep"><option value="">Escolha</option>${[...new Set([...FORNECEDORES, ...(P.representada?[P.representada]:[])])].map(r=>`<option ${P.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
+        <select id="p-rep"><option value="">Escolha</option>${[...new Set([...fornecedores(), ...(P.representada?[P.representada]:[])])].map(r=>`<option ${P.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
       <p class="txt-suave" style="margin:8px 2px 0">${cf ? 'CNPJ '+esc(cf) : P.representada ? 'CNPJ não cadastrado (em Configurações).' : ''}</p>
     </div></section>
     <section class="bloco"><h2>Itens do pedido <small class="h-sub">${P.itens.length} de ${P.itens.length+P.fora.length}</small></h2>
@@ -3726,13 +3770,30 @@ function mensagemPedido(o){
   return `Olá! Tudo bem?\nSegue a emissão de pedido nº ${P.num} do cliente ${c.empresa||c.nome}${c.cnpj?` (${tipoDoc(c.cnpj)} ${c.cnpj})`:''}, referente ao orçamento nº ${numPDF(o)}, no valor total de ${moeda(totais(orcDoPedido(o)).total)}.\nQualquer dúvida, estou à disposição.\n\n${quem} – RAP Representações`;
 }
 /* desenhos: uma página para cada no fim do PDF do pedido */
+/* deixa a imagem pronta para o PDF: na posição certa (fotos do celular vêm deitadas), proporção real e no máximo 2400 px */
+async function imagemParaPDF(b){
+  let fonte, w, h;
+  try{ fonte = await createImageBitmap(b, {imageOrientation:'from-image'}); w = fonte.width; h = fonte.height; }
+  catch(e){
+    const u = URL.createObjectURL(b);
+    fonte = await new Promise((ok,falha)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = falha; i.src = u; });
+    w = fonte.naturalWidth; h = fonte.naturalHeight; setTimeout(()=>URL.revokeObjectURL(u), 1000);
+  }
+  if(!w || !h) throw new Error('imagem');
+  const red = Math.min(1, 2400 / Math.max(w, h)), cw = Math.round(w*red), ch = Math.round(h*red);
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(fonte, 0, 0, cw, ch);
+  if(fonte.close) fonte.close();
+  const png = /png/i.test(b.type) && cw*ch <= 2e6;   // desenho em PNG continua nítido; foto vira JPEG
+  return {url: cv.toDataURL(png ? 'image/png' : 'image/jpeg', .88), w: cw / red, h: ch / red, fmt: png ? 'PNG' : 'JPEG'};
+}
 async function juntarDesenhos(doc, o){
   const l = anexosDe(o, 'desenho').filter(a=>a.tipo==='img');
   let faltou = 0;
   for(const [n,a] of l.entries()){
     let b; try{ b = await pegarAnexo(a); }catch(e){ faltou++; continue; }
-    const url = await new Promise((ok,falha)=>{ const r = new FileReader(); r.onload = ()=>ok(r.result); r.onerror = ()=>falha(r.error); r.readAsDataURL(b); });
-    let w = 1, h = 1; try{ const bmp = await createImageBitmap(b); w = bmp.width; h = bmp.height; }catch(e){}
+    let img; try{ img = await imagemParaPDF(b); }catch(e){ faltou++; continue; }
+    const {url, w, h, fmt} = img;
     const paisagem = w > h * 1.15;
     doc.addPage('a4', paisagem ? 'l' : 'p');
     const PW = paisagem ? 297 : 210, PH = paisagem ? 210 : 297, M = 14;
@@ -3740,9 +3801,10 @@ async function juntarDesenhos(doc, o){
     doc.text(`Desenho ${n+1} de ${l.length}${o.pedido.num ? ' · Pedido Nº '+o.pedido.num : ''}`, M, M+4);
     doc.setFont('Barlow','normal'); doc.setFontSize(9.5); doc.setTextColor(107,116,132);
     doc.text(String(a.nome).slice(0,90), M, M+10);
-    const aw = PW - 2*M, ah = PH - 2*M - 16, k = Math.min(aw / w, ah / h);
-    const fmt = /png/i.test(b.type) ? 'PNG' : 'JPEG';
-    doc.addImage(url, fmt, M + (aw - w*k)/2, M + 16 + (ah - h*k)/2, w*k, h*k, undefined, 'FAST');
+    // tamanho original (150 pontos por polegada); só diminui se não couber na folha, nunca estica
+    const aw = PW - 2*M, ah = PH - 2*M - 16, mm = 25.4 / 150;
+    const k = Math.min(mm, aw / w, ah / h), iw = w*k, ih = h*k;
+    doc.addImage(url, fmt, M + (aw - iw)/2, M + 16, iw, ih, undefined, 'FAST');
   }
   return faltou;
 }
@@ -3970,6 +4032,166 @@ function telaCliente(oid){
   </main>`;
 }
 
+/* ================= vendas do mês por representada: o "caderno" do mês, pronto sozinho ================= */
+let mesVendas = '';
+const grupoRep = r => String(r||'').split(' – ')[0].trim();           // as três Sanfer viram uma só
+const repDaVenda = o => (o.pedido && o.pedido.representada) || o.representada || '';
+function dataVenda(o){ return (o.pedido && o.pedido.num && o.pedido.data) || dataFechado(o); }
+const nomeMesAno = ym => { const n = MESES[Number(ym.slice(5,7))-1]; return `${n[0].toUpperCase()+n.slice(1)} de ${ym.slice(0,4)}`; };
+const mesSo = ym => MESES[Number(ym.slice(5,7))-1];
+function somaMes(ym, k){ const [a,m] = ym.split('-').map(Number); return chaveMes(new Date(a, m-1+k, 1)); }
+function vendasDoMes(ym){
+  const l = ativos().filter(o=>o.status==='fechado' && dataVenda(o).startsWith(ym))
+    .sort((a,b)=> dataVenda(a).localeCompare(dataVenda(b)) || (a.fechadoEm||'').localeCompare(b.fechadoEm||''));
+  const m = new Map();
+  l.forEach(o=>{ const g = grupoRep(repDaVenda(o)) || 'Sem representada'; if(!m.has(g)) m.set(g, []); m.get(g).push(o); });
+  const ordem = [...new Set(fornecedores().map(grupoRep))];               // sempre na mesma ordem, como no caderno
+  const pos = g => { const k = ordem.indexOf(g); return k < 0 ? (g==='Sem representada' ? 999 : 500) : k; };
+  const grupos = [...m.entries()].map(([g,lista])=>{
+    const pcts = [...new Set(lista.map(pctComissao).filter(p=>p!=null))];
+    return {g, lista, v: somaVendido(lista), c: somaComissao(lista), pct: pcts.length===1 && lista.every(o=>pctComissao(o)!=null) ? pcts[0] : null};
+  }).sort((a,b)=> pos(a.g) - pos(b.g) || a.g.localeCompare(b.g));
+  return {grupos, vazios: ordem.filter(g=>!m.has(g)), v: somaVendido(l), c: somaComissao(l), n: l.length};
+}
+function vendasMesHTML(){
+  const hoje = chaveMes(new Date());
+  if(!mesVendas || mesVendas > hoje) mesVendas = hoje;
+  const ym = mesVendas, V = vendasDoMes(ym), mes = mesSo(ym);
+  const datas = ativos().filter(o=>o.status==='fechado').map(dataVenda).filter(Boolean).sort();
+  const podeVoltar = datas.length && datas[0].slice(0,7) < ym, podeIr = ym < hoje;
+  const linha = o => {
+    const P = o.pedido, st = P ? etapa(P) : null, comPed = !!(P && P.num);
+    const tag = !P ? '<em class="vm-tag">falta o pedido</em>' : st==='rascunho' ? '<em class="vm-tag">pedido não enviado</em>' : '';
+    return `<button class="vm-l" onclick="irComHistorico({nome:'${comPed ? 'pedido' : 'orc'}',id:'${o.id}'})">
+      <span class="vm-d">${dataBR(dataVenda(o)).slice(0,5)}</span>
+      <span class="vm-c"><b>${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</b><small>${comPed ? 'Pedido '+esc(P.num) : 'Orçamento '+esc(o.num)}${tag}</small></span>
+      <span class="vm-v">${moeda(valorVendido(o))}</span></button>`;
+  };
+  const cartao = x => `<div class="vm-rep">
+      <div class="vm-topo"><b>${esc(x.g)}</b><small>${x.lista.length} ${x.lista.length===1 ? 'venda' : 'vendas'}</small></div>
+      <div class="vm-linhas">${x.lista.map(linha).join('')}</div>
+      <div class="vm-tot"><span>Total vendido</span><b>${moeda(x.v)}</b></div>
+      <div class="vm-tot vm-com"><span>Comissão${x.pct!=null ? ` (${pctTxt(x.pct)})` : ''}</span>${x.c.sem===x.lista.length ? '<b class="vm-sem">—</b>' : `<b>${moeda(x.c.v)}</b>`}</div>
+      ${x.c.sem ? `<p class="vm-aviso">${x.c.sem===x.lista.length ? 'Falta a % de comissão.' : `${x.c.sem} ${x.c.sem===1 ? 'venda está' : 'vendas estão'} sem % de comissão.`}</p>` : ''}
+      ${x.g!=='Sem representada' ? `<button class="link-simples vm-pct" data-rep="${esc(x.g)}" onclick="mudarPctRep(this.dataset.rep)">${x.c.sem===x.lista.length ? 'Colocar a % de comissão' : 'Mudar a % de comissão'}</button>` : ''}
+    </div>`;
+  const vazios = V.vazios.length ? `<p class="txt-suave vm-vazios">Sem vendas em ${mes}: ${V.vazios.map(esc).join(', ')}.</p>` : '';
+  return `<h2>Vendas por representada</h2>
+    <div class="vm-nav">
+      <button class="btn btn-sec" onclick="mudarMesVendas(-1)" ${podeVoltar ? '' : 'disabled'} aria-label="Mês anterior">${ic('voltar',20)}</button>
+      <b>${nomeMesAno(ym)}</b>
+      <button class="btn btn-sec vm-prox" onclick="mudarMesVendas(1)" ${podeIr ? '' : 'disabled'} aria-label="Próximo mês">${ic('seta',20)}</button>
+    </div>
+    ${V.n ? `
+    <div class="vm-geral">
+      <div><span>Vendido em ${mes}</span><b>${moeda(V.v)}</b><small>${V.n} ${V.n===1 ? 'venda' : 'vendas'}</small></div>
+      <div><span>Sua comissão em ${mes}</span><b>${moeda(V.c.v)}</b>${V.c.sem ? `<small>${V.c.sem} sem %</small>` : '<small>&nbsp;</small>'}</div>
+    </div>
+    <div class="vm-grade">${V.grupos.map(cartao).join('')}</div>
+    ${vazios}
+    <button class="btn btn-sec btn-cheio" onclick="pdfVendasMes()">${ic('pdf')} Baixar PDF de ${mes}</button>
+    <p class="nota">Entram sozinhas as vendas fechadas, pela data do pedido. A que ainda não tem pedido aparece com “falta o pedido”. A comissão é sobre os produtos com desconto, sem a taxa de entrega. Toque numa venda para abrir.</p>`
+    : `<div class="vazio vm-nada"><strong>Nenhuma venda em ${mes} ainda</strong>Quando um orçamento for marcado como “Fechado”, ele aparece aqui sozinho, no quadro da representada.
+        ${podeVoltar ? `<br><button class="btn btn-sec" style="margin-top:14px" onclick="mudarMesVendas(-1)">Ver ${mesSo(somaMes(ym,-1))}</button>` : ''}</div>`}`;
+}
+function redesenharVendas(){ const el = document.getElementById('vendas-mes'); if(el) el.innerHTML = vendasMesHTML(); }
+function mudarMesVendas(k){ mesVendas = somaMes(mesVendas || chaveMes(new Date()), k); redesenharVendas(); }
+function mudarPctRep(g){
+  const chaves = fornecedores().filter(r=>grupoRep(r)===g); if(!chaves.length) return;
+  const atual = chaves.map(pctPadrao).find(p=>p!=null);
+  const v = abrirFolha(`Comissão da ${g}`, `<label class="campo" style="margin-top:0"><span>Quanto a ${esc(g)} paga para você</span>
+      <div class="com-linha"><input id="vm-pct" inputmode="decimal" value="${atual==null ? '' : esc(paraCampo(atual))}" placeholder="Ex.: 3"><b>%</b></div></label>
+      <p class="txt-suave" style="margin:10px 2px 0">Vale para as vendas de ${mesSo(mesVendas)} da ${esc(g)} e para as próximas. Nunca aparece no PDF do cliente.</p>`,
+    `<button class="btn btn-sec" onclick="fecharFolha()">Cancelar</button><button class="btn btn-pri" id="vm-ok">Salvar</button>`);
+  const inp = v.querySelector('#vm-pct'); selecionarAoTocar(inp); setTimeout(()=>inp.focus(), 80);
+  v.querySelector('#vm-ok').onclick = ()=>{
+    const t = inp.value.replace(/[^\d,.]/g,'').trim();
+    if(!(lerNum(t) > 0) || lerNum(t) > 50){ aviso('Digite a porcentagem, por exemplo 3.'); inp.focus(); return; }
+    if(!E.config.comissao) E.config.comissao = {};
+    chaves.forEach(r=>{ E.config.comissao[r] = t; }); mudouGeral();
+    const x = vendasDoMes(mesVendas).grupos.find(y=>y.g===g);
+    if(x) x.lista.forEach(o=>{ o.comissao = t; mudou(o); });
+    salvarJa(); fecharFolha(()=> redesenharVendas()); aviso(`Comissão da ${g}: ${t}%.`);
+  };
+}
+/* PDF do mês, para guardar ou imprimir como o caderno */
+function pdfVendasMes(){
+  const ym = mesVendas, V = vendasDoMes(ym); if(!V.n){ aviso('Nenhuma venda neste mês.'); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({unit:'mm', format:'a4'});
+  doc.addFileToVFS('Barlow-R.ttf', FONTES.regular); doc.addFont('Barlow-R.ttf','Barlow','normal');
+  doc.addFileToVFS('Barlow-B.ttf', FONTES.bold); doc.addFont('Barlow-B.ttf','Barlow','bold');
+  doc.addFileToVFS('Plex-B.ttf', FONTES.plex); doc.addFont('Plex-B.ttf','Plex','bold');
+  const W = 210, H = 297, M = 16, R = W - M, MAR = [19,41,92], TINTA = [22,28,37], SUAVE = [107,116,132], LIN = [220,225,232];
+  const f = (fam, est, tam, cor)=>{ doc.setFont(fam, est); doc.setFontSize(tam); doc.setTextColor(...cor); };
+  const corta = (t, mm) => { t = String(t); if(doc.getTextWidth(t) <= mm) return t; while(t.length > 3 && doc.getTextWidth(t+'…') > mm) t = t.slice(0,-1); return t+'…'; };
+  doc.addImage(FAIXA_PDF,'JPEG',0,0,W,30);
+  f('Plex','bold',18,[255,255,255]); doc.text('VENDAS DO MÊS', R, 13.5, {align:'right'});
+  f('Barlow','bold',11,[255,255,255]); doc.text(nomeMesAno(ym), R, 20, {align:'right'});
+  f('Barlow','normal',9.5,[214,226,248]); doc.text(`Gerado em ${dataBR(hojeISO())}`, R, 25, {align:'right'});
+  let y = 42;
+  const quebra = h => { if(y + h > H - 22){ doc.addPage(); y = 20; } };
+  // resumo
+  doc.setFillColor(234,241,253); doc.roundedRect(M, y, R-M, 18, 2, 2, 'F');
+  f('Barlow','normal',9,SUAVE); doc.text(`Vendido em ${mesSo(ym)} (${V.n} ${V.n===1?'venda':'vendas'})`, M+5, y+6.5); doc.text(`Sua comissão em ${mesSo(ym)}`, W/2+5, y+6.5);
+  f('Plex','bold',14,MAR); doc.text(moeda(V.v), M+5, y+14); doc.text(moeda(V.c.v), W/2+5, y+14);
+  y += 28;
+  V.grupos.forEach(x=>{
+    quebra(26);
+    doc.setFillColor(...MAR); doc.rect(M, y, R-M, 8, 'F');
+    f('Barlow','bold',11,[255,255,255]); doc.text(x.g, M+3, y+5.6);
+    f('Barlow','normal',9,[214,226,248]); doc.text(`${x.lista.length} ${x.lista.length===1?'venda':'vendas'}`, R-3, y+5.6, {align:'right'});
+    y += 13;
+    x.lista.forEach(o=>{
+      quebra(8);
+      const P = o.pedido, ref = P && P.num ? `Pedido ${P.num}` : `Orçamento ${o.num} · falta o pedido`;
+      f('Barlow','normal',10,TINTA); doc.text(dataBR(dataVenda(o)).slice(0,5), M+2, y);
+      doc.setFont('Barlow','bold'); doc.text(corta(o.cliente.empresa||o.cliente.nome||'Sem cliente', 78), M+16, y);
+      f('Barlow','normal',8.5,SUAVE); doc.text(ref, M+98, y);
+      f('Barlow','bold',10,TINTA); doc.text(moeda(valorVendido(o)), R-2, y, {align:'right'});
+      doc.setDrawColor(...LIN); doc.setLineWidth(.2); doc.line(M, y+2.6, R, y+2.6);
+      y += 7;
+    });
+    quebra(14);
+    f('Barlow','normal',10,SUAVE); doc.text('Total vendido', R-48, y+1, {align:'right'});
+    f('Barlow','bold',11,TINTA); doc.text(moeda(x.v), R-2, y+1, {align:'right'});
+    f('Barlow','normal',10,SUAVE); doc.text(`Comissão${x.pct!=null ? ` (${pctTxt(x.pct)})` : ''}`, R-48, y+7, {align:'right'});
+    f('Barlow','bold',11,MAR); doc.text(x.c.sem===x.lista.length ? '—' : moeda(x.c.v), R-2, y+7, {align:'right'});
+    y += 16;
+  });
+  if(V.vazios.length){ quebra(8); f('Barlow','normal',9,SUAVE); doc.text(`Sem vendas em ${mesSo(ym)}: ${V.vazios.join(', ')}.`, M, y); }
+  const n = doc.getNumberOfPages();
+  for(let k=1;k<=n;k++){ doc.setPage(k); f('Barlow','normal',8,SUAVE);
+    doc.text(`${E.config.nome||''} · RAP Representações`, M, H-10); doc.text(`Página ${k} de ${n}`, R, H-10, {align:'right'}); }
+  const nome = `Vendas-RAP-${ym}.pdf`, blob = doc.output('blob'), arq = new File([blob], nome, {type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[arq]})){ navigator.share({files:[arq], title:`Vendas de ${nomeMesAno(ym)}`}).catch(()=>{}); return; }
+  const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
+  aviso('PDF salvo na pasta Downloads.');
+}
+/* fornecedores novos (ex.: uma representada que não estava na lista) */
+function novoFornecedor(){
+  const v = abrirFolha('Adicionar fornecedor', `
+    <label class="campo" style="margin-top:0"><span>Nome</span><input id="nf-nome" placeholder="Ex.: Tokafer" autocomplete="off"></label>
+    <label class="campo"><span>CNPJ <small>(opcional)</small></span><input id="nf-cnpj" inputmode="numeric" placeholder="00.000.000/0000-00"></label>
+    <label class="campo"><span>Sua comissão <small>(opcional)</small></span><div class="com-linha"><input id="nf-pct" inputmode="decimal" placeholder="Ex.: 3"><b>%</b></div></label>`,
+    `<button class="btn btn-sec" onclick="fecharFolha()">Cancelar</button><button class="btn btn-pri" id="nf-ok">Adicionar</button>`);
+  const $ = q => v.querySelector(q);
+  $('#nf-cnpj').addEventListener('input', e=>{ e.target.value = mascaraCNPJ(e.target.value); });
+  setTimeout(()=>$('#nf-nome').focus(), 80);
+  $('#nf-ok').onclick = ()=>{
+    const nome = $('#nf-nome').value.trim().replace(/\s+/g,' ');
+    if(!nome){ aviso('Escreva o nome do fornecedor.'); $('#nf-nome').focus(); return; }
+    if(fornecedores().some(r=>norm(r)===norm(nome))){ aviso(`${nome} já está na lista.`); return; }
+    const c = E.config; c.fornecExtra = [...(c.fornecExtra||[]), nome];
+    if(!c.fornec) c.fornec = {}; c.fornec[nome] = $('#nf-cnpj').value.trim();
+    const pct = $('#nf-pct').value.replace(/[^\d,.]/g,'').trim(); if(pct){ if(!c.comissao) c.comissao = {}; c.comissao[nome] = pct; }
+    mudouGeral(); salvarJa(); fecharFolha(()=>{ if(tela.nome==='config') telaConfig(); }); aviso(`${nome} adicionado. Já aparece para escolher no orçamento e no pedido.`, 4500);
+  };
+}
+async function tirarFornecedor(nome){
+  if(!await confirmar(`Tirar ${nome} da lista? Os orçamentos e pedidos que já usam continuam iguais.`, 'Tirar da lista')) return;
+  E.config.fornecExtra = (E.config.fornecExtra||[]).filter(r=>r!==nome); mudouGeral(); salvarJa(); telaConfig();
+}
+
 /* ================= tela: relatório ================= */
 function telaRelatorio(){
   const A = ativos(), h = new Date();
@@ -3978,7 +4200,7 @@ function telaRelatorio(){
   for(let k=0;k<12;k++){
     const d = new Date(h.getFullYear(), h.getMonth()-k, 1), ym = chaveMes(d);
     const doMes = A.filter(o=>(o.data||'').startsWith(ym));
-    const fech = A.filter(o=>o.status==='fechado' && dataFechado(o).startsWith(ym));
+    const fech = A.filter(o=>o.status==='fechado' && dataVenda(o).startsWith(ym));
     const nm = MESES[d.getMonth()];
     meses.push({nome:`${nm[0].toUpperCase()+nm.slice(1)}${d.getFullYear()!==h.getFullYear()?' de '+d.getFullYear():''}`,
       qOrc:doMes.length, orcado:soma(doMes), qFech:fech.length, fechado:somaVendido(fech), com:somaComissao(fech),
@@ -3993,7 +4215,7 @@ function telaRelatorio(){
   const motivos = grupos(o=>o.status==='perdido' ? (o.motivoPerda||'Não informado') : null);
   const todosFech = A.filter(o=>o.status==='fechado');
   const ini12 = chaveMes(new Date(h.getFullYear(), h.getMonth()-11, 1));
-  const fech12 = todosFech.filter(o=>dataFechado(o).slice(0,7) >= ini12);
+  const fech12 = todosFech.filter(o=>dataVenda(o).slice(0,7) >= ini12);
   const porForn = (()=>{ const m = new Map(); fech12.forEach(o=>{ const g = orcVendido(o).representada||'Sem fornecedor'; if(!m.has(g)) m.set(g, []); m.get(g).push(o); });
     return [...m.entries()].map(([g,l])=>({g, l, v:somaVendido(l), c:somaComissao(l)})).sort((a,b)=>b.c.v-a.c.v || b.v-a.v); })();
   const com12 = somaComissao(fech12), comTudo = somaComissao(todosFech);
@@ -4003,6 +4225,7 @@ function telaRelatorio(){
     <span class="titulo">Relatório</span>
   </header>
   <main>
+    <section class="bloco" id="vendas-mes">${vendasMesHTML()}</section>
     <section class="bloco"><h2>Últimos 12 meses</h2><div class="cartao">
       <table class="tabela"><thead><tr><th>Mês</th><th class="n">Orçado</th><th class="n">Fechado</th><th class="n">Taxa</th></tr></thead><tbody>
       ${meses.filter((m,k)=>k===0||m.qOrc||m.qFech).map(m=>`<tr class="${m.qOrc||m.qFech?'':'vazio-l'}"><td>${m.nome}</td>
@@ -4010,7 +4233,7 @@ function telaRelatorio(){
         <td class="n">${m.qFech?moedaCurta(m.fechado):'—'}<small>${m.qFech?qtdTxt(m.qFech):''}</small></td>
         <td class="n">${m.taxa==null?'—':m.taxa+'%'}</td></tr>`).join('')}
       </tbody></table>
-      <p class="nota">Taxa: quantos dos orçamentos feitos no mês já foram fechados. “Fechado” conta pela data em que a venda foi marcada como fechada.${meses.some((m,k)=>k>0&&!m.qOrc&&!m.qFech) ? ' Meses sem nenhum orçamento não aparecem.' : ''}</p>
+      <p class="nota">Taxa: quantos dos orçamentos feitos no mês já foram fechados. “Fechado” conta pela data do pedido (ou do fechamento, se ainda não tem pedido).${meses.some((m,k)=>k>0&&!m.qOrc&&!m.qFech) ? ' Meses sem nenhum orçamento não aparecem.' : ''}</p>
     </div></section>
     <section class="bloco"><h2>Sua comissão</h2><div class="cartao">
       ${fech12.length ? `<table class="tabela"><thead><tr><th>Mês</th><th class="n">Vendas fechadas</th><th class="n">Comissão</th></tr></thead><tbody>
@@ -4563,7 +4786,7 @@ async function abrirAnexo(oid, aid){
   }
   const url = URL.createObjectURL(b);
   if(a.tipo==='img'){
-    abrirFolha(a.nome, `<img class="oc-foto" src="${url}" alt="Ordem de compra: ${esc(a.nome)}">`,
+    abrirFolha(a.nome, `<img class="oc-foto" src="${url}" alt="${(a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem de compra'}: ${esc(a.nome)}">`,
       `<button class="btn btn-sec" onclick="fecharFolha()">Fechar</button><a class="btn btn-pri" href="${url}" download="${esc(a.nome)}">${ic('baixar')} Baixar</a>`);
   } else {
     const w = window.open(url, '_blank');
@@ -5303,6 +5526,13 @@ const GUIA = [
       `As feitas ficam em <b>Feitas</b>, no fim da aba Anotações. Dá para voltar uma delas para a lista.`], ir:'notas'}
  ]},
  {sec:'relatorio', nome:'Relatório e comissão', itens:[
+  {id:'caderno', t:'Ver o que vendeu no mês, por representada', k:'vendas mes representada caderno controle comissao quanto vendi total pedidos anotar fechamento steelcorte sanfer troguer',
+   p:[`Abra o <b>Relatório</b>. No Início, é só tocar no quadro do mês.`,
+      `No alto fica <b>Vendas por representada</b>: um quadro para cada representada, com a data, o cliente e o valor de cada venda do mês.`,
+      `Embaixo de cada quadro aparecem o <b>Total vendido</b> e a <b>Comissão</b>. Mais acima, o total do mês e a sua comissão do mês.`,
+      `Use as setas ao lado do nome do mês para ver os meses anteriores.`,
+      `Para guardar ou imprimir, toque em <b>Baixar PDF</b>.`],
+   dica:`não precisa anotar nada no caderno: toda venda marcada como “Fechado” entra sozinha, pela data do pedido. Se a % de uma representada estiver errada ou faltando, toque em <b>Mudar a % de comissão</b> no quadro dela.`, ir:'relatorio'},
   {id:'resumo', t:'Ver como está o mês', k:'resumo mes vendas fechado orcado taxa comissao',
    txt:`No Início, o quadro do mês (por exemplo, <b>Resumo de dezembro</b>) mostra quanto foi orçado, quanto fechou, a taxa de fechamento, o que está em aberto e a sua comissão no mês. Toque nele para abrir o relatório.`},
   {id:'relatorio', t:'O relatório completo', k:'relatorio meses comissao fornecedor origem motivo perda',
@@ -5326,7 +5556,8 @@ const GUIA = [
       `Ali também dá para mudar o próximo número de orçamento e de pedido.`]},
   {id:'fornecedores', t:'CNPJ e comissão dos fornecedores', k:'cnpj fornecedor comissao porcentagem cadastrar',
    l:[`Em <b>CNPJ dos fornecedores</b>, cadastre o CNPJ de cada um. Ele sai no PDF quando o fornecedor é escolhido no orçamento.`,
-      `Em <b>Sua comissão por fornecedor</b>, coloque quanto cada um paga, em %. Já vem preenchido nos orçamentos e entra no resumo do mês. Nunca aparece no PDF.`]},
+      `Em <b>Sua comissão por fornecedor</b>, coloque quanto cada um paga, em %. Já vem preenchido nos orçamentos e entra no resumo do mês. Nunca aparece no PDF.`,
+      `Se uma representada não estiver na lista, toque em <b>Adicionar fornecedor</b>, no fim do quadro de CNPJ.`]},
   {id:'produtos', t:'Lista de produtos', k:'produto lista cadastrar novo produto excluir',
    p:[`Nas Configurações, em <b>Produtos</b>, toque em <b>Editar lista de produtos</b>.`,
       `Em <b>Adicionar produto</b>, preencha nome, grupo e unidade e toque em <b>Adicionar</b>.`,
@@ -5355,6 +5586,7 @@ const GUIA = [
       `Dentro do orçamento, uma faixa no alto mostra a situação e o próximo passo.`,
       `Ao marcar <b>Fechado</b>, o app pergunta se você quer emitir o pedido na hora.`,
       `No pedido, o botão principal agora é <b>Gerar PDF e enviar</b>. Depois de enviar, ele passa para “Enviado” sozinho.`,
+      `No Relatório, as vendas do mês separadas por representada, com o total e a comissão de cada uma, como no caderno.`,
       `Este guia, que fica sempre no botão <b>Ajuda</b>.`]},
   {id:'salvar', t:'Preciso apertar Salvar?', k:'salvar salvo perder guardar',
    txt:`Não. O app guarda tudo enquanto você digita. O botão <b>Salvar</b> só confirma, mostrando “✓ Salvo”.`},
