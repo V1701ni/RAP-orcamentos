@@ -4162,8 +4162,8 @@ function pdfVendasMes(){
   const n = doc.getNumberOfPages();
   for(let k=1;k<=n;k++){ doc.setPage(k); f('Barlow','normal',8,SUAVE);
     doc.text(`${E.config.nome||''} · RAP Representações`, M, H-10); doc.text(`Página ${k} de ${n}`, R, H-10, {align:'right'}); }
-  const nome = `Vendas-RAP-${ym}.pdf`, blob = doc.output('blob'), arq = new File([blob], nome, {type:'application/pdf'});
-  if(navigator.canShare && navigator.canShare({files:[arq]})){ navigator.share({files:[arq], title:`Vendas de ${nomeMesAno(ym)}`}).catch(()=>{}); return; }
+  // "Baixar" baixa direto, sem abrir a tela de compartilhar
+  const nome = `Vendas-RAP-${ym}.pdf`, blob = doc.output('blob');
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
   aviso('PDF salvo na pasta Downloads.');
 }
