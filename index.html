@@ -2859,7 +2859,7 @@ function pdfPronto(o){
   try{ blob = gerarPDF(o).output('blob'); }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
   const nome = nomeArquivo(o);
   const arq = new File([blob], nome, {type:'application/pdf'});
-  const podeCompartilhar = !!(navigator.canShare && navigator.canShare({files:[arq]}));
+  const podeCompartilhar = ehCelular() && !!(navigator.canShare && navigator.canShare({files:[arq]}));
   const tel = (o.cliente.tel||'').replace(/\D/g,'');
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem que vai junto <small>(pode mudar)</small></span>
@@ -3035,6 +3035,11 @@ async function emailPeloOutlook(botao, dados, depois){
   try{ const link = await rascunhoOutlook(dados, w); w.location.href = link; depois(); }
   catch(e){ try{ w.close(); }catch(_){} botao.disabled = false; botao.innerHTML = rotulo;
     aviso('Não deu para criar o e-mail no Outlook: '+e.message+' Tente de novo ou use “Baixar PDF”.', 7000); }
+}
+/* a tela de compartilhar só no celular: no computador (Windows também tem essa tela) o WhatsApp e o Outlook abrem no navegador */
+function ehCelular(){
+  if(navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' && navigator.userAgentData.mobile) return true;
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1);
 }
 /* sem a conta conectada: abre o Outlook do navegador com o e-mail já preenchido (o PDF fica em Downloads) */
 const emailNoOutlookWeb = ()=> E.config.emailWeb !== false;
@@ -4130,7 +4135,7 @@ async function pdfPedido(oid){
   const quem = (o.cliente.empresa||o.cliente.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
   const nome = `Emissao-de-pedido-RAP-${P.num}-${quem}.pdf`;
   const arq = new File([blob], nome, {type:'application/pdf'});
-  const podeCompartilhar = !!(navigator.canShare && navigator.canShare({files:[arq]}));
+  const podeCompartilhar = ehCelular() && !!(navigator.canShare && navigator.canShare({files:[arq]}));
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem para a ${esc(P.representada)} <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemPedido(o))}</textarea></label>
