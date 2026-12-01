@@ -4134,6 +4134,8 @@ async function pdfPedido(oid){
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem para a ${esc(P.representada)} <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemPedido(o))}</textarea></label>
+    ${podeCompartilhar ? '' : `<label class="campo"><span>E-mail da ${esc(P.representada)} <small>(para o e-mail; o app guarda para a próxima vez)</small></span>
+      <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(((E.config.emailRep||{})[grupoRep(P.representada)])||'')}" placeholder="pedidos@representada.com.br"></label>`}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
@@ -4171,9 +4173,12 @@ async function pdfPedido(oid){
     const assunto = `Emissão de pedido ${P.num} – ${o.cliente.empresa||o.cliente.nome} – RAP Representações`;
     const c = E.config, texto = msg() + `\n${c.cargo||''}\n${c.whats||''}\n${c.email||''}`;
     if(podeCompartilhar){ navigator.share({files:[arq], title:assunto, text:texto}).then(()=>enviou(bEmail, 'email')).catch(()=>{}); return; }
-    if(outlookConectado()){ emailPeloOutlook(bEmail, {para:'', assunto, texto, blob, nome}, ()=> enviou(bEmail, 'outlook')); return; }
-    if(emailNoOutlookWeb()){ salvarArq(); window.open(linkOutlookWeb('', assunto, texto), '_blank'); enviou(bEmail, 'outlookweb', true); return; }
-    salvarArq(); location.href = `mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
+    // guarda o e-mail da representada para os próximos pedidos
+    const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : '';
+    if(para && /@/.test(para)){ const g = grupoRep(P.representada); E.config.emailRep = {...(E.config.emailRep||{})}; if(E.config.emailRep[g] !== para){ E.config.emailRep[g] = para; mudouGeral(); salvarJa(); } }
+    if(outlookConectado()){ emailPeloOutlook(bEmail, {para, assunto, texto, blob, nome}, ()=> enviou(bEmail, 'outlook')); return; }
+    if(emailNoOutlookWeb()){ salvarArq(); window.open(linkOutlookWeb(para, assunto, texto), '_blank'); enviou(bEmail, 'outlookweb', true); return; }
+    salvarArq(); location.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
     enviou(bEmail, 'email', true);
   };
 }
