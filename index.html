@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -816,6 +817,42 @@ html.escuro .vm-aviso{color:#F2C770}
 html.escuro .ped-cancelado,html.escuro .et-cancelado{background:#3E2023;color:#FFA095}
 html.escuro .retorno.acomp h2{background:#1E2A44;color:#A9C3F7}
 html.escuro .retorno.acomp .rt-linha{border-top-color:var(--linha)}
+/* para acompanhar (Início e tela própria) */
+.acomp-card{margin-top:14px;background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.acomp-card h2{margin:0;padding:12px 14px 4px;font-size:17px;color:var(--tinta)}
+.ac-sub{margin:8px 14px 2px;font-size:14px;font-weight:600;color:var(--suave)}
+.ac-l{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:6px 14px;border:0;background:none;text-align:left;color:var(--tinta)}
+.ac-l span{font-weight:700;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-l .etq{flex:none;font-style:normal}
+.ac-l:active{background:#F3F6FB}
+.ac-ver{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;margin-top:6px;border:0;border-top:1px solid var(--linha);background:none;color:var(--azul);font-weight:700;font-size:16px}
+.ac-ver:active{background:#F3F6FB}
+.ac-intro{margin:0 2px 4px}
+.ac-lista{display:flex;flex-direction:column;gap:10px}
+.ac-item{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.ac-info{display:flex;flex-direction:column;gap:3px;width:100%;border:0;background:none;text-align:left;padding:12px 14px 10px;color:var(--tinta)}
+.ac-info:active{background:#F8FAFD}
+.ac-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ac-topo b{font-size:17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-val{flex:none;font-family:Plex,sans-serif;font-weight:700;color:var(--marinho)}
+.ac-info small{color:var(--suave);font-size:14px}
+.ac-info .etq{align-self:flex-start;margin-top:4px}
+.ac-bts{display:grid;grid-template-columns:1fr 1fr 1.25fr;border-top:1px solid var(--linha)}
+.ac-bts.dois{grid-template-columns:1fr 1fr}
+.ac-bts button{min-height:50px;border:0;border-left:1px solid var(--linha);background:#FAFBFD;color:var(--marinho);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px}
+.ac-bts button:first-child{border-left:0}
+.ac-bts button:active{background:#EEF3FB}
+.ac-zap{margin:0 10px 4px;text-decoration:none;color:#167A3E}
+.ac-p{margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--texto)}
+.ac-velhos{margin:0 0 12px}
+.ac-velhos summary{cursor:pointer;font-weight:700;color:var(--azul);padding:8px 2px;font-size:15px}
+.ac-velhos .ac-l{padding:6px 2px;border-top:1px solid #EEF1F5}
+html.tm .ac-l span,html.tm .ac-topo b{font-size:18.5px} html.tm .ac-sub,html.tm .ac-info small{font-size:15.5px} html.tm .ac-bts button{font-size:16.5px}
+html.escuro .ac-bts button{background:#131B2D;color:#A9C3F7}
+html.escuro .ac-l:active,html.escuro .ac-ver:active,html.escuro .ac-info:active{background:#1B2640}
+html.escuro .ac-zap{color:#7FD9A1}
+html.escuro .ac-velhos .ac-l{border-top-color:var(--linha)}
+@media (max-width:380px){ .ac-bts button svg{display:none} }
 </style>
 </head>
 <body>
@@ -1641,6 +1678,7 @@ function desenhar(){
   else if(tela.nome==='pedidos') telaPedidos();
   else if(tela.nome==='notas') telaNotas();
   else if(tela.nome==='ajuda') telaAjuda(tela.sec);
+  else if(tela.nome==='acompanhar') telaAcompanhar();
 }
 
 /* ================= tela: início ================= */
@@ -1763,7 +1801,7 @@ function telaInicio(){
       <button class="novo-ped" onclick="escolherParaPedido()">${ic('doc',24)} Emitir pedido${semPedido().length ? `<span class="np-cont">${semPedido().length}</span>` : ''}</button>
       <button class="novo-ped an-novo" onclick="formNota()">${ic('nota',24)} Anotar</button>
     </div>
-    <div class="inicio-painel">${notasInicioHTML()}${retornoHTML()}${pedidosParadosHTML()}${A.length ? resumoMesHTML() : ''}</div>
+    <div class="inicio-painel">${notasInicioHTML()}${acompanharHTML()}${A.length ? resumoMesHTML() : ''}</div>
     ${listaOrcHTML(A, cont)}
     <p class="rodape-ver" id="rodape-nuvem">${esc(rodapeNuvem())}</p>
   </main>`;
@@ -1889,11 +1927,16 @@ function faixasInicio(){
 function guiaVisto(){ if(!E.config.guiaVisto){ E.config.guiaVisto = true; mudouGeral(); salvarJa(); } }
 function dispensarDicaIOS(){ E.config.dicaIOS = true; salvarJa(); telaInicio(); }
 
-/* quadro "Precisa de retorno": em aberto que vencem em até 3 dias ou venceram há até 15 dias */
+/* ===== para acompanhar: orçamentos esperando resposta e pedidos para conferir com a representada =====
+   No Início fica só um quadro curto (alguns nomes, para lembrar). Numa tela própria ele resolve cada um:
+   Fechado, Perdido ou Lembrar depois — e o item sai da lista, então nada se acumula. */
+const LEMBRAR_DEPOIS = 3;
+const adiado = x => !!(x && x.lembrarEm && x.lembrarEm > hojeISO());
+const prioRet = d => d >= 0 ? d : -d - 0.5;            // perto de hoje primeiro: vence hoje, venceu ontem, vence amanhã…
 function precisamRetorno(){
-  return ativos().filter(o=>o.status==='aberto').map(o=>{ const v = vencimento(o); return v ? {o, d:diasAte(v)} : null; })
+  return ativos().filter(o=>o.status==='aberto' && !adiado(o) && !naoEnviado(o)).map(o=>{ const v = vencimento(o); return v ? {o, d:diasAte(v)} : null; })
     .filter(x=> x && x.d <= 3 && x.d >= -15)
-    .sort((a,b)=> a.d - b.d);
+    .sort((a,b)=> prioRet(a.d) - prioRet(b.d) || totais(b.o).total - totais(a.o).total);
 }
 function textoPrazo(d){
   if(d < -1) return `Venceu há ${-d} dias`;
@@ -1902,24 +1945,91 @@ function textoPrazo(d){
   if(d === 1) return 'Vence amanhã';
   return `Vence em ${d} dias`;
 }
-function retornoHTML(){
-  const l = precisamRetorno(); if(!l.length) return '';
-  const hoje = hojeISO();
-  const linhas = l.slice(0,5).map(({o,d})=>{
-    const quem = o.cliente.empresa || o.cliente.nome || 'Sem cliente';
-    const tel = (o.cliente.tel||'').replace(/\D/g,'');
-    const cobradoHoje = o.retornoEm && dataLocal(o.retornoEm) === hoje;
-    const acao = cobradoHoje ? `<span class="rt-feito">✓ Cobrado hoje</span>`
-      : tel.length >= 10 ? `<button class="rt-zap" onclick="cobrarRetorno('${o.id}')" aria-label="Cobrar ${esc(quem)} no WhatsApp">${ic('zap',18)} Cobrar</button>`
-      : `<button class="rt-abrir" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">Abrir</button>`;
-    return `<div class="rt-linha">
-      <button class="rt-info" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
-        <b>${esc(quem)}</b><small>Nº ${esc(o.num)} · ${moeda(totais(o).total)}</small>
-        <span class="etq ${d<0?'etq-vencido':'etq-vence'}">${textoPrazo(d)}</span>
-      </button>${acao}</div>`;
-  }).join('');
-  const mais = l.length > 5 ? `<button class="rt-mais" onclick="filtro='aberto';ordem='vencendo';periodo='tudo';redesenharLista();document.getElementById('lista').scrollIntoView({behavior:'smooth'})">Ver todos (${l.length})</button>` : '';
-  return `<section class="retorno"><h2>Precisa de retorno</h2>${linhas}${mais}</section>`;
+function antigosEmAberto(){ return ativos().filter(o=>{ if(o.status!=='aberto') return false; const v = vencimento(o); return v && diasAte(v) < -15; }); }
+function acompanharHTML(){
+  const R = precisamRetorno(), Pp = pedidosParados(); if(!R.length && !Pp.length) return '';
+  const nR = Math.min(R.length, Pp.length ? 2 : 3), nP = Math.min(Pp.length, R.length ? 2 : 3);
+  const lin = (tela0, o, tag, cls) => `<button class="ac-l" onclick="irComHistorico({nome:'${tela0}',id:'${o.id}'})"><span>${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><em class="etq ${cls}">${tag}</em></button>`;
+  return `<section class="acomp-card">
+    <h2>Para acompanhar</h2>
+    ${R.length ? `<p class="ac-sub">${R.length===1 ? '1 orçamento esperando resposta' : R.length+' orçamentos esperando resposta'}</p>
+      ${R.slice(0,nR).map(({o,d})=>lin('orc', o, textoPrazo(d), d<0 ? 'etq-vencido' : 'etq-vence')).join('')}` : ''}
+    ${Pp.length ? `<p class="ac-sub">${Pp.length===1 ? '1 pedido para conferir com a representada' : Pp.length+' pedidos para conferir com a representada'}</p>
+      ${Pp.slice(0,nP).map(x=>lin('pedido', x.o, x.curto, 'etq-vence')).join('')}` : ''}
+    <button class="ac-ver" onclick="irComHistorico({nome:'acompanhar'})">Ver todos e resolver ${ic('seta',18)}</button>
+  </section>`;
+}
+function telaAcompanhar(){
+  const R = precisamRetorno(), Pp = pedidosParados(), velhos = antigosEmAberto();
+  const nome = o => esc(o.cliente.empresa||o.cliente.nome||'Sem cliente');
+  const cartaoOrc = ({o,d}) => { const tel = (o.cliente.tel||'').replace(/\D/g,'');
+    return `<div class="ac-item">
+      <button class="ac-info" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
+        <span class="ac-topo"><b>${nome(o)}</b><span class="ac-val">${moeda(totais(o).total)}</span></span>
+        <small>Nº ${esc(o.num)}${o.enviadoEm ? ' · enviado em '+dataBR(dataLocal(o.enviadoEm)).slice(0,5) : ''}${o.retornoEm ? ' · cobrado em '+dataBR(dataLocal(o.retornoEm)).slice(0,5) : ''}</small>
+        <span class="etq ${d<0 ? 'etq-vencido' : 'etq-vence'}">${textoPrazo(d)}</span>
+      </button>
+      <div class="ac-bts">
+        <button onclick="resolverOrc('${o.id}','fechado')">${ic('check',18)} Fechado</button>
+        <button onclick="resolverOrc('${o.id}','perdido')">${ic('x',18)} Perdido</button>
+        <button onclick="lembrarDepois('orc','${o.id}')">Lembrar depois</button>
+      </div>
+      ${tel.length >= 10 ? `<button class="link-simples ac-zap" onclick="cobrarRetorno('${o.id}')">${ic('zap',16)} Cobrar no WhatsApp</button>` : ''}
+    </div>`; };
+  const cartaoPed = x => { const o = x.o, P = o.pedido;
+    return `<div class="ac-item">
+      <button class="ac-info" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">
+        <span class="ac-topo"><b>${nome(o)}</b><span class="ac-val">${moeda(totais(orcDoPedido(o)).total)}</span></span>
+        <small>Pedido Nº ${esc(P.num)} · ${esc(grupoRep(P.representada)||'')}</small>
+        <span class="etq etq-vence">${x.txt}</span>
+      </button>
+      <div class="ac-bts dois">
+        <button onclick="marcarEtapaInicio('${o.id}','${x.prox}')">${ic('check',18)} ${x.bt}</button>
+        <button onclick="lembrarDepois('ped','${o.id}')">Lembrar depois</button>
+      </div>
+    </div>`; };
+  app.innerHTML = `
+  <header class="topo">
+    <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
+    <span class="titulo">Para acompanhar</span>
+  </header>
+  <main>
+    <p class="txt-suave ac-intro">Diga o que aconteceu com cada um e ele sai da lista. Se ainda não sabe, toque em “Lembrar depois”: ele volta daqui a ${LEMBRAR_DEPOIS} dias.</p>
+    ${R.length ? `<section class="bloco"><h2>Orçamentos esperando resposta <small class="h-sub">${R.length}</small></h2>
+      <p class="txt-suave">Em aberto, perto de vencer ou vencidos há pouco.</p>
+      <div class="ac-lista">${R.map(cartaoOrc).join('')}</div></section>` : ''}
+    ${Pp.length ? `<section class="bloco"><h2>Pedidos para conferir com a representada <small class="h-sub">${Pp.length}</small></h2>
+      <p class="txt-suave">Sem confirmação há 2 dias ou mais, ou com a entrega passando do prazo.</p>
+      <div class="ac-lista">${Pp.map(cartaoPed).join('')}</div></section>` : ''}
+    ${!R.length && !Pp.length ? `<div class="vazio"><strong>Tudo em dia</strong>Nenhum orçamento ou pedido para acompanhar agora.</div>` : ''}
+    ${velhos.length ? `<section class="bloco"><h2>Orçamentos antigos ainda em aberto <small class="h-sub">${velhos.length}</small></h2><div class="cartao">
+      <p class="ac-p">${velhos.length===1 ? '1 orçamento venceu' : velhos.length+' orçamentos venceram'} há mais de 15 dias e ${velhos.length===1 ? 'continua' : 'continuam'} “Em aberto”. Se o cliente não respondeu, marque como perdidos: a lista e o resumo do mês ficam mais certos.</p>
+      <details class="ac-velhos"><summary>Ver quais são</summary>${velhos.sort((a,b)=>vencimento(b).localeCompare(vencimento(a))).slice(0,100).map(o=>`<button class="ac-l" onclick="irComHistorico({nome:'orc',id:'${o.id}'})"><span>${nome(o)}</span><em class="etq etq-vencido">Venceu em ${dataBR(vencimento(o))}</em></button>`).join('')}</details>
+      <button class="btn btn-sec btn-cheio" onclick="perderAntigos()">Marcar ${velhos.length===1 ? 'como perdido' : 'os '+velhos.length+' como perdidos'} (sem resposta)</button>
+    </div></section>` : ''}
+  </main>`;
+}
+function resolverOrc(oid, st){
+  const o = acharOrc(oid); if(!o) return;
+  aplicarSituacao(o, st); mudou(o); salvarJa(); agendarSinc(); desenhar();
+  if(st==='perdido'){ perguntarMotivo(o, ()=> aviso(`Orçamento ${o.num} marcado como perdido.`)); return; }
+  aviso(`Orçamento ${o.num} marcado como fechado.`);
+  perguntarPedido(o);
+}
+function lembrarDepois(tipo, id){
+  const o = acharOrc(id); if(!o) return;
+  const alvo = tipo==='ped' ? o.pedido : o; if(!alvo) return;
+  const antes = alvo.lembrarEm;
+  alvo.lembrarEm = somaDias(hojeISO(), LEMBRAR_DEPOIS); mudou(o); salvarJa(); agendarSinc(); desenhar();
+  avisoDesfazer(`Vou lembrar de novo em ${dataBR(alvo.lembrarEm).slice(0,5)}.`, ()=>{ if(antes) alvo.lembrarEm = antes; else delete alvo.lembrarEm; mudou(o); salvarJa(); desenhar(); });
+}
+async function perderAntigos(){
+  const l = antigosEmAberto(); if(!l.length) return;
+  if(!await confirmar(`Marcar ${l.length===1 ? '1 orçamento antigo como perdido' : l.length+' orçamentos antigos como perdidos'}, com o motivo “Sem resposta”?`, 'Marcar como perdidos', 'Cancelar')) return;
+  l.forEach(o=>{ aplicarSituacao(o, 'perdido'); o.motivoPerda = 'Sem resposta'; mudou(o); });
+  salvarJa(); agendarSinc(); desenhar();
+  avisoDesfazer(`${l.length===1 ? '1 orçamento marcado' : l.length+' orçamentos marcados'} como perdido.`, ()=>{
+    l.forEach(o=>{ aplicarSituacao(o, 'aberto'); mudou(o); }); salvarJa(); agendarSinc(); desenhar(); aviso('Voltaram para “Em aberto”.'); });
 }
 
 /* resumo do mês */
@@ -2288,8 +2398,8 @@ function cobrarRetorno(oid){
   const msg = `${primeiro ? `Olá, ${primeiro}!` : 'Olá!'} Tudo bem? Conseguiu analisar o orçamento nº ${o.num} que enviei em ${quando}? Fico à disposição. ${quem} – RAP Representações`;
   const numero = (tel.startsWith('55') && tel.length >= 12) ? tel : '55' + tel;
   window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg)}`, '_blank');
-  o.retornoEm = agora(); mudou(o);
-  if(tela.nome==='inicio') telaInicio(); else if(tela.nome==='orcamentos') telaOrcamentos();
+  o.retornoEm = agora(); o.lembrarEm = somaDias(hojeISO(), LEMBRAR_DEPOIS); mudou(o); salvarJa();
+  if(['inicio','orcamentos','acompanhar'].includes(tela.nome)) desenhar();
 }
 
 /* campos: lista com opção “Outro” para digitar */
@@ -4090,32 +4200,21 @@ function somaPrazo(iso, pz){
 }
 function pedidosParados(){
   const hoje = hojeISO(), lim = somaDias(hoje, -45);
-  return ativos().filter(o=>o.status==='fechado' && o.pedido && o.pedido.num && !pedCancelado(o)).map(o=>{
+  return ativos().filter(o=>o.status==='fechado' && o.pedido && o.pedido.num && !pedCancelado(o) && !adiado(o.pedido)).map(o=>{
     const P = o.pedido, st = etapa(P);
     if(st==='enviado'){
       const ev = dataEtapa(P,'enviado'); if(!ev) return null; const d0 = dataLocal(ev); if(d0 < lim) return null;
-      const dias = -diasAte(d0); return dias >= 2 ? {o, st, dias, txt: `Sem confirmação há ${dias} dias`, prox:'confirmado', bt:'Confirmou'} : null;
+      const dias = -diasAte(d0); return dias >= 2 ? {o, st, dias, txt: `Sem confirmação há ${dias} dias`, curto: `Sem confirmação · ${dias} dias`, prox:'confirmado', bt:'Confirmou'} : null;
     }
     if(st==='confirmado'){
       const cf = dataEtapa(P,'confirmado'); if(!cf) return null; const d0 = dataLocal(cf); if(d0 < lim) return null;
       const pz = diasDoPrazo(o.entrega);
       if(pz){ const prev = somaPrazo(d0, pz); const atraso = -diasAte(prev);
-        return atraso > 0 ? {o, st, dias: atraso, txt: `Entrega era para ${dataBR(prev).slice(0,5)}: confira`, prox:'entregue', bt:'Entregue'} : null; }
-      const dias = -diasAte(d0); return dias >= 15 ? {o, st, dias, txt: `Confirmado há ${dias} dias, ainda não entregue`, prox:'entregue', bt:'Entregue'} : null;
+        return atraso > 0 ? {o, st, dias: atraso, txt: `Entrega era para ${dataBR(prev).slice(0,5)}: confira`, curto: 'Entrega atrasada', prox:'entregue', bt:'Entregue'} : null; }
+      const dias = -diasAte(d0); return dias >= 15 ? {o, st, dias, txt: `Confirmado há ${dias} dias, ainda não entregue`, curto: `Não entregue · ${dias} dias`, prox:'entregue', bt:'Entregue'} : null;
     }
     return null;
   }).filter(Boolean).sort((a,b)=> b.dias - a.dias);
-}
-function pedidosParadosHTML(){
-  const l = pedidosParados(); if(!l.length) return '';
-  const linhas = l.slice(0,5).map(x=>{ const o = x.o, P = o.pedido;
-    return `<div class="rt-linha">
-      <button class="rt-info" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">
-        <b>${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</b><small>Pedido ${esc(P.num)} · ${esc(grupoRep(P.representada)||'')}</small>
-        <span class="etq etq-vence">${x.txt}</span>
-      </button><button class="rt-abrir" onclick="marcarEtapaInicio('${o.id}','${x.prox}')">${ic('check',18)} ${x.bt}</button></div>`; }).join('');
-  const mais = l.length > 5 ? `<button class="rt-mais" onclick="filtroPed='enviado';irAba('pedidos')">Ver todos os pedidos (${l.length} para acompanhar)</button>` : '';
-  return `<section class="retorno acomp"><h2>Pedidos para acompanhar</h2>${linhas}${mais}</section>`;
 }
 async function marcarEtapaInicio(oid, st){
   const o = acharOrc(oid), P = o && o.pedido; if(!P) return;
@@ -5256,7 +5355,7 @@ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', 
 
 /* ================= menu fixo: barra embaixo no celular, coluna à esquerda no computador ================= */
 const ABAS = [['inicio','Início','casa'],['orcamentos','Orçamentos','doc'],['pedidos','Pedidos','caixa'],['clientes','Clientes','cliente'],['notas','Anotações','nota'],['relatorio','Relatório','grafico'],['config','Configurações','engr'],['ajuda','Ajuda','ajuda']];
-const ABA_DA_TELA = {inicio:'inicio', orcamentos:'orcamentos', pedidos:'pedidos', clientes:'clientes', cliente:'clientes', relatorio:'relatorio', config:'config', produtos:'config', notas:'notas', ajuda:'ajuda'};
+const ABA_DA_TELA = {inicio:'inicio', orcamentos:'orcamentos', pedidos:'pedidos', clientes:'clientes', cliente:'clientes', relatorio:'relatorio', config:'config', produtos:'config', notas:'notas', ajuda:'ajuda', acompanhar:'inicio'};
 function irAba(n){
   if(folhaAberta) return;
   if(ABA_DA_TELA[tela.nome]===n && tela.nome===n){ window.scrollTo({top:0, behavior:'smooth'}); return; }
@@ -5309,7 +5408,7 @@ function atualizarNav(){
   ['nav-np','nav-cont-ped'].forEach(id=>{ const e = document.getElementById(id); if(e){ e.hidden = !n; e.textContent = n; } });
 }
 /* toda tela desenhada atualiza o menu */
-['telaInicio','telaOrcamentos','telaOrc','telaConfig','telaRelatorio','telaProdutos','telaCliente','telaClientes','telaPedidos','telaPedido','telaNotas','telaAjuda'].forEach(nome=>{
+['telaInicio','telaOrcamentos','telaOrc','telaConfig','telaRelatorio','telaProdutos','telaCliente','telaClientes','telaPedidos','telaPedido','telaNotas','telaAjuda','telaAcompanhar'].forEach(nome=>{
   const f = window[nome]; if(typeof f!=='function') return;
   window[nome] = function(){ const r = f.apply(this, arguments); atualizarNav(); return r; };
 });
@@ -5534,11 +5633,12 @@ const GUIA = [
       `Os que ainda não foram mandados mostram a etiqueta <b>Não enviado</b>.`,
       `Dentro do orçamento, a faixa no alto mostra a situação e quando foi enviado.`],
    dica:`o app marca como enviado quando você envia pelo WhatsApp ou por e-mail, ou quando baixa o PDF.`},
-  {id:'cobrar', t:'Cobrar a resposta do cliente', k:'cobrar retorno resposta cliente sumiu lembrar vencendo',
-   p:[`No Início, o quadro <b>Precisa de retorno</b> mostra os orçamentos em aberto que vencem nos próximos dias ou que venceram há pouco.`,
-      `Toque em <b>Cobrar</b>. O WhatsApp abre na conversa do cliente com uma mensagem pronta.`,
-      `Depois de cobrar, o orçamento mostra <b>✓ Cobrado hoje</b>.`],
-   dica:`dentro do orçamento também tem o botão <b>Cobrar retorno pelo WhatsApp</b>, em “Opções”.`},
+  {id:'cobrar', t:'Lembrar dos orçamentos que ainda não fecharam', k:'cobrar retorno resposta cliente sumiu lembrar vencendo nao fechou acompanhar esperando',
+   p:[`No Início, o quadro <b>Para acompanhar</b> mostra alguns orçamentos em aberto que estão perto de vencer ou venceram há pouco.`,
+      `Toque em <b>Ver todos e resolver</b>.`,
+      `Para cada orçamento, toque em <b>Fechado</b> (o cliente comprou), <b>Perdido</b> (não comprou) ou <b>Lembrar depois</b> (ainda não sabe: ele volta em 3 dias).`,
+      `O orçamento sai da lista na hora. Assim nada se acumula.`],
+   dica:`para cobrar o cliente, toque em <b>Cobrar no WhatsApp</b>: a mensagem já vai pronta e o orçamento volta a aparecer em 3 dias. No fim da tela ficam os orçamentos vencidos há mais de 15 dias, com um botão para marcar todos como perdidos.`},
   {id:'situacao', t:'Marcar como fechado ou perdido', k:'situacao fechado fechou vendeu perdido perdeu aberto motivo status',
    p:[`Na lista, toque em <b>Situação</b> no orçamento. Ou, dentro dele, toque em <b>Mudar situação</b> na faixa do alto.`,
       `Escolha <b>Fechado</b> (o cliente comprou), <b>Perdido</b> (não comprou) ou <b>Em aberto</b>.`,
@@ -5603,10 +5703,9 @@ const GUIA = [
       `Busque pelo cliente, CNPJ, número do pedido, número da ordem de compra, produto ou data.`,
       `Use <b>Escolher mês</b> para ver só um mês.`],
    dica:`se o pedido estiver em outra etapa, o app mostra “Achei em:” com o atalho.`, ir:'pedidos'},
-  {id:'acompanhar', t:'Pedidos para acompanhar (sem confirmação ou entrega atrasada)', k:'parado atrasado confirmacao entrega cobrar representada lembrar acompanhar prazo',
-   l:[`No Início, o quadro <b>Pedidos para acompanhar</b> mostra os pedidos que a representada ainda não confirmou depois de 2 dias.`,
-      `Também mostra os confirmados cuja entrega já passou do prazo de entrega do orçamento.`,
-      `Já resolveu? Toque em <b>Confirmou</b> ou <b>Entregue</b> ali mesmo, e o pedido sai do quadro.`,
+  {id:'acompanhar', t:'Pedidos sem confirmação ou com a entrega atrasada', k:'parado atrasado confirmacao entrega cobrar representada lembrar acompanhar prazo',
+   l:[`No Início, o quadro <b>Para acompanhar</b> também mostra os pedidos que a representada não confirmou depois de 2 dias, e os confirmados cuja entrega passou do prazo.`,
+      `Toque em <b>Ver todos e resolver</b>. Em cada pedido, toque em <b>Confirmou</b>, <b>Entregue</b> ou <b>Lembrar depois</b>.`,
       `Toque no nome do cliente para abrir o pedido.`],
    dica:`na aba Pedidos, esses pedidos também aparecem com o aviso em amarelo.`},
   {id:'cancelar', t:'Cancelar um pedido', k:'cancelar cancelado desistiu pedido riscar cancelamento',
@@ -5714,7 +5813,7 @@ const GUIA = [
       `Ao marcar <b>Fechado</b>, o app pergunta se você quer emitir o pedido na hora.`,
       `No pedido, o botão principal agora é <b>Gerar PDF e enviar</b>. Depois de enviar, ele passa para “Enviado” sozinho.`,
       `No Relatório, as vendas do mês separadas por representada, com o total e a comissão de cada uma, como no caderno.`,
-      `No Início, o quadro <b>Pedidos para acompanhar</b> avisa dos pedidos sem confirmação ou com a entrega atrasada.`,
+      `No Início, o quadro <b>Para acompanhar</b> lembra dos orçamentos que ainda não fecharam e dos pedidos parados. Em “Ver todos e resolver”, cada um se resolve com um toque.`,
       `Pedido agora pode ser <b>cancelado</b>: sai do total e da comissão, mas fica guardado.`,
       `O botão <b>+ Novo</b>, no canto de baixo da tela (no celular e no computador), abre as ações principais: novo orçamento, emitir pedido, anotar e cadastrar cliente.`,
       `Este guia, que fica sempre no botão <b>Ajuda</b>.`]},
