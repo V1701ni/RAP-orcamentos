@@ -505,7 +505,7 @@ html.tm .etapas li{font-size:15px} html.tm .et-desc{font-size:17px}
 .tel-conferir button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin-top:6px;padding:0 12px;border:1px solid #E6CF8E;border-radius:10px;background:#fff;color:var(--tinta);font-weight:700;text-align:left}
 .tel-conferir button small{color:#8A5A0B;font-weight:600}
 
-/* ===================== modo escuro (só quando a pessoa liga em Ajustes) ===================== */
+/* ===================== modo escuro (só quando a pessoa liga em Configurações) ===================== */
 html.escuro{color-scheme:dark;
   --fundo:#0D1424;--branco:#151E31;--tinta:#E7ECF4;--texto:#C8D1DE;--suave:#9AA6B9;--linha:#2A3651;
   --marinho:#A9C3F7;--azul:#86ADFF;--vermelho:#FF8E80;--ambar:#E7B95E}
@@ -672,6 +672,85 @@ html.escuro .pc-item:active{background:#1E2A44}
 .busca-data{margin:4px 2px 10px}
 html.escuro .em-mes[aria-pressed="true"]{background:#1E2A44}
 html.escuro .fora-per{background:#3A2F14;color:#F4DC9A}
+
+/* ===== envio concluído, situação no alto do orçamento, ajuda ===== */
+.btn.env-ok:disabled{opacity:1}
+.faixa-ped .et-chip{display:inline-block;margin-top:0;font-size:12.5px;color:#6B4E0E}
+.faixa-ped .et-chip:not(.et-rascunho){color:var(--marinho)}
+.envio-ok{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 12px;margin:0 0 14px;padding:14px;border-radius:var(--raio);background:#EAF1FD;border:1px solid #BFD3F5}
+.eo-ic{flex:none;width:36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center}
+.eo-txt{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.eo-txt b{color:var(--marinho);font-size:17px}
+.eo-txt span{color:var(--texto);font-size:15px;line-height:1.4}
+.eo-txt .eo-dica{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #D5E2F7}
+.eo-bts{display:flex;gap:8px;margin-left:auto;align-self:center}
+.eo-bts button,.fx-bts button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #BFD3F5;background:#fff;color:var(--marinho);font-weight:700;font-size:16px}
+.faixa-azul{background:#EAF1FD;border-color:#BFD3F5;color:var(--marinho)}
+.faixa-azul p b{color:var(--marinho)}
+.fx-bts{display:flex;gap:8px;flex:none;margin-left:auto}
+.faixa-est{margin:0 0 16px;padding:6px 6px 10px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--branco)}
+.fe-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fe-topo .status{align-self:center}
+.faixa-est .link-simples{margin:0;padding:0 8px;font-weight:700;text-decoration:none;white-space:nowrap}
+.fe-txt{margin:2px 6px 0 2px;color:var(--texto);font-size:15px;line-height:1.4}
+.etq-naoenv{background:transparent;border:1.5px dashed #D9A93F;color:#8A5A0B}
+.topo .topo-ajuda{font-size:16px}
+.topo .topo-ajuda.so-icone{padding:0;width:48px}
+.aj-cfg{display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 6px;padding:14px 16px;border-radius:var(--raio);border:1px solid #BFD3F5;background:#EAF1FD;color:var(--marinho);text-align:left}
+.aj-cfg span{flex:1;display:flex;flex-direction:column;gap:2px}
+.aj-cfg b{font-size:17px}
+.aj-cfg small{font-size:15px;color:var(--texto)}
+/* guia */
+.aj-rapido{margin-top:18px;padding:16px 16px 10px;border-radius:var(--raio);background:var(--marinho);color:#fff}
+.aj-rapido h2{margin:0 0 10px;font-size:18px;color:#fff}
+.aj-rapido ol{margin:0;padding:0;list-style:none;counter-reset:r}
+.aj-rapido li{counter-increment:r;position:relative;padding:8px 0 8px 42px;font-size:16px;line-height:1.45;color:#DCE6F7;border-top:1px solid rgba(255,255,255,.14)}
+.aj-rapido li:first-child{border-top:0}
+.aj-rapido li::before{content:counter(r);position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--marinho);font-weight:700;display:flex;align-items:center;justify-content:center}
+.aj-rapido li b{color:#fff}
+.aj-rapido .link-simples{color:#fff;min-height:36px;margin:0;padding:0 2px;font-weight:700}
+.aj-secs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.aj-sec{margin-top:24px;scroll-margin-top:80px}
+.aj-sec h2{font-size:18px;margin:0 2px 10px;color:var(--tinta)}
+.aj-lista{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);overflow:hidden}
+.aj-t{border-top:1px solid var(--linha);scroll-margin-top:80px}
+.aj-t:first-child{border-top:0}
+.aj-t summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 14px 12px 16px;cursor:pointer;font-weight:700;font-size:16.5px;line-height:1.35;color:var(--tinta)}
+.aj-t summary::-webkit-details-marker{display:none}
+.aj-t summary svg{flex:none;margin-left:auto;color:var(--suave);transition:transform .2s}
+.aj-t[open] summary svg{transform:rotate(90deg)}
+.aj-t[open] summary{color:var(--marinho)}
+.aj-t summary:active{background:#F3F6FB}
+.aj-corpo{padding:0 16px 18px}
+.aj-p{margin:0 0 10px;font-size:16px;line-height:1.5;color:var(--texto)}
+.aj-passos{margin:0;padding:0;list-style:none;counter-reset:p}
+.aj-passos li{counter-increment:p;position:relative;padding:6px 0 6px 38px;font-size:16px;line-height:1.5;color:var(--texto)}
+.aj-passos li::before{content:counter(p);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:#E8EEFA;color:var(--azul);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.aj-itens{margin:0;padding:0 0 0 20px}
+.aj-itens li{padding:4px 0;font-size:16px;line-height:1.5;color:var(--texto)}
+.aj-corpo b{color:var(--tinta)}
+.aj-passos + .aj-p,.aj-itens + .aj-p{margin-top:10px}
+.aj-dica{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#FFF8E6;color:#5E4508;font-size:15px;line-height:1.5}
+.aj-dica b{color:#5E4508}
+.aj-ir{margin-top:14px;min-height:48px}
+.aj-n{margin:16px 2px 0}
+.aj-fim{margin:28px 0 0;text-align:center;color:var(--suave);font-size:15px}
+html.tm .aj-passos li,html.tm .aj-itens li,html.tm .aj-p,html.tm .aj-rapido li{font-size:18px} html.tm .aj-t summary{font-size:18px}
+html.tm .aj-dica,html.tm .eo-txt span,html.tm .fe-txt{font-size:16.5px}
+@media (min-width:1000px){ .nav .nav-ajuda{margin-top:-2px} }
+/* modo escuro */
+html.escuro .envio-ok,html.escuro .faixa-info.faixa-azul,html.escuro .aj-cfg{background:#1B2640;border:1px solid #2E4778;color:var(--texto)}
+html.escuro .eo-txt b,html.escuro .faixa-azul p b,html.escuro .aj-cfg b{color:#A9C3F7}
+html.escuro .eo-txt .eo-dica{background:#151E31;border-color:#2E3D5E}
+html.escuro .eo-bts button,html.escuro .fx-bts button{background:#151E31;border-color:#3A4C72;color:var(--tinta)}
+html.escuro .etq-naoenv{border-color:#8A6A2A;color:#F2C770}
+html.escuro .aj-rapido{background:#1B2640;border:1px solid #2E4778}
+html.escuro .aj-rapido li::before{background:#A9C3F7;color:#0D1424}
+html.escuro .aj-passos li::before{background:#1E2A44;color:#A9C3F7}
+html.escuro .aj-t summary:active{background:#1B2640}
+html.escuro .aj-t[open] summary{color:#A9C3F7}
+html.escuro .aj-dica{background:#1A2233;color:#E4D5B5;border-left:3px solid #E3AA3E}
+html.escuro .aj-dica b{color:#F2C770}
 </style>
 </head>
 <body>
@@ -681,6 +760,8 @@ html.escuro .fora-per{background:#3A2F14;color:#F4DC9A}
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-engr" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z" stroke="currentColor" stroke-width="2" fill="none"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="i-ajuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.3a2.5 2.5 0 014.8.9c0 1.7-2.4 2.2-2.4 3.8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 004.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.3-1.95 1.34-.5.05-.97.23-3.26-.68-2.75-1.08-4.49-3.9-4.62-4.08-.14-.18-1.1-1.47-1.1-2.8 0-1.33.7-1.99.95-2.26.24-.27.53-.34.71-.34l.51.01c.16 0 .38-.06.6.46.23.54.77 1.87.84 2 .07.14.11.3.02.48-.09.18-.14.29-.27.45-.14.16-.29.35-.41.47-.14.14-.28.28-.12.55.16.27.7 1.16 1.51 1.88 1.04.93 1.92 1.21 2.19 1.35.27.14.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.14.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.34z"/></symbol>
   <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
@@ -1492,6 +1573,7 @@ function desenhar(){
   else if(tela.nome==='pedido') telaPedido(tela.id);
   else if(tela.nome==='pedidos') telaPedidos();
   else if(tela.nome==='notas') telaNotas();
+  else if(tela.nome==='ajuda') telaAjuda(tela.sec);
 }
 
 /* ================= tela: início ================= */
@@ -1603,9 +1685,11 @@ function telaInicio(){
     <span class="logo-topo" style="display:inline-flex;align-items:center">${LOGO_TOPO}</span>
     <span class="titulo so-pc">Início</span>
     <span class="espaco"></span>
-    <button class="topo-cfg" onclick="irAba('config')" aria-label="Ajustes">${ic('engr')}</button>
+    <button class="topo-ajuda" onclick="abrirGuia()" aria-label="Ajuda: como usar o app">${ic('ajuda')} Ajuda</button>
+    <button class="topo-cfg" onclick="irAba('config')" aria-label="Configurações">${ic('engr')}</button>
   </header>
   <main>
+    ${ultimoEnvioHTML()}
     ${faixasInicio()}
     <div class="inicio-acoes">
       <button class="novo" onclick="novoOrc()">${ic('mais',26)} Novo orçamento</button>
@@ -1622,7 +1706,7 @@ function telaInicio(){
 function listaOrcHTML(A, cont){
   return `
     <div class="busca">${ic('busca')}<label class="sr" for="q">Buscar</label>
-      <input id="q" type="search" placeholder="Buscar cliente, CNPJ, número, produto ou data" value="${esc(busca)}" oninput="busca=this.value;atualizarLista()">
+      <input id="q" type="search" placeholder="Buscar cliente, nº, produto ou data" value="${esc(busca)}" oninput="busca=this.value;atualizarLista()">
     </div>
     <div class="filtros" role="group" aria-label="Filtrar">
       ${[['todos','Todos'],['aberto','Em aberto'],['fechado','Fechados'],['perdido','Perdidos']].map(([k,t])=>
@@ -1673,6 +1757,12 @@ function atualizarLista(){
   if(dt && l.length) el.insertAdjacentHTML('afterbegin', `<p class="txt-suave busca-data">Buscando pela data ${esc(dt.rotulo)}${dt.resto ? ` e por “${esc(dt.resto)}”` : ''}.</p>`);
 }
 const NOME_ST = {aberto:'Em aberto',fechado:'Fechado',perdido:'Perdido'};
+/* em aberto, ainda dentro do prazo e nunca enviado ao cliente (os antigos e vencidos não contam) */
+function naoEnviado(o){
+  if(o.status!=='aberto' || o.enviadoEm) return false;
+  const v = vencimento(o);
+  return v ? diasAte(v) >= 0 : idadeDias(o.data) <= 15;
+}
 function etiquetaValidade(o){
   if(o.status!=='aberto') return '';
   const v = vencimento(o); if(!v) return '';
@@ -1690,7 +1780,8 @@ function listaHTML(lista, total){
     const quem = o.cliente.empresa || o.cliente.nome || 'Sem cliente';
     const meta = [o.cliente.empresa && o.cliente.nome ? esc(o.cliente.nome) : '', `Nº ${esc(o.num)}`, dataBR(o.data)].filter(Boolean).join(' · ');
     const quando = o.status==='fechado' && o.fechadoEm ? diaMes(dataLocal(o.fechadoEm)) : o.status==='perdido' && o.perdidoEm ? diaMes(dataLocal(o.perdidoEm)) : '';
-    const enviado = o.status==='aberto' && o.enviadoEm ? `<span class="o-info">Enviado em ${diaMes(dataLocal(o.enviadoEm))}</span>` : '';
+    const enviado = o.status!=='aberto' ? '' : o.enviadoEm ? `<span class="o-info">Enviado em ${diaMes(dataLocal(o.enviadoEm))}</span>`
+      : naoEnviado(o) ? `<span class="etq etq-naoenv">Não enviado</span>` : '';
     const ped = o.pedido && o.pedido.num ? `<span class="etq etq-ped">${ic('caixa',13)} Pedido ${esc(o.pedido.num)} · ${NOME_ETAPA[etapa(o.pedido)]}</span>` : '';
     return `<div class="orc-card c-${o.status}"><button class="orc" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
       <span class="o-topo"><span class="cli">${esc(quem)}</span><span class="tot">${moeda(totais(o).total)}</span></span>
@@ -1723,8 +1814,12 @@ function faixasInicio(){
   }
   if(ehIOS() && !instalado() && !E.config.dicaIOS)
     h += faixa('Para não perder seus orçamentos, toque em Compartilhar → Adicionar à Tela de Início.', 'Entendi', 'dispensarDicaIOS()');
+  if(!E.config.guiaVisto)
+    h += `<div class="faixa-info faixa-azul" role="status"><p><b>Novidade: guia do app.</b> Explica como fazer cada coisa, passo a passo. Ele fica sempre no botão <b>Ajuda</b>.</p>
+      <span class="fx-bts"><button onclick="abrirGuia()">Abrir o guia</button><button onclick="guiaVisto();telaInicio()">OK</button></span></div>`;
   return h;
 }
+function guiaVisto(){ if(!E.config.guiaVisto){ E.config.guiaVisto = true; mudouGeral(); salvarJa(); } }
 function dispensarDicaIOS(){ E.config.dicaIOS = true; salvarJa(); telaInicio(); }
 
 /* quadro "Precisa de retorno": em aberto que vencem em até 3 dias ou venceram há até 15 dias */
@@ -1838,7 +1933,7 @@ function criarRevisao(oid){
   E.orcs.push(o); mudou(o);
   ir({nome:'orc',id:o.id});
   const id = idadeDias(b.data);
-  aviso(b.itens.length && id >= DIAS_PRECO_VELHO ? `Revisão criada: Nº ${o.num}. Os preços são de ${dataBR(b.data)}, ${id} dias atrás. Confira com o fornecedor.` : `Revisão criada: Nº ${o.num}`, id >= DIAS_PRECO_VELHO ? 6500 : 2600);
+  aviso(b.itens.length && id >= DIAS_PRECO_VELHO ? `Revisão criada: Nº ${o.num}. Os preços são de ${dataBR(b.data)}, ${id} dias atrás. Confira com o fornecedor.` : `Revisão criada: Nº ${o.num}`, id >= DIAS_PRECO_VELHO ? 6500 : 3500);
 }
 
 /* ================= tela: orçamento ================= */
@@ -1894,6 +1989,7 @@ function telaOrc(id){
     <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
     <span class="titulo">Orçamento ${esc(o.num)}</span>
     <span class="salvo" id="salvo">✓ Salvo</span>
+    <button class="topo-ajuda so-icone" onclick="abrirGuia('orcamentos')" aria-label="Ajuda: como fazer orçamentos">${ic('ajuda')}</button>
   </header>
   <main>
     <div id="faixa-ped">${faixaPedidoHTML(o)}</div>
@@ -1951,9 +2047,7 @@ function telaOrc(id){
     <section class="bloco"><h2>Condições</h2>
       <div class="cartao">
         <div class="campo"><span>Condição de pagamento</span>${escolha('o','pagamento',o.pagamento,PAGAMENTOS,'Ex.: à vista','Não informar')}</div>
-        <div class="duas">
-          <div class="campo"><span>Prazo de entrega</span>${escolha('o','entrega',o.entrega,PRAZOS,'Ex.: 20 dias','Não informar')}</div>
-        </div>
+        <div class="campo"><span>Prazo de entrega</span>${escolha('o','entrega',o.entrega,PRAZOS,'Ex.: 20 dias','Não informar')}</div>
         <div class="campo"><span>Validade da proposta</span>${escolha('o','validade',o.validade,VALIDADES,'Ex.: 15 dias úteis após confirmação','Não informar')}</div>
         <label class="campo"><span>Empresa fornecedora</span>
           <select data-o="representada"><option value="" ${!o.representada?'selected':''}>Não informar</option>
@@ -2049,10 +2143,10 @@ function mudouSituacao(o, st){
   aplicarSituacao(o, st);
   atualizarMotivo(o);
   const fp = document.getElementById('faixa-ped'); if(fp) fp.innerHTML = faixaPedidoHTML(o);
-  if(st==='fechado' && !o.pedido) aviso('Venda fechada. O pedido sai pelo botão “Emitir pedido” na tela inicial.', 4500);
   if(st!=='fechado' && o.pedido) aviso(`Este orçamento tem ${o.pedido.num ? 'o pedido Nº '+o.pedido.num : 'um pedido começado'}. O pedido não foi apagado.`, 5000);
   document.getElementById('opcoes').innerHTML = opcoesHTML(o);
   if(st==='perdido') perguntarMotivo(o);
+  if(st==='fechado' && !o.pedido){ mudou(o); salvarJa(); perguntarPedido(o); }
 }
 function textoMotivo(o){
   return `Motivo da perda: <b>${esc(o.motivoPerda||'não informado')}</b> · <a href="#" onclick="perguntarMotivo(acharOrc('${o.id}'));return false">${o.motivoPerda?'alterar':'informar'}</a>`;
@@ -2083,8 +2177,10 @@ function situacaoDaLista(oid){
     if(st===o.status){ fecharFolha(); return; }
     aplicarSituacao(o, st); mudou(o);
     if(st==='perdido'){ perguntarMotivo(o, ()=>desenhar()); aviso('Marcado como perdido.'); return; }
+    salvarJa();
+    if(st==='fechado' && !o.pedido){ fecharFolha(()=>{ desenhar(); perguntarPedido(o); }); return; }
     fecharFolha(()=>desenhar());
-    aviso(st==='fechado' ? (o.pedido ? 'Orçamento marcado como fechado.' : 'Fechado. O pedido sai pelo botão “Emitir pedido”.') : 'Orçamento marcado como em aberto.', 3500);
+    aviso(st==='fechado' ? 'Orçamento marcado como fechado.' : 'Orçamento marcado como em aberto.', 3500);
   });
 }
 /* botão Salvar: grava e volta para a lista */
@@ -2585,38 +2681,78 @@ function pdfPronto(o){
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       ${podeCompartilhar ? `<p class="dica-envio">Escolha o WhatsApp e depois a conversa do cliente. O PDF e a mensagem vão juntos.</p>`
         : `<p class="dica-envio">O PDF é baixado e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
-      <button class="btn btn-pri btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
+      <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} Enviar por e-mail</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const baixar = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); marcarEnviado(o); };
-  v.querySelector('#a-share').onclick = async ()=>{
+  const salvarArq = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+  const baixar = ()=>{ salvarArq(); marcarEnviado(o); };
+  // enviou: o botão mostra "Enviado" e o app volta para o Início (o trabalho com este orçamento terminou)
+  const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
+    concluirEnvio(v, botao, {tipo:'orc', oid:o.id, num:o.num, para:o.cliente.empresa||o.cliente.nome||'', meio, anexar}); };
+  const bZap = v.querySelector('#a-share'), bEmail = v.querySelector('#a-email');
+  bZap.onclick = async ()=>{
     if(podeCompartilhar){
-      try{ await navigator.share({files:[arq], text:msg()}); marcarEnviado(o); }catch(e){}
+      try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){}
       return;
     }
     // computador: baixa o PDF e abre o WhatsApp (Web ou aplicativo) na conversa do cliente
-    baixar();
+    salvarArq();
     const numero = tel.length>=10 ? ((tel.startsWith('55') && tel.length>=12) ? tel : '55'+tel) : '';
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg())}`, '_blank');
-    aviso('O PDF foi baixado. No WhatsApp, clique no clipe e anexe o arquivo.', 6000);
+    enviou(bZap, 'zap', true);
   };
-  v.querySelector('#a-baixar').onclick = baixar;
+  v.querySelector('#a-baixar').onclick = ()=>{ baixar(); aviso('PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ const u=URL.createObjectURL(blob); window.open(u,'_blank'); };
-  v.querySelector('#a-email').onclick = ()=>{
-    if(!podeCompartilhar) baixar();
+  bEmail.onclick = ()=>{
     const c = E.config;
     const corpoEmail = `Olá${o.cliente.nome?', '+o.cliente.nome:''}!\n\nSegue em anexo o orçamento nº ${o.num}, no valor total de ${moeda(totais(o).total)}.\n\nQualquer dúvida, estou à disposição.\n\n${c.nome}\n${c.cargo}\n${c.whats}\n${c.email}`;
     if(podeCompartilhar){
-      navigator.share({files:[arq], title:`Orçamento ${o.num} – RAP Representações`, text:corpoEmail}).then(()=>marcarEnviado(o)).catch(()=>{});
+      navigator.share({files:[arq], title:`Orçamento ${o.num} – RAP Representações`, text:corpoEmail}).then(()=>enviou(bEmail, 'email')).catch(()=>{});
     } else {
+      salvarArq();
       location.href = `mailto:${encodeURIComponent(o.cliente.email||'')}?subject=${encodeURIComponent('Orçamento '+o.num+' – RAP Representações')}&body=${encodeURIComponent(corpoEmail)}`;
-      aviso('O PDF foi baixado. Anexe ele no e-mail.');
+      enviou(bEmail, 'email', true);
     }
   };
 }
+
+/* ===== depois de enviar: botão "Enviado", volta para o Início e mostra o que foi enviado ===== */
+let ultimoEnvio = null;
+try{ ultimoEnvio = JSON.parse(sessionStorage.getItem(CHAVE+'-ultimo-envio')||'null'); }catch(e){}
+function concluirEnvio(v, botao, info){
+  ultimoEnvio = {...info, em: Date.now()};
+  try{ sessionStorage.setItem(CHAVE+'-ultimo-envio', JSON.stringify(ultimoEnvio)); }catch(e){}
+  v.querySelectorAll('.folha-corpo button, .folha-corpo textarea').forEach(b=>{ if(b!==botao) b.disabled = true; });
+  botao.classList.add('ok', 'env-ok'); botao.innerHTML = `${ic('check')} Enviado`; botao.disabled = true;
+  const telaDoEnvio = tela;
+  const seguir = ()=> setTimeout(()=>{
+    if(folhaAberta===v) fecharFolha(()=> irAba('inicio'));
+    else if(!folhaAberta && tela===telaDoEnvio) irAba('inicio');
+  }, 1400);
+  // no celular o WhatsApp fica na frente: espera ele voltar para o app para mostrar o "Enviado"
+  if(document.hidden){ const f = ()=>{ if(!document.hidden){ document.removeEventListener('visibilitychange', f); seguir(); } }; document.addEventListener('visibilitychange', f); }
+  else seguir();
+}
+function ultimoEnvioHTML(){
+  const u = ultimoEnvio; if(!u || Date.now() - u.em > 3*3600*1000) return '';
+  const o = acharOrc(u.oid); if(!o || o.excluidoEm) return '';
+  const ped = u.tipo==='pedido', meio = u.meio==='email' ? 'e-mail' : 'WhatsApp';
+  const dica = !u.anexar ? '' : u.meio==='email'
+    ? 'O PDF foi baixado na pasta Downloads. Se ainda não anexou, no e-mail clique no clipe e escolha o arquivo.'
+    : 'O PDF foi baixado na pasta Downloads. Se ainda não anexou, no WhatsApp clique no clipe, depois em Documento, e escolha o arquivo.';
+  return `<div class="envio-ok" id="ultimo-envio" role="status">
+    <span class="eo-ic" aria-hidden="true">${ic('check',22)}</span>
+    <div class="eo-txt"><b>${ped ? `Pedido Nº ${esc(u.num)} enviado` : `Orçamento Nº ${esc(u.num)} enviado`}</b>
+      <span>${u.para ? `Para ${esc(u.para)}, pelo ${meio}.` : `Pelo ${meio}.`}${ped ? '' : ' Ele já aparece como enviado na lista.'}</span>
+      ${dica ? `<span class="eo-dica">${dica}</span>` : ''}</div>
+    <div class="eo-bts"><button onclick="abrirUltimoEnvio()">Abrir</button><button onclick="fecharUltimoEnvio()">OK</button></div>
+  </div>`;
+}
+function fecharUltimoEnvio(){ ultimoEnvio = null; try{ sessionStorage.removeItem(CHAVE+'-ultimo-envio'); }catch(e){} const el = document.getElementById('ultimo-envio'); if(el) el.remove(); }
+function abrirUltimoEnvio(){ const u = ultimoEnvio; if(!u) return; fecharUltimoEnvio(); irComHistorico({nome: u.tipo==='pedido' ? 'pedido' : 'orc', id:u.oid}); }
 
 function gerarPDF(o0, comoPedido){
   const P = comoPedido ? o0.pedido : null;
@@ -2865,6 +3001,7 @@ function telaConfig(){
     <span class="titulo">Configurações</span>
   </header>
   <main>
+    <button class="aj-cfg" onclick="abrirGuia()">${ic('ajuda',28)}<span><b>Guia do app</b><small>Como fazer cada coisa, passo a passo</small></span>${ic('seta',20)}</button>
     ${secaoNuvemHTML()}
     <section class="bloco"><h2>Seus dados no PDF</h2><div class="cartao">
       ${campo('nome','Nome')}${campo('cargo','Cargo')}${campo('whats','WhatsApp','', 'inputmode="tel"')}${campo('email','E-mail','','type="email"')}${campo('site','Site')}
@@ -2873,7 +3010,7 @@ function telaConfig(){
     <section class="bloco"><h2>Preenchimento automático</h2><div class="cartao">
       <p style="margin:0 0 4px;color:var(--suave);font-size:15px">Já aparece em todo orçamento novo. Dá para mudar em cada um.</p>
       <div class="campo"><span>Condição de pagamento</span>${escolha('k','pagamento',c.pagamento,PAGAMENTOS,'Ex.: à vista','Deixar em branco')}</div>
-      <div class="duas"><div class="campo"><span>Prazo de entrega</span>${escolha('k','entrega',c.entrega,PRAZOS,'Ex.: 20 dias','Deixar em branco')}</div></div>
+      <div class="campo"><span>Prazo de entrega</span>${escolha('k','entrega',c.entrega,PRAZOS,'Ex.: 20 dias','Deixar em branco')}</div>
       <div class="campo"><span>Validade da proposta</span>${escolha('k','validade',c.validade,VALIDADES,'Ex.: 15 dias úteis','Deixar em branco')}</div>
       <label class="campo"><span>Observação padrão</span><textarea data-k="obs" placeholder="Ex.: preço com impostos inclusos">${esc(c.obs)}</textarea></label>
       <label class="campo"><span>Próximo número de ${ano}</span><input id="seq" inputmode="numeric" value="${(c.seq[ano]||0)+1}"></label>
@@ -3358,7 +3495,24 @@ function faixaPedidoHTML(o){
   if(o.pedido){ const st = etapa(o.pedido);
     return `<div class="faixa-ped tem"><div><b>${o.pedido.num ? 'Pedido Nº '+esc(o.pedido.num) : 'Pedido começado'} <span class="et-chip et-${st}">${NOME_ETAPA[st]}</span></b><span>${esc(o.pedido.representada||'sem representada')} · ${moeda(totais(orcDoPedido(o)).total)}</span></div>
     <button class="btn btn-pri" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">${ic('caixa',20)} ${st==='rascunho' ? 'Continuar pedido' : 'Abrir pedido'}</button></div>`; }
-  return '';
+  // sem pedido: mostra em que pé está o orçamento e o próximo passo
+  if(o.status==='fechado')
+    return `<div class="faixa-ped"><div><b>Venda fechada <span class="et-chip et-rascunho">Falta o pedido</span></b><span>Próximo passo: emitir o pedido para a ${esc(o.representada||'representada')}.</span></div>
+    <button class="btn btn-pri" onclick="emitirPedido('${o.id}')">${ic('caixa',20)} Emitir pedido</button></div>`;
+  if(!o.itens.length) return '';   // orçamento ainda em branco
+  let txt;
+  if(o.status==='perdido') txt = [o.perdidoEm ? `Marcado como perdido em ${dataBR(dataLocal(o.perdidoEm))}.` : '', o.motivoPerda ? `Motivo: ${esc(o.motivoPerda)}.` : ''].filter(Boolean).join(' ');
+  else if(o.enviadoEm){ const v = vencimento(o), d = v ? diasAte(v) : null;
+    txt = `Enviado ao cliente em ${dataBR(dataLocal(o.enviadoEm))}.${d==null ? '' : d < 0 ? ` A validade venceu em ${dataBR(v)}.` : ` Válido até ${dataBR(v)}.`}`; }
+  else txt = 'Ainda não enviado ao cliente. Quando terminar, toque em <b>Gerar PDF</b>.';
+  return `<div class="faixa-est"><div class="fe-topo"><span class="status st-${o.status}"><i aria-hidden="true"></i>${NOME_ST[o.status]}</span>
+    <button class="link-simples" onclick="situacaoDaLista('${o.id}')">Mudar situação</button></div>${txt ? `<p class="fe-txt">${txt}</p>` : ''}</div>`;
+}
+/* venda fechada: oferece emitir o pedido na hora */
+async function perguntarPedido(o){
+  if(!o || o.pedido || o.status!=='fechado') return;
+  if(await confirmar(`Venda fechada! Quer emitir o pedido para a ${o.representada||'representada'} agora?`, 'Emitir pedido agora', 'Depois')) emitirPedido(o.id);
+  else aviso('Tudo bem. O pedido fica esperando em Pedidos, na aba “A fazer”.', 4500);
 }
 /* etapas do pedido: a fazer → enviado → confirmado pela representada → entregue */
 const ETAPAS = [['rascunho','A fazer','Em preparação, ainda não enviado'],['enviado','Enviado','Enviado à representada'],
@@ -3375,7 +3529,7 @@ function darNumeroPedido(o){
   E.config.seqPed[pn.ano] = pn.n; mudouGeral();
   P.num = pn.txt; P.data = hojeISO();
 }
-function mudarEtapa(oid, st){
+function mudarEtapa(oid, st, semAviso){
   const o = acharOrc(oid), P = o.pedido; if(!P) return;
   if(st!=='rascunho') darNumeroPedido(o);
   const ordem = ETAPAS.map(e=>e[0]), k = ordem.indexOf(st);
@@ -3384,7 +3538,7 @@ function mudarEtapa(oid, st){
   if(st==='rascunho') delete P.emitidoEm;
   mudou(o); salvarJa(); agendarSinc();
   const msg = {rascunho:'Pedido voltou para “A fazer”.', enviado:`Pedido ${P.num} marcado como enviado.`, confirmado:`Pedido ${P.num}: a representada confirmou.`, entregue:`Pedido ${P.num} entregue ao cliente.`}[st];
-  aviso(msg, 3500);
+  if(!semAviso) aviso(msg, 3500);
 }
 /* marca dos itens do orçamento: mostra quando o orçamento mudou depois que o pedido foi montado */
 function assinaturaItens(l){ return JSON.stringify(l.map(i=>[i.id,i.prod,i.espec,i.qtd,i.un,i.preco,i.desc,i.descTipo])); }
@@ -3457,13 +3611,16 @@ function telaPedido(oid){
     <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
     <span class="titulo">${P.num ? 'Pedido '+esc(P.num) : 'Emitir pedido'}</span>
     <span class="salvo" id="salvo">✓ Salvo</span>
+    <button class="topo-ajuda so-icone" onclick="abrirGuia('pedidos')" aria-label="Ajuda: como fazer pedidos">${ic('ajuda')}</button>
   </header>
   <main>
     <p class="ref-orc">Do orçamento Nº ${esc(o.num)} · ${esc(c.empresa||c.nome||'')}${P.num ? '' : ' · o número do pedido sai junto com o PDF'}</p>
     <section class="bloco"><h2>Situação do pedido</h2><div class="cartao">
       <ol class="etapas">${ETAPAS.map(([e,tn,tl],n)=>`<li class="${n<k?'feita':n===k?'atual':''}"><span class="bola">${n<k?ic('check',16):n+1}</span><span class="et-t">${tn}</span><small>${n<=k && dataEtapa(P,e) ? dataBR(dataLocal(dataEtapa(P,e))) : ''}</small></li>`).join('')}</ol>
-      <p class="et-desc">${ETAPAS[k][2]}</p>
-      ${prox ? `<button class="btn btn-pri btn-cheio" onclick="confirmarEtapa('${o.id}','${prox[0]}')">${ic('check')} ${prox[1]}</button>` : ''}
+      <p class="et-desc">${st==='rascunho' ? 'Ainda não enviado. Confira os itens e toque em “Gerar PDF e enviar”.' : ETAPAS[k][2]}</p>
+      ${st==='rascunho' ? `<button class="btn btn-pri btn-cheio" onclick="pdfPedido('${o.id}')">${ic('pdf')} Gerar PDF e enviar</button>
+        <button class="link-simples" onclick="confirmarEtapa('${o.id}','enviado')">Já mandei de outro jeito: marcar como enviado</button>`
+      : prox ? `<button class="btn btn-pri btn-cheio" onclick="confirmarEtapa('${o.id}','${prox[0]}')">${ic('check')} ${prox[1]}</button>` : ''}
       ${k>0 ? `<button class="link-simples" onclick="confirmarEtapa('${o.id}','${ETAPAS[k-1][0]}')">Voltar para “${ETAPAS[k-1][1]}”</button>` : ''}
     </div></section>
     ${blocoOC(o)}
@@ -3473,7 +3630,7 @@ function telaPedido(oid){
     <section class="bloco"><h2>Representada</h2><div class="cartao">
       <label class="campo" style="margin-top:0"><span>Para qual representada vai o pedido</span>
         <select id="p-rep"><option value="">Escolha</option>${[...new Set([...FORNECEDORES, ...(P.representada?[P.representada]:[])])].map(r=>`<option ${P.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
-      <p class="txt-suave" style="margin:8px 2px 0">${cf ? 'CNPJ '+esc(cf) : P.representada ? 'CNPJ não cadastrado (Ajustes).' : ''}</p>
+      <p class="txt-suave" style="margin:8px 2px 0">${cf ? 'CNPJ '+esc(cf) : P.representada ? 'CNPJ não cadastrado (em Configurações).' : ''}</p>
     </div></section>
     <section class="bloco"><h2>Itens do pedido <small class="h-sub">${P.itens.length} de ${P.itens.length+P.fora.length}</small></h2>
       <p class="txt-suave" style="margin:-4px 2px 10px">Altere ou tire os itens que o cliente não quis. O orçamento continua igual.</p>
@@ -3594,6 +3751,11 @@ async function pdfPedido(oid){
   if(!P.representada){ aviso('Escolha para qual representada vai o pedido.'); document.getElementById('p-rep').focus(); return; }
   const inc = P.itens.findIndex(i=>faltaNoItem(i).length);
   if(inc>=0){ aviso(`O item ${P.itens[inc].prod} está sem ${faltaNoItem(P.itens[inc]).join(' e ')}. Corrija no orçamento.`, 4500); return; }
+  // antes do primeiro envio: lembra da ordem de compra (pergunta uma vez só)
+  if(etapa(P)==='rascunho' && !temOC(o) && !semOCok.has(oid)){
+    if(await confirmar('Este pedido ainda não tem a ordem de compra do cliente anexada. Quer anexar agora?', 'Anexar agora', 'Continuar sem')){ anexarOC(oid); return; }
+    semOCok.add(oid);
+  }
   if(!P.num){ darNumeroPedido(o); mudou(o); salvarJa(); telaPedido(oid); }   // o número do pedido é dado aqui, no primeiro PDF
   let blob, faltou = 0;
   try{
@@ -3612,7 +3774,7 @@ async function pdfPedido(oid){
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
-      <button class="btn btn-pri btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
+      <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} Enviar por e-mail</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>
@@ -3621,28 +3783,36 @@ async function pdfPedido(oid){
       <button class="link-simples" id="a-depois">Ainda não</button></div>` : ''}`;
   const v = abrirFolha('PDF do pedido pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const marcar = ()=>{ P.pdfEm = agora(); mudou(o); salvarJa();   // gerar o PDF não é enviar: ele confirma
+  const marcar = ()=>{ P.pdfEm = agora(); mudou(o); salvarJa();   // só baixar não é enviar: ele confirma
     const cf = v.querySelector('#a-conf'); if(cf){ cf.hidden = false; setTimeout(()=> cf.scrollIntoView({behavior:'smooth', block:'nearest'}), 300); } };
   if(v.querySelector('#a-enviado')){
     v.querySelector('#a-enviado').onclick = ()=>{ mudarEtapa(oid,'enviado'); fecharFolha(()=> telaPedido(oid)); };
     v.querySelector('#a-depois').onclick = ()=> fecharFolha();
   }
-  const baixar = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); marcar(); };
-  v.querySelector('#a-share').onclick = async ()=>{
-    if(podeCompartilhar){ try{ await navigator.share({files:[arq], text:msg()}); marcar(); }catch(e){} return; }
-    baixar(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank');
-    aviso('O PDF foi baixado. No WhatsApp, escolha a representada e anexe o arquivo no clipe.', 6000);
+  const salvarArq = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+  // mandou pelo WhatsApp ou e-mail: o pedido passa para "Enviado" e o app volta para o Início
+  const enviou = (botao, meio, anexar)=>{
+    P.pdfEm = agora();
+    if(etapa(P)==='rascunho') mudarEtapa(oid, 'enviado', true); else { mudou(o); salvarJa(); agendarSinc(); }
+    concluirEnvio(v, botao, {tipo:'pedido', oid, num:P.num, para:P.representada, meio, anexar});
   };
-  v.querySelector('#a-baixar').onclick = baixar;
+  const bZap = v.querySelector('#a-share'), bEmail = v.querySelector('#a-email');
+  bZap.onclick = async ()=>{
+    if(podeCompartilhar){ try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){} return; }
+    salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank');
+    enviou(bZap, 'zap', true);
+  };
+  v.querySelector('#a-baixar').onclick = ()=>{ salvarArq(); marcar(); aviso('PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ window.open(URL.createObjectURL(blob),'_blank'); };
-  v.querySelector('#a-email').onclick = ()=>{
+  bEmail.onclick = ()=>{
     const assunto = `Emissão de pedido ${P.num} – ${o.cliente.empresa||o.cliente.nome} – RAP Representações`;
     const c = E.config, texto = msg() + `\n${c.cargo||''}\n${c.whats||''}\n${c.email||''}`;
-    if(podeCompartilhar){ navigator.share({files:[arq], title:assunto, text:texto}).then(marcar).catch(()=>{}); return; }
-    baixar(); location.href = `mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
-    aviso('O PDF foi baixado. Anexe ele no e-mail.');
+    if(podeCompartilhar){ navigator.share({files:[arq], title:assunto, text:texto}).then(()=>enviou(bEmail, 'email')).catch(()=>{}); return; }
+    salvarArq(); location.href = `mailto:?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
+    enviou(bEmail, 'email', true);
   };
 }
+const semOCok = new Set();   // pedidos em que ele já disse "Continuar sem" a ordem de compra (só nesta sessão)
 
 /* ================= tela: histórico do cliente ================= */
 function docCliente(c){ const d = limpaDoc(c.cnpj); return (d.length===11 || d.length===14) ? d : ''; }
@@ -4269,7 +4439,7 @@ function avisoDesfazer(msg, desfazer, ms=7000){
   b.onclick = ()=>{ clearTimeout(tAviso); t.remove(); desfazer(); };
   t.appendChild(b); document.body.appendChild(t); clearTimeout(tAviso); tAviso = setTimeout(()=>t.remove(), ms);
 }
-function aviso(msg, ms=2600){
+function aviso(msg, ms=3500){
   document.querySelectorAll('.toast').forEach(t=>t.remove());
   const t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg;
   document.body.appendChild(t); clearTimeout(tAviso); tAviso=setTimeout(()=>t.remove(),ms);
@@ -4387,7 +4557,7 @@ async function abrirAnexo(oid, aid){
   catch(e){
     const m = String(e && e.message);
     aviso(m==='nao-enviado' ? 'Este arquivo ainda não chegou na nuvem. Abra o app no aparelho em que ele foi anexado, com internet.'
-        : m==='sem-nuvem' ? 'Para ver este arquivo aqui, entre na sua conta (Ajustes) e conecte na internet.'
+        : m==='sem-nuvem' ? 'Para ver este arquivo aqui, entre na sua conta (em Configurações) e conecte na internet.'
         : 'Não foi possível abrir agora. Confira a internet e tente de novo.', 6000);
     return;
   }
@@ -4766,8 +4936,8 @@ if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', 
 });
 
 /* ================= menu fixo: barra embaixo no celular, coluna à esquerda no computador ================= */
-const ABAS = [['inicio','Início','casa'],['orcamentos','Orçamentos','doc'],['pedidos','Pedidos','caixa'],['clientes','Clientes','cliente'],['notas','Anotações','nota'],['relatorio','Relatório','grafico'],['config','Ajustes','engr']];
-const ABA_DA_TELA = {inicio:'inicio', orcamentos:'orcamentos', pedidos:'pedidos', clientes:'clientes', cliente:'clientes', relatorio:'relatorio', config:'config', produtos:'config', notas:'notas'};
+const ABAS = [['inicio','Início','casa'],['orcamentos','Orçamentos','doc'],['pedidos','Pedidos','caixa'],['clientes','Clientes','cliente'],['notas','Anotações','nota'],['relatorio','Relatório','grafico'],['config','Configurações','engr'],['ajuda','Ajuda','ajuda']];
+const ABA_DA_TELA = {inicio:'inicio', orcamentos:'orcamentos', pedidos:'pedidos', clientes:'clientes', cliente:'clientes', relatorio:'relatorio', config:'config', produtos:'config', notas:'notas', ajuda:'ajuda'};
 function irAba(n){
   if(folhaAberta) return;
   if(ABA_DA_TELA[tela.nome]===n && tela.nome===n){ window.scrollTo({top:0, behavior:'smooth'}); return; }
@@ -4789,7 +4959,7 @@ function atualizarNav(){
       <button class="nav-novo" onclick="novoDoMenu()">${ic('mais',22)} Novo orçamento</button>
       <button class="nav-ped" onclick="escolherParaPedido()">${ic('doc',22)} Emitir pedido <span class="np-cont" id="nav-np" hidden></span></button>
       <button class="nav-ped nav-anotar" onclick="formNota()">${ic('nota',22)} Anotar</button>
-      ${ABAS.map(([k,t,i])=>`<button class="nav-b${k==='config'?' nav-cfg':''}" data-aba="${k}" onclick="irAba('${k}')" ${k==='config'?'aria-label="Configurações"':''}>${ic(i,24)}<span>${t}</span>${k==='pedidos'?'<em class="nav-cont" id="nav-cont-ped" hidden></em>':k==='notas'?'<em class="nav-cont nav-cont-notas" id="nav-cont-notas" hidden></em>':''}</button>`).join('')}
+      ${ABAS.map(([k,t,i])=>`<button class="nav-b${k==='config'||k==='ajuda'?' nav-cfg':''}${k==='ajuda'?' nav-ajuda':''}" data-aba="${k}" onclick="irAba('${k}')">${ic(i,24)}<span>${t}</span>${k==='pedidos'?'<em class="nav-cont" id="nav-cont-ped" hidden></em>':k==='notas'?'<em class="nav-cont nav-cont-notas" id="nav-cont-notas" hidden></em>':''}</button>`).join('')}
       <p class="nav-rodape" id="nav-rodape"></p>`;
     document.body.appendChild(nav);
   }
@@ -4801,12 +4971,12 @@ function atualizarNav(){
   const n = semPedido().length;
   let fab = document.getElementById('an-fab');
   if(!fab){ fab = document.createElement('button'); fab.id = 'an-fab'; fab.className = 'an-fab'; fab.innerHTML = `${ic('mais',24)} Anotar`; fab.onclick = ()=>formNota(); document.body.appendChild(fab); }
-  fab.hidden = !aba || aba==='inicio' || aba==='notas' || tela.nome==='cliente';
+  fab.hidden = !aba || aba==='inicio' || aba==='notas' || aba==='ajuda' || tela.nome==='cliente';
   atualizarSelo();
   ['nav-np','nav-cont-ped'].forEach(id=>{ const e = document.getElementById(id); if(e){ e.hidden = !n; e.textContent = n; } });
 }
 /* toda tela desenhada atualiza o menu */
-['telaInicio','telaOrcamentos','telaOrc','telaConfig','telaRelatorio','telaProdutos','telaCliente','telaClientes','telaPedidos','telaPedido','telaNotas'].forEach(nome=>{
+['telaInicio','telaOrcamentos','telaOrc','telaConfig','telaRelatorio','telaProdutos','telaCliente','telaClientes','telaPedidos','telaPedido','telaNotas','telaAjuda'].forEach(nome=>{
   const f = window[nome]; if(typeof f!=='function') return;
   window[nome] = function(){ const r = f.apply(this, arguments); atualizarNav(); return r; };
 });
@@ -4832,7 +5002,7 @@ function telaPedidos(){
   <header class="topo"><span class="titulo">Pedidos</span></header>
   <main>
     <div class="busca">${ic('busca')}<label class="sr" for="qp">Buscar pedido</label>
-      <input id="qp" type="search" placeholder="Buscar cliente, CNPJ, nº do pedido, OC, produto ou data" value="${esc(buscaPed)}" oninput="buscaPed=this.value;listarPedidos()"></div>
+      <input id="qp" type="search" placeholder="Buscar cliente, nº, OC ou data" value="${esc(buscaPed)}" oninput="buscaPed=this.value;listarPedidos()"></div>
     <div id="ped-corpo"></div>
   </main>`;
   listarPedidos();
@@ -4848,17 +5018,17 @@ function listarPedidos(){
   let l = L[filtroPed] || [];
   const abas = [['fazer','A fazer'],['enviado','Enviados'],['confirmado','Confirmados'],['entregue','Entregues']];
   const vazio = {fazer:['Nada para fazer','Quando você marcar um orçamento como “Fechado”, ele aparece aqui para virar pedido.'],
-    enviado:['Nenhum pedido enviado','Depois de mandar o PDF, toque em “Marcar como enviado” e o pedido vem para cá.'],
+    enviado:['Nenhum pedido enviado','Quando você enviar o PDF do pedido pelo WhatsApp ou por e-mail, ele vem para cá sozinho.'],
     confirmado:['Nenhum confirmado','Quando a representada confirmar, marque no pedido.'], entregue:['Nenhum entregue ainda','Quando o material chegar no cliente, marque como entregue.']}[filtroPed];
   const outras = q && !l.length ? abas.filter(([k])=>L[k].length) : [];
   const chave = [buscaPed, filtroPed, mesPed].join('|');
   if(chave !== _chavePed){ _chavePed = chave; limitePed = 60; }
   const todosL = l; l = l.slice(0, limitePed);
   el.innerHTML = `
+    <div class="filtros ped-filtros" role="group" aria-label="Etapa do pedido">${abas.map(([k,t])=>`<button class="filtro" aria-pressed="${filtroPed===k}" onclick="filtroPed='${k}';listarPedidos()">${t}<span class="f-n">${L[k].length}</span></button>`).join('')}</div>
     <div class="filtros filtros-per" role="group" aria-label="Período dos pedidos">
       <button class="filtro" aria-pressed="${!mesPed}" onclick="mesPed='';listarPedidos()">Todos os meses</button>
       <button class="filtro filtro-mes" aria-pressed="${!!mesPed}" onclick="escolherMesPed()">${mesPed ? `${rotuloMes(mesPed)} ▾` : 'Escolher mês ▾'}</button></div>
-    <div class="filtros ped-filtros" role="group" aria-label="Etapa do pedido">${abas.map(([k,t])=>`<button class="filtro" aria-pressed="${filtroPed===k}" onclick="filtroPed='${k}';listarPedidos()">${t}<span class="f-n">${L[k].length}</span></button>`).join('')}</div>
     <p class="txt-suave ped-ajuda">${{fazer:'Orçamentos fechados esperando o pedido. Toque para montar e enviar.', enviado:'Pedidos já mandados para a representada.', confirmado:'Pedidos que a representada confirmou.', entregue:'Material entregue ao cliente.'}[filtroPed]}</p>
     <div class="lista">${l.length ? l.map(o => filtroPed==='fazer' ? `<button class="np-item" onclick="emitirPedido('${o.id}')">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(o.pedido?orcDoPedido(o):o).total)}</span>
@@ -4942,6 +5112,339 @@ function listarClientes(){
       <span class="ci-meta">${g.cad ? `Cadastrado em ${dataBR(g.ultima)} · nenhum orçamento ainda` : `${qtdTxt(g.n)}${g.ab ? ` · ${g.ab} em aberto` : ''} · último em ${dataBR(g.ultima)}`}</span>
     </button>`; }).join('')
     : `<div class="vazio"><strong>Nada encontrado</strong>Tente outro nome ou número.</div>`;
+}
+
+/* ================= guia do app: como fazer cada coisa ================= */
+const GUIA_IR = {
+  novo: ['Fazer um orçamento agora', ()=> novoOrc()],
+  orcs: ['Abrir a lista de orçamentos', ()=> irComHistorico({nome:'orcamentos'})],
+  fazer: ['Ver os pedidos a fazer', ()=>{ filtroPed = 'fazer'; irComHistorico({nome:'pedidos'}); }],
+  pedidos: ['Abrir Pedidos', ()=> irComHistorico({nome:'pedidos'})],
+  clientes: ['Abrir Clientes', ()=> irComHistorico({nome:'clientes'})],
+  anotar: ['Anotar agora', ()=> formNota()],
+  notas: ['Abrir Anotações', ()=> irComHistorico({nome:'notas'})],
+  relatorio: ['Abrir o Relatório', ()=> irComHistorico({nome:'relatorio'})],
+  config: ['Abrir Configurações', ()=> irComHistorico({nome:'config'})]
+};
+const GUIA = [
+ {sec:'orcamentos', nome:'Orçamentos', itens:[
+  {id:'novo', t:'Fazer um orçamento novo', k:'criar comecar novo orcamento', ir:'novo',
+   p:[`No Início, toque em <b>Novo orçamento</b>. No computador, o botão também fica no menu da esquerda. O número sai sozinho.`,
+      `Em <b>Cliente</b>, preencha empresa, contato e telefone. Se o cliente já recebeu orçamento antes, use <b>Puxar cliente já cadastrado</b>.`,
+      `Em <b>Itens</b>, toque em <b>Adicionar item</b> para cada produto.`,
+      `Confira <b>Valores</b> (frete e desconto) e <b>Condições</b> (pagamento, prazo, validade e fornecedor).`,
+      `Toque em <b>Gerar PDF</b>, na barra de baixo, para conferir e enviar.`],
+   dica:`não precisa salvar. O app guarda tudo enquanto você digita, e o aviso “✓ Salvo” aparece no alto da tela.`},
+  {id:'puxar', t:'Usar os dados de um cliente que já existe', k:'puxar cadastrado cliente antigo preencher dados repetir',
+   p:[`No orçamento, toque em <b>Puxar cliente já cadastrado</b>, logo abaixo de “Cliente”.`,
+      `Digite parte do nome, da empresa, do CNPJ ou do telefone.`,
+      `Toque no cliente. Empresa, contato, telefone, CNPJ, e-mail, endereço e cidade são preenchidos de uma vez.`],
+   dica:`outro jeito é começar a digitar no campo <b>Empresa</b> e escolher o cliente na lista que aparece (no computador, pela setinha do campo).`},
+  {id:'itens', t:'Adicionar um item: produto, quantidade e preço', k:'item produto quantidade preco unidade especificacao medida',
+   p:[`Toque em <b>Adicionar item</b>.`,
+      `Escolha o produto. Os que você usou há pouco aparecem primeiro, em <b>Usados recentemente</b>. Se não estiver na lista, toque em <b>Digitar outro produto</b>.`,
+      `Preencha <b>Especificação / medidas</b>, <b>Quantidade</b> e <b>Unidade</b>.`,
+      `Coloque o preço por unidade. Se você já passou preço desse produto antes, o app mostra o último usado.`,
+      `Se tiver desconto só nesse produto, preencha <b>Desconto no produto</b>.`,
+      `Confira o <b>Total do item</b> e toque em <b>Adicionar</b>.`],
+   dica:`quando o último preço é antigo, o app avisa para confirmar com o fornecedor.`},
+  {id:'peso', t:'Calcular o peso (kg) pelas medidas', k:'peso kg calcular calculadora chapa barra tubo metalon perfil cantoneira bitola',
+   p:[`Dentro do item, toque em <b>Calcular o peso (kg) pelas medidas</b>.`,
+      `Em <b>O que é?</b>, escolha o tipo: chapa, barra, tubo, metalon, perfil, cantoneira…`,
+      `Preencha as medidas e quantas peças são. A espessura pode ser escolhida nos botões de bitola.`,
+      `Toque em <b>Usar no item</b>. O peso vai para a quantidade, em kg.`,
+      `Agora é só colocar o preço por kg.`],
+   dica:`é o peso teórico do aço. O peso da balança pode variar um pouco.`},
+  {id:'colar', t:'Colar a lista que o cliente mandou por mensagem', k:'colar copiar mensagem lista whatsapp email pedido do cliente varios itens',
+   p:[`No WhatsApp ou no e-mail, copie a mensagem do cliente com a lista de materiais.`,
+      `No orçamento, toque em <b>Colar pedido do cliente</b>.`,
+      `Toque em <b>Colar do celular/computador</b> (ou cole na caixa).`,
+      `O app separa cada linha em um item. Desmarque o que não for item.`,
+      `Toque em <b>Adicionar itens</b>. Depois toque em cada item para colocar o preço.`],
+   dica:`funciona melhor com um item por linha, com a quantidade. Quando o app não tem certeza de uma linha, ele pede para conferir.`},
+  {id:'mexer', t:'Alterar, mudar de lugar, duplicar ou excluir um item', k:'alterar editar mudar ordem subir descer duplicar repetir excluir apagar item',
+   l:[`<b>Alterar:</b> toque no item (ou em <b>Alterar</b>), mude o que precisar e toque em <b>Salvar item</b>.`,
+      `<b>Mudar de lugar:</b> abra o item e use <b>Subir</b> ou <b>Descer</b>.`,
+      `<b>Repetir um item parecido:</b> abra o item e toque em <b>Duplicar item</b>. Depois mude só o que for diferente.`,
+      `<b>Tirar:</b> toque em <b>Excluir</b>. Se foi sem querer, toque em <b>Desfazer</b> no aviso escuro que aparece embaixo.`]},
+  {id:'desconto', t:'Dar desconto e cobrar frete', k:'desconto frete cif fob taxa entrega porcentagem valor',
+   l:[`<b>Desconto num produto:</b> dentro do item, em “Desconto no produto”, em % ou R$.`,
+      `<b>Desconto no orçamento inteiro:</b> em <b>Valores</b>, preencha “Desconto no pedido inteiro” e escolha % ou R$ ao lado.`,
+      `<b>Frete:</b> em <b>Valores</b>, escolha “Incluso no preço (CIF)”, “Por conta do cliente (FOB)” ou “Cobrar taxa de entrega” e digite o valor.`],
+   fim:`O resumo logo abaixo mostra subtotal, descontos e total. O total também aparece na barra de baixo.`},
+  {id:'condicoes', t:'Pagamento, prazo, validade e fornecedor', k:'condicao pagamento prazo entrega validade fornecedor usina representada observacao',
+   l:[`Em <b>Condições</b>, escolha a condição de pagamento, o prazo de entrega e a validade da proposta. Se não estiver na lista, escolha <b>Outro (digitar)</b>.`,
+      `Em <b>Empresa fornecedora</b>, escolha o fornecedor. O CNPJ dele sai no PDF, se estiver cadastrado nas Configurações.`,
+      `As <b>Observações</b> saem no PDF. Ex.: “IPI incluso”.`],
+   dica:`o que já vem preenchido em todo orçamento novo é mudado em Configurações, em “Preenchimento automático”.`},
+  {id:'comissao', t:'Ver a sua comissão no orçamento', k:'comissao ganho porcentagem quanto ganho',
+   l:[`Em <b>Condições</b>, o campo <b>Sua comissão neste orçamento</b> já vem com a % do fornecedor, se ela estiver cadastrada.`,
+      `Logo abaixo aparece quanto dá em reais.`,
+      `A comissão nunca aparece no PDF.`],
+   dica:`a conta é sobre o valor dos produtos com desconto, sem a taxa de entrega.`},
+  {id:'enviar', t:'Gerar o PDF e enviar para o cliente', k:'enviar mandar pdf whatsapp zap email e-mail gerar compartilhar',
+   p:[`No orçamento, toque em <b>Gerar PDF</b>, na barra de baixo.`,
+      `Confira o resumo. Se algo estiver errado, toque em <b>Corrigir</b>. Se estiver certo, toque em <b>Gerar PDF</b>.`,
+      `A mensagem que vai junto já vem pronta. Pode mudar, se quiser.`,
+      `Toque em <b>Enviar pelo WhatsApp</b>. No celular, escolha o WhatsApp e depois a conversa do cliente: o PDF e a mensagem vão juntos.`,
+      `Pronto. O botão mostra <b>✓ Enviado</b> e o app volta sozinho para o Início, com um aviso do que foi enviado.`],
+   fim:`Também dá para <b>Enviar por e-mail</b>, só <b>Baixar PDF</b> (salva o arquivo na pasta Downloads) ou <b>Ver PDF</b> antes de mandar.`,
+   dica:`no computador, o PDF é baixado e o WhatsApp abre na conversa do cliente com a mensagem pronta. Falta só anexar: clique no clipe (ou no +), depois em <b>Documento</b>, e escolha o arquivo na pasta Downloads.`},
+  {id:'enviado', t:'Como saber se já enviei um orçamento', k:'enviado nao enviado mandei saber conferir',
+   l:[`Na lista, os orçamentos em aberto mostram <b>Enviado em</b> e a data.`,
+      `Os que ainda não foram mandados mostram a etiqueta <b>Não enviado</b>.`,
+      `Dentro do orçamento, a faixa no alto mostra a situação e quando foi enviado.`],
+   dica:`o app marca como enviado quando você envia pelo WhatsApp ou por e-mail, ou quando baixa o PDF.`},
+  {id:'cobrar', t:'Cobrar a resposta do cliente', k:'cobrar retorno resposta cliente sumiu lembrar vencendo',
+   p:[`No Início, o quadro <b>Precisa de retorno</b> mostra os orçamentos em aberto que vencem nos próximos dias ou que venceram há pouco.`,
+      `Toque em <b>Cobrar</b>. O WhatsApp abre na conversa do cliente com uma mensagem pronta.`,
+      `Depois de cobrar, o orçamento mostra <b>✓ Cobrado hoje</b>.`],
+   dica:`dentro do orçamento também tem o botão <b>Cobrar retorno pelo WhatsApp</b>, em “Opções”.`},
+  {id:'situacao', t:'Marcar como fechado ou perdido', k:'situacao fechado fechou vendeu perdido perdeu aberto motivo status',
+   p:[`Na lista, toque em <b>Situação</b> no orçamento. Ou, dentro dele, toque em <b>Mudar situação</b> na faixa do alto.`,
+      `Escolha <b>Fechado</b> (o cliente comprou), <b>Perdido</b> (não comprou) ou <b>Em aberto</b>.`,
+      `Se for perdido, o app pergunta o motivo. É opcional e ajuda a entender por que algumas vendas não fecham.`,
+      `Se for fechado, o app pergunta se você quer emitir o pedido agora.`],
+   dica:`o campo <b>Situação</b> também fica no fim do orçamento, em “Condições”.`},
+  {id:'copias', t:'Duplicar, criar revisão ou fazer outro para o mesmo cliente', k:'duplicar copia copiar revisao r1 mesmo cliente outro orcamento',
+   l:[`<b>Duplicar orçamento:</b> cria um novo, com número novo, igual a este (cliente e itens).`,
+      `<b>Criar revisão:</b> para quando o cliente pede mudança. Mantém o número e acrescenta “R1”, “R2”… O PDF mostra “Revisão 1”.`,
+      `<b>Novo orçamento para este cliente:</b> mesmo cliente, sem itens.`],
+   fim:`Os três ficam em <b>Opções</b>, no fim do orçamento. Se os preços copiados forem antigos, o app avisa para confirmar com o fornecedor.`},
+  {id:'excluir', t:'Excluir um orçamento e recuperar', k:'excluir apagar lixeira recuperar restaurar desfazer',
+   p:[`Na lista, toque em <b>Excluir</b>. Ou, dentro do orçamento, em <b>Excluir orçamento</b>, no fim.`,
+      `Se foi sem querer, toque em <b>Desfazer</b> no aviso escuro que aparece embaixo.`,
+      `Passou o aviso? Em <b>Configurações</b>, vá até <b>Lixeira</b> e toque em <b>Restaurar</b>.`],
+   dica:`o orçamento fica na lixeira por 30 dias. Depois é apagado de vez.`, ir:'config'},
+  {id:'achar', t:'Achar um orçamento', k:'achar buscar procurar pesquisar filtro data mes periodo ordenar encontrar',
+   l:[`<b>Pela busca:</b> digite o nome do cliente, a empresa, o CNPJ, o telefone, o número do orçamento ou um produto.`,
+      `<b>Pela data:</b> digite, por exemplo, <b>15/11</b>, <b>15/11/2025</b>, <b>11/2025</b> ou <b>novembro</b>.`,
+      `<b>Pela situação:</b> toque em Em aberto, Fechados ou Perdidos.`,
+      `<b>Pelo período:</b> Esta semana, Este mês, Mês passado, Este ano ou <b>Escolher mês</b> (dá para escolher meses de anos anteriores).`,
+      `<b>Ordenar:</b> Mais recentes, Maior valor ou Vencendo primeiro.`],
+   dica:`a busca respeita o período escolhido. Se o que você procura estiver em outro período, o app avisa e mostra <b>Ver todos os períodos</b>.`, ir:'orcs'}
+ ]},
+ {sec:'pedidos', nome:'Pedidos', itens:[
+  {id:'emitir', t:'Emitir o pedido de uma venda fechada', k:'emitir pedido venda fechada representada fazer pedido',
+   p:[`Marque o orçamento como <b>Fechado</b>. O app pergunta se você quer emitir o pedido agora: toque em <b>Emitir pedido agora</b>.`,
+      `Se preferir fazer depois: no Início, toque em <b>Emitir pedido</b> (o número azul mostra quantos estão esperando) e escolha o orçamento.`,
+      `Escolha para qual representada vai o pedido.`,
+      `Confira os itens, a ordem de compra e as observações.`,
+      `Toque em <b>Gerar PDF e enviar</b>.`],
+   dica:`o número do pedido sai sozinho, junto com o primeiro PDF.`, ir:'fazer'},
+  {id:'ped-itens', t:'Tirar ou mudar itens só no pedido', k:'tirar item pedido recolocar alterar quantidade cliente nao quis parte',
+   l:[`Em <b>Itens do pedido</b>, toque em <b>Tirar do pedido</b> no item que o cliente não quis. Ele vai para “Fora do pedido”.`,
+      `Mudou de ideia? Toque em <b>Recolocar</b>.`,
+      `Para mudar quantidade ou preço só no pedido, toque em <b>Alterar</b> no item.`],
+   fim:`O orçamento continua igual. O total do pedido é refeito sozinho.`,
+   dica:`se você alterar o orçamento depois de montar o pedido, o pedido mostra um aviso com <b>Trazer mudanças</b> e <b>Manter o pedido</b>.`},
+  {id:'oc', t:'Anexar a ordem de compra do cliente', k:'ordem de compra oc anexar arquivo foto pdf numero',
+   p:[`No pedido, em <b>Ordem de compra</b>, digite o número da OC do cliente, se tiver.`,
+      `Toque em <b>Anexar ordem de compra</b> e escolha o PDF ou a foto. No celular, dá para tirar a foto na hora.`,
+      `Para ver depois, toque no arquivo. Para tirar, toque na lixeira ao lado dele.`],
+   dica:`se você for enviar o pedido sem a ordem de compra, o app lembra e pergunta se quer anexar antes. Na lista de pedidos aparece “Ordem de compra anexada” ou “Sem ordem de compra”.`},
+  {id:'desenhos', t:'Anexar desenhos das peças', k:'desenho imagem foto peca projeto anexar',
+   p:[`No pedido, em <b>Desenhos</b>, toque em <b>Anexar desenho</b>.`,
+      `Escolha a foto ou a imagem (JPG ou PNG). Pode anexar vários.`,
+      `Os desenhos vão junto no PDF do pedido, uma página para cada.`]},
+  {id:'enviar-ped', t:'Enviar o pedido para a representada', k:'enviar pedido representada whatsapp email mandar pdf',
+   p:[`No pedido, toque em <b>Gerar PDF e enviar</b> (ou em <b>Gerar PDF</b>, na barra de baixo).`,
+      `Confira a mensagem para a representada.`,
+      `Toque em <b>Enviar pelo WhatsApp</b> e escolha a conversa da representada. Ou toque em <b>Enviar por e-mail</b>.`,
+      `Pronto. O pedido passa para <b>Enviado</b> sozinho e o app volta para o Início.`],
+   dica:`se você só tocar em <b>Baixar PDF</b>, o app pergunta se já mandou o pedido. Se mandou por outro caminho, no pedido toque em <b>Já mandei de outro jeito: marcar como enviado</b>.`},
+  {id:'etapas', t:'Acompanhar o pedido: enviado, confirmado e entregue', k:'etapa confirmado entregue acompanhar andamento status pedido',
+   l:[`Cada pedido passa por 4 etapas: <b>A fazer</b>, <b>Enviado</b>, <b>Confirmado</b> e <b>Entregue</b>.`,
+      `Quando a representada confirmar, abra o pedido e toque em <b>A representada confirmou</b>.`,
+      `Quando o material chegar no cliente, toque em <b>Marcar como entregue</b>.`,
+      `Marcou errado? Toque em <b>Voltar para…</b>, logo abaixo do botão.`],
+   fim:`Na aba <b>Pedidos</b>, cada etapa tem a sua lista.`, ir:'pedidos'},
+  {id:'achar-ped', t:'Achar um pedido', k:'achar buscar procurar pedido numero oc data mes',
+   l:[`Na aba <b>Pedidos</b>, escolha a etapa: A fazer, Enviados, Confirmados ou Entregues.`,
+      `Busque pelo cliente, CNPJ, número do pedido, número da ordem de compra, produto ou data.`,
+      `Use <b>Escolher mês</b> para ver só um mês.`],
+   dica:`se o pedido estiver em outra etapa, o app mostra “Achei em:” com o atalho.`, ir:'pedidos'},
+  {id:'excluir-ped', t:'Excluir um pedido', k:'excluir apagar pedido desfazer',
+   p:[`No pedido, toque em <b>Excluir este pedido</b>, no fim da tela.`,
+      `O orçamento continua fechado e você pode emitir outro pedido.`],
+   dica:`foi sem querer? Toque em <b>Desfazer</b> no aviso escuro que aparece embaixo.`}
+ ]},
+ {sec:'clientes', nome:'Clientes', itens:[
+  {id:'cadastrar', t:'Cadastrar um cliente', k:'cadastrar novo cliente contato empresa',
+   p:[`Na aba <b>Clientes</b>, toque em <b>Cadastrar cliente</b>.`,
+      `Preencha pelo menos o nome do contato ou a empresa. O resto é opcional.`,
+      `Toque em <b>Cadastrar</b>.`],
+   dica:`não precisa cadastrar antes de fazer orçamento: todo cliente que recebe orçamento entra na lista sozinho.`, ir:'clientes'},
+  {id:'historico', t:'Ver o histórico e os preços de um cliente', k:'historico precos ultimo preco cliente comprou compras',
+   p:[`Na aba <b>Clientes</b>, toque no cliente. Ou, dentro do orçamento, toque em <b>Ver histórico e preços</b>.`,
+      `Veja quanto já foi orçado e comprado, e todos os orçamentos dele.`,
+      `Em <b>Últimos preços passados</b>, veja o preço mais recente de cada produto, para não passar valores diferentes ao mesmo cliente.`],
+   fim:`Ali também ficam <b>Novo orçamento para este cliente</b>, <b>Conversar no WhatsApp</b> e <b>Anotar para este cliente</b>.`},
+  {id:'achar-cli', t:'Achar um cliente e ver quem mais compra', k:'achar buscar cliente ordenar quem mais comprou',
+   l:[`Na aba <b>Clientes</b>, busque pelo nome, empresa, CNPJ ou telefone.`,
+      `Para ver quem mais compra, troque a ordem para <b>Quem mais comprou</b>.`]},
+  {id:'tel', t:'Telefones para conferir', k:'telefone errado incompleto conferir whatsapp numero',
+   txt:`Na aba Clientes, o quadro amarelo mostra telefones que parecem incompletos ou errados. Toque no cliente para abrir e corrigir. Com o telefone certo, o WhatsApp abre direto na conversa do cliente.`}
+ ]},
+ {sec:'anotacoes', nome:'Anotações', itens:[
+  {id:'anotar', t:'Anotar algo para não esquecer', k:'anotar anotacao lembrete lembrar tarefa esquecer',
+   p:[`Toque em <b>Anotar</b>: no Início, no botão azul do canto da tela (celular) ou no menu da esquerda (computador).`,
+      `Escreva o que precisa lembrar. Se preferir, toque em <b>Falar em vez de digitar</b>.`,
+      `Em <b>Lembrar quando?</b>, escolha um horário pronto, como <b>Amanhã 8h</b>, ou toque em <b>Escolher dia e hora</b>. Também pode deixar <b>Sem data</b>.`,
+      `Se for sobre um cliente, escolha o cliente (opcional).`,
+      `Toque em <b>Anotar</b>.`], ir:'anotar'},
+  {id:'aviso', t:'Ser avisado na hora certa', k:'aviso alarme agenda hora lembrar notificacao',
+   l:[`Com o app aberto, o aviso aparece na hora marcada.`,
+      `Para ser avisado mesmo com o app fechado, marque <b>Pôr também na agenda do celular</b> ao anotar. O celular abre a agenda: é só confirmar.`,
+      `As anotações de hoje aparecem no Início, em <b>Para lembrar hoje</b>. As que passaram da hora ficam em vermelho.`]},
+  {id:'feita', t:'Marcar como feita, alterar ou excluir', k:'feita concluida pronta alterar excluir anotacao',
+   l:[`Toque na bolinha ao lado da anotação para marcar como feita.`,
+      `Toque no texto para abrir e alterar. Ali também ficam <b>Marcar como feita</b> e <b>Excluir anotação</b>.`,
+      `As feitas ficam em <b>Feitas</b>, no fim da aba Anotações. Dá para voltar uma delas para a lista.`], ir:'notas'}
+ ]},
+ {sec:'relatorio', nome:'Relatório e comissão', itens:[
+  {id:'resumo', t:'Ver como está o mês', k:'resumo mes vendas fechado orcado taxa comissao',
+   txt:`No Início, o quadro do mês (por exemplo, <b>Resumo de dezembro</b>) mostra quanto foi orçado, quanto fechou, a taxa de fechamento, o que está em aberto e a sua comissão no mês. Toque nele para abrir o relatório.`},
+  {id:'relatorio', t:'O relatório completo', k:'relatorio meses comissao fornecedor origem motivo perda',
+   l:[`<b>Últimos 12 meses:</b> orçado, fechado e taxa de fechamento de cada mês.`,
+      `<b>Sua comissão:</b> vendas fechadas e comissão de cada mês e de cada fornecedor.`,
+      `<b>Como os clientes chegaram:</b> de onde vêm os orçamentos e as vendas. Para isso, preencha “Como chegou até nós” no orçamento.`,
+      `<b>Por que não fechou:</b> os motivos das vendas perdidas.`,
+      `<b>Desde o início:</b> os totais de tudo.`], ir:'relatorio'},
+  {id:'excel', t:'Planilha do Excel', k:'excel planilha exportar baixar tabela',
+   p:[`No <b>Relatório</b> (ou nas Configurações), toque em <b>Exportar planilha (Excel)</b> para ter um orçamento por linha.`,
+      `Ou toque em <b>Exportar itens (um por linha)</b> para ver cada produto orçado.`,
+      `O arquivo vai para a pasta Downloads e abre no Excel.`]}
+ ]},
+ {sec:'config', nome:'Configurações', itens:[
+  {id:'dados-pdf', t:'Seus dados que saem no PDF', k:'meus dados nome cargo telefone email site pdf aceite assinatura',
+   p:[`Abra as <b>Configurações</b>: no celular, é a engrenagem no alto do Início; no computador, fica no menu da esquerda.`,
+      `Em <b>Seus dados no PDF</b>, confira nome, cargo, WhatsApp, e-mail e site.`,
+      `Se quiser espaço para o cliente assinar, marque <b>Incluir campo de aceite do cliente no PDF</b>.`], ir:'config'},
+  {id:'padrao', t:'O que já vem preenchido e a numeração', k:'padrao automatico preenchimento numero numeracao sequencia',
+   l:[`Em <b>Preenchimento automático</b>, escolha a condição de pagamento, o prazo, a validade e a observação que já aparecem em todo orçamento novo.`,
+      `Ali também dá para mudar o próximo número de orçamento e de pedido.`]},
+  {id:'fornecedores', t:'CNPJ e comissão dos fornecedores', k:'cnpj fornecedor comissao porcentagem cadastrar',
+   l:[`Em <b>CNPJ dos fornecedores</b>, cadastre o CNPJ de cada um. Ele sai no PDF quando o fornecedor é escolhido no orçamento.`,
+      `Em <b>Sua comissão por fornecedor</b>, coloque quanto cada um paga, em %. Já vem preenchido nos orçamentos e entra no resumo do mês. Nunca aparece no PDF.`]},
+  {id:'produtos', t:'Lista de produtos', k:'produto lista cadastrar novo produto excluir',
+   p:[`Nas Configurações, em <b>Produtos</b>, toque em <b>Editar lista de produtos</b>.`,
+      `Em <b>Adicionar produto</b>, preencha nome, grupo e unidade e toque em <b>Adicionar</b>.`,
+      `Para tirar um produto, toque na lixeira ao lado dele.`]},
+  {id:'copia', t:'Cópia de segurança', k:'copia seguranca backup salvar restaurar outro aparelho',
+   p:[`Nas Configurações, em <b>Cópia de segurança</b>, toque em <b>Salvar cópia</b>. Um arquivo vai para a pasta Downloads.`,
+      `Para trazer de volta, ou passar tudo para outro aparelho, toque em <b>Restaurar cópia</b> e escolha o arquivo.`],
+   dica:`restaurar troca os dados deste aparelho pelos da cópia. Com a conta na nuvem, tudo já fica guardado e a cópia é só um reforço. O Início lembra quando faz tempo que você não salva.`},
+  {id:'nuvem', t:'Ver os mesmos orçamentos no celular e no computador', k:'nuvem conta entrar login senha sincronizar celular computador',
+   p:[`Nas Configurações, em <b>Conta e nuvem</b>, toque em <b>Entrar na conta</b>.`,
+      `Digite o e-mail e a senha e toque em <b>Entrar</b>. Faça isso uma vez em cada aparelho.`,
+      `Pronto: o que você faz num aparelho aparece no outro.`],
+   dica:`esqueceu a senha? Toque em <b>Esqueci minha senha</b> e veja o e-mail. O rodapé do Início mostra se está tudo sincronizado.`},
+  {id:'tela', t:'Letras maiores e modo escuro', k:'letra maior texto grande fonte modo escuro noite tela',
+   l:[`Nas Configurações, em <b>Tela</b>, marque <b>Texto maior</b> para aumentar as letras de todo o app.`,
+      `Marque <b>Modo escuro</b> para deixar o fundo escuro. Vale só no aparelho em que você marcar. O PDF continua claro.`], ir:'config'},
+  {id:'instalar', t:'Instalar o app no celular', k:'instalar icone tela inicial atalho celular',
+   l:[`<b>iPhone:</b> no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.`,
+      `<b>Android:</b> no Chrome, toque nos três pontinhos e depois em <b>Instalar app</b> (ou “Adicionar à tela inicial”).`],
+   fim:`O app ganha um ícone próprio, como os outros, e abre mais rápido.`}
+ ]},
+ {sec:'duvidas', nome:'Dúvidas comuns', itens:[
+  {id:'novidades', t:'O que mudou no app', k:'novidade mudou novo atualizacao',
+   l:[`Depois de enviar pelo WhatsApp ou por e-mail, o botão mostra <b>✓ Enviado</b> e o app volta sozinho para o Início, com um aviso do que foi enviado.`,
+      `Orçamentos que ainda não foram mandados mostram a etiqueta <b>Não enviado</b>.`,
+      `Dentro do orçamento, uma faixa no alto mostra a situação e o próximo passo.`,
+      `Ao marcar <b>Fechado</b>, o app pergunta se você quer emitir o pedido na hora.`,
+      `No pedido, o botão principal agora é <b>Gerar PDF e enviar</b>. Depois de enviar, ele passa para “Enviado” sozinho.`,
+      `Este guia, que fica sempre no botão <b>Ajuda</b>.`]},
+  {id:'salvar', t:'Preciso apertar Salvar?', k:'salvar salvo perder guardar',
+   txt:`Não. O app guarda tudo enquanto você digita. O botão <b>Salvar</b> só confirma, mostrando “✓ Salvo”.`},
+  {id:'internet', t:'Funciona sem internet?', k:'internet offline sem sinal conexao',
+   txt:`Sim. Dá para fazer e alterar orçamentos sem internet. Com a conta na nuvem, quando a internet volta, o app manda tudo sozinho. Para enviar pelo WhatsApp ou por e-mail, precisa de internet.`},
+  {id:'sem-querer', t:'Apaguei uma coisa sem querer', k:'apaguei sem querer excluir desfazer voltar recuperar lixeira',
+   l:[`Logo depois de excluir, toque em <b>Desfazer</b> no aviso escuro que aparece embaixo.`,
+      `Orçamento excluído: nas Configurações, vá até <b>Lixeira</b> e toque em <b>Restaurar</b> (até 30 dias depois).`]},
+  {id:'mudanca', t:'O cliente pediu mudança depois que eu enviei', k:'mudanca alterar depois enviado revisao reenviar',
+   txt:`Abra o orçamento, mude o que for preciso e envie de novo pelo <b>Gerar PDF</b>. Se quiser guardar a versão antiga, use <b>Criar revisão</b>, em “Opções”: a nova fica com “R1” no número.`},
+  {id:'anexar-pc', t:'No computador, o PDF não foi junto no WhatsApp', k:'computador pdf nao foi anexar clipe documento downloads whatsapp web',
+   p:[`No WhatsApp, abra a conversa e clique no clipe (ou no +), ao lado da mensagem.`,
+      `Clique em <b>Documento</b>.`,
+      `Abra a pasta <b>Downloads</b> e escolha o arquivo que começa com “Orcamento-RAP” (ou “Emissao-de-pedido-RAP”, no caso de pedido).`,
+      `Clique em enviar.`]},
+  {id:'etiquetas', t:'O que quer dizer cada etiqueta', k:'etiqueta cor significado azul verde vermelho vencido vence',
+   l:[`<b>Em aberto</b> (azul): esperando resposta do cliente.`,
+      `<b>Fechado</b> (verde): o cliente comprou.`,
+      `<b>Perdido</b> (vermelho): o cliente não comprou.`,
+      `<b>Vence hoje</b>, <b>Vence amanhã</b>, <b>Vence em 3 dias</b>: a validade da proposta está acabando.`,
+      `<b>Vencido</b>: a validade já passou.`,
+      `<b>Não enviado</b>: o orçamento ainda não foi mandado ao cliente.`,
+      `<b>Pedido 2026-012 · Enviado</b>: o orçamento virou pedido, e mostra em que etapa ele está.`]}
+ ]}
+];
+const RAPIDO = [
+  ['Faça o orçamento.', 'Toque em <b>Novo orçamento</b> e preencha o cliente e os itens.', 'novo'],
+  ['Envie para o cliente.', 'Toque em <b>Gerar PDF</b> e depois em <b>Enviar pelo WhatsApp</b>. O app marca como enviado e volta para o Início.', 'enviar'],
+  ['Marque a resposta.', 'Quando o cliente responder, mude a situação para <b>Fechado</b> ou <b>Perdido</b>.', 'situacao'],
+  ['Venda fechada? Emita o pedido.', 'Gere o PDF do pedido e envie para a representada. Depois acompanhe até a entrega.', 'emitir']
+];
+let buscaAj = '';
+const textoTopico = x => norm([x.t, x.k, x.txt, x.fim, x.dica, ...(x.p||[]), ...(x.l||[])].filter(Boolean).join(' ').replace(/<[^>]+>/g,' '));
+function abrirGuia(sec){
+  guiaVisto();
+  const ir0 = ()=>{ buscaAj = ''; irComHistorico({nome:'ajuda', sec: sec||''}); };
+  if(folhaAberta) fecharFolha(ir0); else ir0();
+}
+function topicoHTML(x, aberto){
+  return `<details class="aj-t" id="aj-${x.id}"${aberto ? ' open' : ''}>
+    <summary><span>${x.t}</span>${ic('seta',20)}</summary>
+    <div class="aj-corpo">
+      ${x.txt ? `<p class="aj-p">${x.txt}</p>` : ''}
+      ${x.p ? `<ol class="aj-passos">${x.p.map(s=>`<li>${s}</li>`).join('')}</ol>` : ''}
+      ${x.l ? `<ul class="aj-itens">${x.l.map(s=>`<li>${s}</li>`).join('')}</ul>` : ''}
+      ${x.fim ? `<p class="aj-p">${x.fim}</p>` : ''}
+      ${x.dica ? `<p class="aj-dica"><b>Dica:</b> ${x.dica}</p>` : ''}
+      ${x.ir ? `<button class="btn btn-sec aj-ir" data-ir="${x.ir}">${GUIA_IR[x.ir][0]}</button>` : ''}
+    </div></details>`;
+}
+function telaAjuda(sec){
+  guiaVisto();
+  app.innerHTML = `
+  <header class="topo">
+    <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
+    <span class="titulo">Como usar o app</span>
+  </header>
+  <main class="aj">
+    <div class="busca">${ic('busca')}<label class="sr" for="qa">Buscar no guia</label>
+      <input id="qa" type="search" placeholder="O que você quer fazer? Ex.: enviar" value="${esc(buscaAj)}" autocomplete="off"></div>
+    <div id="aj-corpo"></div>
+    <p class="aj-fim">Ainda com dúvida? Fale com o Vinicius.</p>
+  </main>`;
+  const corpo = document.getElementById('aj-corpo'), inp = document.getElementById('qa');
+  const desenharAj = ()=>{
+    const q = norm(buscaAj.trim()), palavras = q.split(/\s+/).filter(Boolean);
+    if(!palavras.length){
+      corpo.innerHTML = `
+        <section class="aj-rapido"><h2>O dia a dia, em 4 passos</h2><ol>
+          ${RAPIDO.map(([a,b,id])=>`<li><b>${a}</b> ${b} <button class="link-simples" data-ver="${id}">Passo a passo</button></li>`).join('')}</ol></section>
+        <nav class="aj-secs" aria-label="Assuntos do guia">${GUIA.map(g=>`<button class="filtro" data-sec="${g.sec}">${g.nome}</button>`).join('')}</nav>
+        ${GUIA.map(g=>`<section class="aj-sec" id="ajs-${g.sec}"><h2>${g.nome}</h2><div class="aj-lista">${g.itens.map(x=>topicoHTML(x)).join('')}</div></section>`).join('')}`;
+      return;
+    }
+    const achados = GUIA.map(g=>({...g, itens: g.itens.filter(x=> palavras.every(p=> textoTopico(x).includes(p)))})).filter(g=>g.itens.length);
+    const n = achados.reduce((s,g)=>s+g.itens.length, 0);
+    corpo.innerHTML = n
+      ? `<p class="txt-suave aj-n">${n===1 ? '1 assunto encontrado' : n+' assuntos encontrados'}</p>` + achados.map(g=>`<section class="aj-sec"><h2>${g.nome}</h2><div class="aj-lista">${g.itens.map(x=>topicoHTML(x, n<=4)).join('')}</div></section>`).join('')
+      : `<div class="vazio"><strong>Nada encontrado para “${esc(buscaAj.trim())}”</strong>Tente outra palavra, como enviar, pedido, desconto, cliente ou peso.</div>`;
+  };
+  inp.addEventListener('input', ()=>{ buscaAj = inp.value; desenharAj(); });
+  corpo.addEventListener('click', e=>{
+    const b = e.target.closest('[data-ir],[data-ver],[data-sec]'); if(!b) return;
+    if(b.dataset.ir){ GUIA_IR[b.dataset.ir][1](); return; }
+    if(b.dataset.sec){ const s = document.getElementById('ajs-'+b.dataset.sec); if(s) s.scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    const t = document.getElementById('aj-'+b.dataset.ver);
+    if(t){ t.open = true; t.scrollIntoView({behavior:'smooth', block:'start'}); }
+  });
+  desenharAj();
+  if(sec && !buscaAj){ const s = document.getElementById('ajs-'+sec); if(s) setTimeout(()=> s.scrollIntoView({block:'start'}), 30); }
 }
 
 document.addEventListener('focusin', e=>{
