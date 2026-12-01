@@ -626,7 +626,7 @@ html.escuro :is(.faixa-info button,.tel-conferir button){border-color:#3A4560;co
 html.escuro .mn-op:first-child{background:#2F5BD3;border-color:#2F5BD3}
 .nav .nav-anotar{display:none}
 .nav-cont-notas{background:var(--vermelho)}
-@media (min-width:1000px){ .an-fab{display:none !important} .nav .nav-anotar{display:flex;margin-top:-4px} }
+@media (min-width:1000px){ .an-fab{bottom:28px;right:28px;height:58px;padding:0 24px 0 20px;font-size:18px} .nav .nav-anotar{display:flex;margin-top:-4px} }
 @media (min-width:1200px){ .inicio-acoes{grid-template-columns:1fr 1fr 1fr} .inicio-acoes .an-novo{margin-top:0;min-height:64px} }
 html.tm .an-txt{font-size:18.5px} html.tm .an-meta{font-size:15.5px} html.tm .an-painel h2,html.tm .an-sec h2{font-size:18px}
 html.escuro .an-painel{border-color:var(--linha)}
@@ -5638,7 +5638,7 @@ const GUIA = [
  ]},
  {sec:'anotacoes', nome:'Anotações', itens:[
   {id:'anotar', t:'Anotar algo para não esquecer', k:'anotar anotacao lembrete lembrar tarefa esquecer',
-   p:[`Toque em <b>Anotar</b>: no Início, no menu da esquerda (computador) ou, no celular, no botão <b>+ Novo</b> do canto da tela.`,
+   p:[`Toque em <b>Anotar</b>: no Início, no menu da esquerda (computador) ou no botão <b>+ Novo</b> do canto de baixo da tela.`,
       `Escreva o que precisa lembrar. Se preferir, toque em <b>Falar em vez de digitar</b>.`,
       `Em <b>Lembrar quando?</b>, escolha um horário pronto, como <b>Amanhã 8h</b>, ou toque em <b>Escolher dia e hora</b>. Também pode deixar <b>Sem data</b>.`,
       `Se for sobre um cliente, escolha o cliente (opcional).`,
@@ -5716,7 +5716,7 @@ const GUIA = [
       `No Relatório, as vendas do mês separadas por representada, com o total e a comissão de cada uma, como no caderno.`,
       `No Início, o quadro <b>Pedidos para acompanhar</b> avisa dos pedidos sem confirmação ou com a entrega atrasada.`,
       `Pedido agora pode ser <b>cancelado</b>: sai do total e da comissão, mas fica guardado.`,
-      `No celular, o botão <b>+ Novo</b> do canto da tela abre as ações principais: novo orçamento, emitir pedido, anotar e cadastrar cliente.`,
+      `O botão <b>+ Novo</b>, no canto de baixo da tela (no celular e no computador), abre as ações principais: novo orçamento, emitir pedido, anotar e cadastrar cliente.`,
       `Este guia, que fica sempre no botão <b>Ajuda</b>.`]},
   {id:'salvar', t:'Preciso apertar Salvar?', k:'salvar salvo perder guardar',
    txt:`Não. O app guarda tudo enquanto você digita. O botão <b>Salvar</b> só confirma, mostrando “✓ Salvo”.`},
