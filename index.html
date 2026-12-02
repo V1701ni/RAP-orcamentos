@@ -1785,7 +1785,7 @@ function casaBuscaOrc(texto){
       P&&P.num?'pedido '+P.num:'', P&&P.ocNum?'oc '+P.ocNum:'', P&&P.representada,
       ...o.itens.map(i=>i.prod+' '+(i.espec||'')), ...((P&&P.anexos)||[]).map(a=>a.nome)].filter(Boolean).join(' '));
     if(txt.includes(q)) return true;
-    return qd.length >= 3 && [c.tel, c.cnpj, o.num, P&&P.num, P&&P.ocNum].join(' ').replace(/\D/g,'').includes(qd);
+    return qd.length >= 3 && [c.tel, c.telEmpresa, c.cnpj, o.num, P&&P.num, P&&P.ocNum].join(' ').replace(/\D/g,'').includes(qd);
   };
 }
 function telaInicio(){
@@ -2124,7 +2124,7 @@ function criarRevisao(oid){
 
 /* ================= tela: orçamento ================= */
 function acharOrc(id){ return E.orcs.find(o=>o.id===id); }
-const CAMPOS_CLI = ['empresa','nome','tel','cnpj','email','endereco','cidade'];
+const CAMPOS_CLI = ['empresa','nome','tel','telEmpresa','cnpj','email','endereco','cidade'];
 const soDadosCli = c => Object.fromEntries(CAMPOS_CLI.map(k=>[k, c[k]||'']));
 const cadastrados = () => (E.clientes||[]).filter(c=>!c.excluido);
 function clientesConhecidos(){
@@ -2148,7 +2148,7 @@ function escolherClienteOrc(oid){
   const lista = v.querySelector('#pc-lista'), inp = v.querySelector('#qpc');
   const desenharL = ()=>{
     const q = norm(inp.value.trim()), d = inp.value.replace(/\D/g,'');
-    const l = todos.filter(c=> !q || norm([c.empresa,c.nome,c.cnpj,c.tel,c.cidade].join(' ')).includes(q) || (d.length>=3 && [c.cnpj,c.tel].join(' ').replace(/\D/g,'').includes(d)));
+    const l = todos.filter(c=> !q || norm([c.empresa,c.nome,c.cnpj,c.tel,c.telEmpresa,c.cidade].join(' ')).includes(q) || (d.length>=3 && [c.cnpj,c.tel,c.telEmpresa].join(' ').replace(/\D/g,'').includes(d)));
     lista.innerHTML = l.length ? l.slice(0,60).map((c,k)=>`<button class="pc-item" data-k="${todos.indexOf(c)}"><b>${esc(c.empresa||c.nome)}</b>
         <small>${esc([c.empresa ? c.nome : '', c.cnpj, c.tel, c.cidade].filter(Boolean).join(' · '))}</small></button>`).join('')
       + (l.length > 60 ? `<p class="txt-suave">Mostrando 60 de ${l.length}. Digite mais para achar.</p>` : '')
@@ -2161,7 +2161,7 @@ function escolherClienteOrc(oid){
     const tinha = o.cliente.nome || o.cliente.empresa;
     fecharFolha(async ()=>{
       if(tinha && norm(tinha)!==norm(c.nome||c.empresa) && !await confirmar(`Trocar ${o.cliente.empresa||o.cliente.nome} por ${c.empresa||c.nome} neste orçamento?`, 'Trocar')) return;
-      o.cliente = {nome:c.nome||'', empresa:c.empresa||'', cnpj:c.cnpj||'', tel:c.tel||'', email:c.email||'', endereco:c.endereco||'', cidade:c.cidade||''};
+      o.cliente = {nome:c.nome||'', empresa:c.empresa||'', cnpj:c.cnpj||'', tel:c.tel||'', telEmpresa:c.telEmpresa||'', email:c.email||'', endereco:c.endereco||'', cidade:c.cidade||''};
       mudou(o); salvarJa(); telaOrc(o.id); aviso(`Dados de ${c.empresa||c.nome} preenchidos.`);
     });
   });
@@ -2192,8 +2192,9 @@ function telaOrc(id){
         <label class="campo"><span>Nome do contato</span>
           <input list="dl-nome" data-c="nome" value="${esc(o.cliente.nome)}" autocomplete="off" enterkeyhint="next" placeholder="Ex.: João"></label>
         <datalist id="dl-nome">${clientes.filter(c=>c.nome).map(c=>`<option value="${esc(rotuloNome(c))}">`).join('')}</datalist>
-        <label class="campo"><span>Telefone</span><input data-c="tel" inputmode="tel" value="${esc(o.cliente.tel)}" enterkeyhint="next" placeholder="(41) 99999-9999"></label>
+        <label class="campo"><span>WhatsApp do contato <small>(é para ele que o orçamento vai)</small></span><input data-c="tel" inputmode="tel" value="${esc(o.cliente.tel)}" enterkeyhint="next" placeholder="(41) 99999-9999"></label>
         <p class="preco-velho tel-aviso" id="tel-aviso" ${telParaConferir(o.cliente.tel)?'':'hidden'}>${TXT_TEL_CONFERIR}</p>
+        <label class="campo"><span>Telefone da empresa <small>(opcional)</small></span><input data-c="telEmpresa" inputmode="tel" value="${esc(o.cliente.telEmpresa||'')}" enterkeyhint="next" placeholder="(41) 3333-3333"></label>
         <label class="campo"><span>E-mail <small>(opcional)</small></span><input data-c="email" type="email" inputmode="email" value="${esc(o.cliente.email)}" enterkeyhint="next" placeholder="cliente@email.com"></label>
         <label class="campo"><span>Endereço <small>(opcional)</small></span><input data-c="endereco" value="${esc(o.cliente.endereco)}" enterkeyhint="done" placeholder="Rua, número, bairro"></label>
         <div class="campo"><span>Cidade</span>${escolha('c','cidade',o.cliente.cidade,CIDADES,'Digite a cidade','Não informar')}</div>
@@ -2270,6 +2271,7 @@ function telaOrc(id){
   app.querySelectorAll('[data-c]').forEach(el => el.addEventListener('input', ()=>{
     const k = el.dataset.c;
     if(k==='cnpj'){ aplicarMascara(el, mascaraDoc); avisoDoc(el.value, false); }
+    if(k==='telEmpresa') aplicarMascara(el, mascaraTel);
     if(k==='tel'){ aplicarMascara(el, mascaraTel);
       const ta = document.getElementById('tel-aviso'), d = el.value.replace(/\D/g,'');
       if(ta) ta.hidden = !(d.length >= 10 && telParaConferir(el.value)); }
@@ -2828,7 +2830,7 @@ function acoesPDF(oid){
   const frete = o.freteTipo==='cif' ? 'Incluso (CIF)' : o.freteTipo==='fob' ? 'Por conta do cliente (FOB)' : `Taxa de entrega de ${moeda(t.frete)}`;
   const corpo = `
     <div class="rs-bloco"><h4>Cliente</h4>
-      ${lin('Empresa',c.empresa)}${lin(tipoDoc(c.cnpj),c.cnpj)}${lin('Contato',c.nome)}${lin('Telefone',c.tel)}${lin('E-mail',c.email)}${lin('Endereço',c.endereco)}${lin('Cidade',c.cidade)}
+      ${lin('Empresa',c.empresa)}${lin(tipoDoc(c.cnpj),c.cnpj)}${lin('Contato',c.nome)}${lin('WhatsApp do contato',c.tel)}${lin('Telefone da empresa',c.telEmpresa)}${lin('E-mail',c.email)}${lin('Endereço',c.endereco)}${lin('Cidade',c.cidade)}
     </div>
     <div class="rs-bloco"><h4>Itens (${o.itens.length})</h4>
       ${o.itens.map((i,k)=>`<div class="rs-item"><div><b>${k+1}. ${esc(i.prod)}</b>${i.espec?`<small>${esc(i.espec)}</small>`:''}<small>${num(lerNum(i.qtd))} ${esc(i.un)} × ${moedaUnit(lerNum(i.preco))}</small>${valorItem(i).d?`<small style="color:#167A3E">Desconto ${textoDesc(i)} (– ${moeda(valorItem(i).d)})</small>`:''}</div><b>${moeda(valorItem(i).liq)}</b></div>`).join('')}
@@ -2859,7 +2861,7 @@ function pdfPronto(o){
   try{ blob = gerarPDF(o).output('blob'); }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
   const nome = nomeArquivo(o);
   const arq = new File([blob], nome, {type:'application/pdf'});
-  const podeCompartilhar = ehCelular() && !!(navigator.canShare && navigator.canShare({files:[arq]}));
+  const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
   const tel = (o.cliente.tel||'').replace(/\D/g,'');
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem que vai junto <small>(pode mudar)</small></span>
@@ -2867,6 +2869,8 @@ function pdfPronto(o){
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       ${podeCompartilhar ? `<p class="dica-envio">Escolha o WhatsApp e depois a conversa do cliente. O PDF e a mensagem vão juntos.</p>`
+        : zapShare ? `<p class="dica-envio">Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa do cliente: o PDF e a mensagem vão juntos. Se o WhatsApp não aparecer na lista, use o link abaixo.</p>
+          <button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>`
         : `<p class="dica-envio">O PDF é baixado e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
@@ -2880,17 +2884,23 @@ function pdfPronto(o){
   const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
     concluirEnvio(v, botao, {tipo:'orc', oid:o.id, num:o.num, para:o.cliente.empresa||o.cliente.nome||'', meio, anexar}); };
   const bZap = v.querySelector('#a-share'), bEmail = v.querySelector('#a-email');
-  bZap.onclick = async ()=>{
-    if(podeCompartilhar){
-      try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){}
-      return;
-    }
-    // computador: baixa o PDF e abre o WhatsApp (Web ou aplicativo) na conversa do cliente
+  // sem a tela de compartilhar: baixa o PDF e abre o WhatsApp Web na conversa do cliente
+  const zapWeb = ()=>{
     salvarArq();
     const numero = tel.length>=10 ? ((tel.startsWith('55') && tel.length>=12) ? tel : '55'+tel) : '';
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg())}`, '_blank');
     enviou(bZap, 'zap', true);
   };
+  bZap.onclick = async ()=>{
+    if(zapShare){
+      // celular e computador com a tela de compartilhar (Windows/Mac): o PDF vai junto para o WhatsApp
+      try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }
+      catch(e){ if(e && e.name !== 'AbortError' && !podeCompartilhar) zapWeb(); }
+      return;
+    }
+    zapWeb();
+  };
+  if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWeb;
   v.querySelector('#a-baixar').onclick = ()=>{ baixar(); aviso('PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ const u=URL.createObjectURL(blob); window.open(u,'_blank'); };
   bEmail.onclick = ()=>{
@@ -3206,6 +3216,7 @@ function gerarPDF(o0, comoPedido){
   if(o.cliente.cidade) esq.push(['Cidade', o.cliente.cidade + (CIDADES.includes(o.cliente.cidade) ? ' – PR' : '')]);
   if(o.cliente.nome) dirC.push(['Contato', o.cliente.nome, !o.cliente.empresa]);
   if(o.cliente.tel) dirC.push(['Telefone', o.cliente.tel]);
+  if(o.cliente.telEmpresa) dirC.push(['Tel. empresa', o.cliente.telEmpresa]);
   if(o.cliente.email) dirC.push(['E-mail', o.cliente.email, false, 'email']);
   const meio = M + (R-M)*0.56;
   const hC = Math.max(pares(esq, M+5, 0, meio-M-10, 19, false), pares(dirC, meio, 0, R-meio-5, 17, false));
@@ -3474,9 +3485,9 @@ function exportarPlanilha(tipo){
     A.forEach(o=>o.itens.forEach(i=>{ const v = valorItem(i);
       linhas.push([o.num, dataBR(o.data), o.cliente.empresa||o.cliente.nome, NOME_ST[o.status], i.prod, i.espec, numBRVar(lerNum(i.qtd)), i.un, numBRVar(lerNum(i.preco)), textoDesc(i), numBR(v.d), numBR(v.liq), o.representada]); }));
   } else {
-    linhas = [['Número','Data','Empresa','Contato','CNPJ/CPF','Telefone','Cidade','Fornecedor','Subtotal','Descontos','Taxa de entrega','Total','Situação','Enviado em','Fechado em','Motivo da perda','Origem','Comissão (%)','Comissão (R$)','Pedido nº','Total do pedido','Situação do pedido']];
+    linhas = [['Número','Data','Empresa','Contato','CNPJ/CPF','WhatsApp do contato','Telefone da empresa','Cidade','Fornecedor','Subtotal','Descontos','Taxa de entrega','Total','Situação','Enviado em','Fechado em','Motivo da perda','Origem','Comissão (%)','Comissão (R$)','Pedido nº','Total do pedido','Situação do pedido']];
     A.forEach(o=>{ const t = totais(o);
-      linhas.push([o.num, dataBR(o.data), o.cliente.empresa, o.cliente.nome, o.cliente.cnpj, o.cliente.tel, o.cliente.cidade, o.representada,
+      linhas.push([o.num, dataBR(o.data), o.cliente.empresa, o.cliente.nome, o.cliente.cnpj, o.cliente.tel, o.cliente.telEmpresa||'', o.cliente.cidade, o.representada,
         numBR(t.sub), numBR(t.desc), numBR(t.frete), numBR(t.total), NOME_ST[o.status],
         o.enviadoEm ? dataBR(dataLocal(o.enviadoEm)) : '', o.status==='fechado' ? dataBR(dataFechado(o)) : '', o.motivoPerda||'', o.origem||'', pctComissao(o)==null?'':numBRVar(pctComissao(o)), valorComissao(o)==null?'':numBR(valorComissao(o)), o.pedido && o.pedido.num ? o.pedido.num : '', o.pedido && o.pedido.num ? numBR(totais(orcDoPedido(o)).total) : '', o.pedido ? NOME_ETAPA[etapa(o.pedido)] : '']); });
   }
@@ -3999,7 +4010,7 @@ function telaPedido(oid){
       </div>
     </section>
     <section class="bloco"><h2>Cliente</h2><div class="cartao">
-      ${linha('Empresa',c.empresa)}${linha(tipoDoc(c.cnpj),c.cnpj)}${linha('Contato',c.nome)}${linha('Telefone',c.tel)}${linha('E-mail',c.email)}${linha('Endereço',c.endereco)}${linha('Cidade',c.cidade)}
+      ${linha('Empresa',c.empresa)}${linha(tipoDoc(c.cnpj),c.cnpj)}${linha('Contato',c.nome)}${linha('WhatsApp do contato',c.tel)}${linha('Telefone da empresa',c.telEmpresa)}${linha('E-mail',c.email)}${linha('Endereço',c.endereco)}${linha('Cidade',c.cidade)}
       ${faltaCli.length ? `<p class="preco-velho" style="margin-top:10px">Falta ${faltaCli.join(', ')}. A representada costuma precisar para faturar e entregar. Complete no orçamento.</p>` : ''}
       <button class="link-simples" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">Alterar dados do cliente no orçamento</button>
     </div></section>
@@ -4135,7 +4146,7 @@ async function pdfPedido(oid){
   const quem = (o.cliente.empresa||o.cliente.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
   const nome = `Emissao-de-pedido-RAP-${P.num}-${quem}.pdf`;
   const arq = new File([blob], nome, {type:'application/pdf'});
-  const podeCompartilhar = ehCelular() && !!(navigator.canShare && navigator.canShare({files:[arq]}));
+  const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem para a ${esc(P.representada)} <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemPedido(o))}</textarea></label>
@@ -4143,7 +4154,8 @@ async function pdfPedido(oid){
       <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(((E.config.emailRep||{})[grupoRep(P.representada)])||'')}" placeholder="pedidos@representada.com.br"></label>`}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
-      <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
+      <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : zapShare ? 'Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa da representada: o PDF vai junto. Se o WhatsApp não aparecer na lista, use o link abaixo.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
+      ${zapShare && !podeCompartilhar ? `<button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>` : ''}
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
@@ -4168,10 +4180,11 @@ async function pdfPedido(oid){
   };
   const bZap = v.querySelector('#a-share'), bEmail = v.querySelector('#a-email');
   bZap.onclick = async ()=>{
-    if(podeCompartilhar){ try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){} return; }
-    salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank');
-    enviou(bZap, 'zap', true);
+    if(zapShare){ try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){ if(e && e.name !== 'AbortError' && !podeCompartilhar) zapWebPed(); } return; }
+    zapWebPed();
   };
+  const zapWebPed = ()=>{ salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank'); enviou(bZap, 'zap', true); };
+  if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWebPed;
   v.querySelector('#a-baixar').onclick = ()=>{ salvarArq(); marcar(); aviso('PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ window.open(URL.createObjectURL(blob),'_blank'); };
   bEmail.onclick = ()=>{
@@ -4233,11 +4246,12 @@ function chamarNoZap(tel){
 /* cadastro de cliente sem orçamento */
 function formCadastro(cid){
   const atual = cid ? (E.clientes||[]).find(c=>c.id===cid) : null;
-  const c = atual ? soDadosCli(atual) : {empresa:'',nome:'',tel:'',cnpj:'',email:'',endereco:'',cidade:'Curitiba'};
+  const c = atual ? soDadosCli(atual) : {empresa:'',nome:'',tel:'',telEmpresa:'',cnpj:'',email:'',endereco:'',cidade:'Curitiba'};
   const v = abrirFolha(atual ? 'Alterar cliente' : 'Cadastrar cliente', `
     <label class="campo"><span>Empresa <small>(opcional)</small></span><input data-k="empresa" value="${esc(c.empresa)}" enterkeyhint="next" placeholder="Ex.: Construtora Silva"></label>
     <label class="campo"><span>Nome do contato</span><input data-k="nome" value="${esc(c.nome)}" autocapitalize="words" enterkeyhint="next" placeholder="Ex.: João Silva"></label>
-    <label class="campo"><span>Telefone / WhatsApp</span><input data-k="tel" type="tel" inputmode="tel" value="${esc(c.tel)}" enterkeyhint="next" placeholder="(41) 99999-9999"></label>
+    <label class="campo"><span>WhatsApp do contato <small>(é para ele que os orçamentos vão)</small></span><input data-k="tel" type="tel" inputmode="tel" value="${esc(c.tel)}" enterkeyhint="next" placeholder="(41) 99999-9999"></label>
+    <label class="campo"><span>Telefone da empresa <small>(opcional)</small></span><input data-k="telEmpresa" type="tel" inputmode="tel" value="${esc(c.telEmpresa||'')}" enterkeyhint="next" placeholder="(41) 3333-3333"></label>
     <div class="campo"><span>Cidade</span>${escolha('c','cidade',c.cidade,CIDADES,'Digite a cidade','Não informar')}</div>
     <label class="campo"><span>CNPJ / CPF <small>(opcional)</small></span><input data-k="cnpj" inputmode="numeric" autocapitalize="characters" value="${esc(c.cnpj)}" enterkeyhint="next" placeholder="Só os números"></label>
     <label class="campo"><span>E-mail <small>(opcional)</small></span><input data-k="email" type="email" inputmode="email" value="${esc(c.email)}" enterkeyhint="next" placeholder="cliente@email.com"></label>
@@ -4245,7 +4259,7 @@ function formCadastro(cid){
     `<button class="btn btn-sec" onclick="fecharFolha()">Cancelar</button><button class="btn btn-pri" id="cad-ok">${atual ? 'Salvar' : 'Cadastrar'}</button>`);
   ligarEscolhas(v, ()=>c);
   v.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input', ()=>{
-    if(el.dataset.k==='tel') aplicarMascara(el, mascaraTel);
+    if(el.dataset.k==='tel' || el.dataset.k==='telEmpresa') aplicarMascara(el, mascaraTel);
     if(el.dataset.k==='cnpj') aplicarMascara(el, mascaraDoc);
   }));
   enterAvanca([...v.querySelectorAll('input[data-k]')], ()=> v.querySelector('#cad-ok').click());
@@ -4276,7 +4290,7 @@ function novoComCliente(cid){
 function telaClienteCad(cid){
   const c = (E.clientes||[]).find(x=>x.id===cid && !x.excluido); if(!c){ voltar(); return; }
   const tel = String(c.tel||'').replace(/\D/g,'');
-  const dados = [c.empresa && c.nome ? esc(c.nome) : '', c.tel ? esc(c.tel) : '', c.cnpj ? `${tipoDoc(c.cnpj)} ${esc(c.cnpj)}` : '', c.email ? esc(c.email) : '', c.endereco ? esc(c.endereco) : '', c.cidade ? esc(c.cidade) : ''].filter(Boolean);
+  const dados = [c.empresa && c.nome ? esc(c.nome) : '', c.tel ? 'WhatsApp '+esc(c.tel) : '', c.telEmpresa ? 'Empresa '+esc(c.telEmpresa) : '', c.cnpj ? `${tipoDoc(c.cnpj)} ${esc(c.cnpj)}` : '', c.email ? esc(c.email) : '', c.endereco ? esc(c.endereco) : '', c.cidade ? esc(c.cidade) : ''].filter(Boolean);
   app.innerHTML = `
   <header class="topo">
     <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
@@ -4308,7 +4322,7 @@ function telaCliente(oid){
   const com = somaComissao(fech);
   const precos = precosDoCliente(l);
   const tel = String(c.tel||'').replace(/\D/g,'');
-  const dados = [c.empresa && c.nome ? esc(c.nome) : '', c.tel ? esc(c.tel) : '', c.cnpj ? `${tipoDoc(c.cnpj)} ${esc(c.cnpj)}` : '', c.cidade ? esc(c.cidade) : ''].filter(Boolean);
+  const dados = [c.empresa && c.nome ? esc(c.nome) : '', c.tel ? 'WhatsApp '+esc(c.tel) : '', c.telEmpresa ? 'Empresa '+esc(c.telEmpresa) : '', c.cnpj ? `${tipoDoc(c.cnpj)} ${esc(c.cnpj)}` : '', c.cidade ? esc(c.cidade) : ''].filter(Boolean);
   app.innerHTML = `
   <header class="topo">
     <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
@@ -5593,7 +5607,7 @@ const dataDoPedido = o => o.pedido ? (o.pedido.data || dataFechado(o)) : dataFec
 function escolherMesPed(){ const L = listaPedidos(); escolherMes([].concat(...Object.values(L)).map(dataDoPedido), mesPed, k=>{ mesPed = k; listarPedidos(); }, 'pedidos'); }
 function textoPedido(o){
   const c = o.cliente||{}, P = o.pedido;
-  return norm([c.empresa, c.nome, c.cnpj, c.tel, c.cidade, o.num, o.representada,
+  return norm([c.empresa, c.nome, c.cnpj, c.tel, c.telEmpresa, c.cidade, o.num, o.representada,
     P && P.num ? 'pedido '+P.num : '', P && P.ocNum ? 'oc '+P.ocNum : '', P && P.representada, P && P.obs,
     ...((P ? P.itens : o.itens)||[]).map(i=>i.prod+' '+(i.espec||'')), ...((P && P.anexos)||[]).map(a=>a.nome)].filter(Boolean).join(' '));
 }
@@ -5620,7 +5634,7 @@ function listarPedidos(){
   const L0 = listaPedidos(), q = norm(resto.trim()), dig = dt ? '' : resto.replace(/\D/g,'');
   const naData = o => { const P = o.pedido; return [P && P.data, dataFechado(o), P && P.enviadoEm && dataLocal(P.enviadoEm), P && P.confirmadoEm && dataLocal(P.confirmadoEm), P && P.entregueEm && dataLocal(P.entregueEm)].some(dt.teste); };
   const bate = o => (!mesPed || dataDoPedido(o).startsWith(mesPed)) && (!dt || naData(o)) &&
-    (!q || textoPedido(o).includes(q) || (dig.length >= 3 && [o.cliente&&o.cliente.cnpj, o.cliente&&o.cliente.tel, o.pedido&&o.pedido.num, o.pedido&&o.pedido.ocNum, o.num].join(' ').replace(/\D/g,'').includes(dig)));
+    (!q || textoPedido(o).includes(q) || (dig.length >= 3 && [o.cliente&&o.cliente.cnpj, o.cliente&&o.cliente.tel, o.cliente&&o.cliente.telEmpresa, o.pedido&&o.pedido.num, o.pedido&&o.pedido.ocNum, o.num].join(' ').replace(/\D/g,'').includes(dig)));
   const L = Object.fromEntries(Object.entries(L0).map(([k,l])=>[k, l.filter(bate)]));
   let l = L[filtroPed] || [];
   const abas = [['fazer','A fazer'],['enviado','Enviados'],['confirmado','Confirmados'],['entregue','Entregues']];
@@ -5671,13 +5685,13 @@ function gruposDeClientes(){
     const l = g.orcs, c = l[0].cliente, fech = l.filter(o=>o.status==='fechado');
     return {id:l[0].id, c, n:l.length, ab:l.filter(o=>o.status==='aberto').length, nf:fech.length,
       vendido: somaVendido(fech), ultima: l[0].data||'',
-      texto: norm([c.empresa, c.nome, c.cnpj, c.tel, c.cidade].join(' ')), dig: [c.cnpj, c.tel].join(' ').replace(/\D/g,'')};
+      texto: norm([c.empresa, c.nome, c.cnpj, c.tel, c.telEmpresa, c.cidade].join(' ')), dig: [c.cnpj, c.tel, c.telEmpresa].join(' ').replace(/\D/g,'')};
   });
   cadastrados().forEach(c=>{
     const d = docCliente(c), n = nomeCliente(c);
     if((d && porDoc.has(d)) || (n && porNome.has(n))) return;   // já tem orçamento: aparece pelo histórico
     lista.push({id:'c:'+c.id, cad:true, c, n:0, ab:0, nf:0, vendido:0, ultima:(c.criado||'').slice(0,10),
-      texto: norm([c.empresa, c.nome, c.cnpj, c.tel, c.cidade].join(' ')), dig: [c.cnpj, c.tel].join(' ').replace(/\D/g,'')});
+      texto: norm([c.empresa, c.nome, c.cnpj, c.tel, c.telEmpresa, c.cidade].join(' ')), dig: [c.cnpj, c.tel, c.telEmpresa].join(' ').replace(/\D/g,'')});
   });
   return lista.sort((a,b)=>(b.ultima||'').localeCompare(a.ultima||''));
 }
@@ -5742,7 +5756,7 @@ const GUIA = [
  {sec:'orcamentos', nome:'Orçamentos', itens:[
   {id:'novo', t:'Fazer um orçamento novo', k:'criar comecar novo orcamento', ir:'novo',
    p:[`No Início, toque em <b>Novo orçamento</b>. No computador, o botão também fica no menu da esquerda. O número sai sozinho.`,
-      `Em <b>Cliente</b>, preencha empresa, contato e telefone. Se o cliente já recebeu orçamento antes, use <b>Puxar cliente já cadastrado</b>.`,
+      `Em <b>Cliente</b>, preencha empresa, contato e o <b>WhatsApp do contato</b> (é para ele que o orçamento vai). O telefone da empresa é opcional. Se o cliente já recebeu orçamento antes, use <b>Puxar cliente já cadastrado</b>.`,
       `Em <b>Itens</b>, toque em <b>Adicionar item</b> para cada produto.`,
       `Confira <b>Valores</b> (frete e desconto) e <b>Condições</b> (pagamento, prazo, validade e fornecedor).`,
       `Toque em <b>Gerar PDF</b>, na barra de baixo, para conferir e enviar.`],
@@ -5895,7 +5909,7 @@ const GUIA = [
  {sec:'clientes', nome:'Clientes', itens:[
   {id:'cadastrar', t:'Cadastrar um cliente', k:'cadastrar novo cliente contato empresa',
    p:[`Na aba <b>Clientes</b>, toque em <b>Cadastrar cliente</b>.`,
-      `Preencha pelo menos o nome do contato ou a empresa. O resto é opcional.`,
+      `Preencha pelo menos o nome do contato ou a empresa. Coloque o <b>WhatsApp do contato</b>: é para esse número que os orçamentos vão. O <b>telefone da empresa</b> é opcional.`,
       `Toque em <b>Cadastrar</b>.`],
    dica:`não precisa cadastrar antes de fazer orçamento: todo cliente que recebe orçamento entra na lista sozinho.`, ir:'clientes'},
   {id:'historico', t:'Ver o histórico e os preços de um cliente', k:'historico precos ultimo preco cliente comprou compras',
