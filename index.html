@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2852,7 +2851,7 @@ function nomeArquivo(o){
    Um app web não pode escrever sozinho numa pasta do PC: o navegador só baixa para
    Downloads, salvo se o usuário escolher a pasta uma vez (File System Access API,
    Chrome/Edge no PC). A escolha fica guardada no IndexedDB e os PDFs passam a ir
-   direto para RAP Representações / <Tipo> / <AAAA> / <MM> / <DD>, com a data do documento no nome.
+   direto para RAP Representações / <Tipo> / <AAAA> / <Empresa> / <Mês> / <Dia>, com a data do documento no nome.
    No celular o navegador não deixa escolher pasta: o arquivo vai para Downloads. */
 function nomeOrganizado(tipo, o, nomeBase, dataISO){
   const nome = String(nomeBase||'arquivo');
@@ -2867,7 +2866,8 @@ function nomeOrganizado(tipo, o, nomeBase, dataISO){
 }
 const nomeMesPasta = mm => { const n = MESES[Number(mm)-1]||''; return n ? n[0].toUpperCase()+n.slice(1) : mm; };
 const nomeDiaPasta = dataISO => { const p = String(dataISO||'').slice(0,10).split('-'); if(p.length!==3) return p[2]||''; const sem = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()]; return `Dia ${p[2]} - ${sem}`; };
-function pastaData(dataISO){ const p = String(dataISO||'').slice(0,10).split('-'); return p.length===3 ? `${p[0]} / ${nomeMesPasta(p[1])} / ${nomeDiaPasta(dataISO)}` : String(dataISO||''); }
+function pastaEmpresa(o){ const q = String((o && o.cliente && (o.cliente.empresa||o.cliente.nome)) || 'Sem cliente').replace(/[\/\\:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,80); return q || 'Sem cliente'; }
+function pastaData(dataISO, empresa){ const p = String(dataISO||'').slice(0,10).split('-'); return p.length===3 ? `${p[0]} / ${empresa||'Sem cliente'} / ${nomeMesPasta(p[1])} / ${nomeDiaPasta(dataISO)}` : String(dataISO||''); }
 let pastaRapHandle = null;
 async function guardarPastaRap(handle){
   pastaRapHandle = handle||null;
@@ -2883,7 +2883,7 @@ async function escolherPastaRap(){
   try{
     const h = await window.showDirectoryPicker({mode:'readwrite'});
     await guardarPastaRap(h);
-    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, mês e dia.`, 5000);
+    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia.`, 5000);
     if(tela.nome==='config') telaConfig();
     return true;
   }catch(e){ if(e && e.name==='AbortError') return false; aviso('Não foi possível escolher a pasta.', 4000); return false; }
@@ -2901,14 +2901,14 @@ async function verificarPermissaoPasta(handle){
     return (await handle.requestPermission({mode:'readwrite'}))==='granted';
   }catch(e){ return false; }
 }
-async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob){
+async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob, empresa){
   try{
     const handle = await lerPastaRap();
     if(!handle || !await verificarPermissaoPasta(handle)) return false;
     const pastaTipo = await handle.getDirectoryHandle(tipo, {create:true});
     const [ano, mes, dia] = String(dataISO||hojeISO()).slice(0,10).split('-');
     let pastaDia = pastaTipo;
-    for(const sub of [ano, nomeMesPasta(mes), nomeDiaPasta(dataISO)]) pastaDia = await pastaDia.getDirectoryHandle(sub, {create:true});
+    for(const sub of [ano, empresa||'Sem cliente', nomeMesPasta(mes), nomeDiaPasta(dataISO)]) pastaDia = await pastaDia.getDirectoryHandle(sub, {create:true});
     const fh = await pastaDia.getFileHandle(nomeArq, {create:true});
     const w = await fh.createWritable(); await w.write(blob); await w.close();
     return true;
@@ -2916,7 +2916,7 @@ async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob){
 }
 function secaoPastaRapHTML(){
   return `<section class="bloco"><h2>Pasta no computador — RAP Representações</h2><div class="cartao">
-    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, mês e dia (AAAA / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
+    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia (AAAA / Empresa / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
     <p class="txt-suave" id="pasta-rap-status">Pasta: ainda não escolhida.</p>
     <div class="acoes"><button class="btn btn-pri btn-cheio" onclick="escolherPastaRap()">Escolher pasta RAP Representações</button>
     <button class="btn btn-sec btn-cheio" onclick="esquecerPastaRap()">Esquecer pasta</button></div>
@@ -2990,7 +2990,7 @@ function pdfPronto(o){
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Orçamento', o.data||hojeISO(), nome, blob); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
+  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Orçamento', o.data||hojeISO(), nome, blob, pastaEmpresa(o)); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
   const baixar = ()=>{ salvarArq(); marcarEnviado(o); };
   // enviou: o botão mostra "Enviado" e o app volta para o Início (o trabalho com este orçamento terminou)
   const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
@@ -3013,7 +3013,7 @@ function pdfPronto(o){
     zapWeb();
   };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWeb;
-  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcarEnviado(o); aviso(foi ? `PDF salvo em RAP Representações / Orçamento / ${pastaData(o.data||hojeISO())}.` : 'PDF salvo na pasta Downloads.', 3500); };
+  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcarEnviado(o); aviso(foi ? `PDF salvo em RAP Representações / Orçamento / ${pastaData(o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ const u=URL.createObjectURL(blob); window.open(u,'_blank'); };
   bEmail.onclick = async ()=>{
     const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : (o.cliente.email||'');
@@ -4303,7 +4303,7 @@ async function pdfPedido(oid){
     v.querySelector('#a-enviado').onclick = ()=>{ mudarEtapa(oid,'enviado'); fecharFolha(()=> telaPedido(oid)); };
     v.querySelector('#a-depois').onclick = ()=> fecharFolha();
   }
-  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Pedido', (P.data||o.data||hojeISO()), nome, blob); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
+  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Pedido', (P.data||o.data||hojeISO()), nome, blob, pastaEmpresa(o)); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
   // mandou pelo WhatsApp ou e-mail: o pedido passa para "Enviado" e o app volta para o Início
   const enviou = (botao, meio, anexar)=>{
     P.pdfEm = agora();
@@ -4317,7 +4317,7 @@ async function pdfPedido(oid){
   };
   const zapWebPed = async ()=>{ await salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank'); enviou(bZap, 'zap', true); };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWebPed;
-  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcar(); aviso(foi ? `PDF salvo em RAP Representações / Pedido / ${pastaData(P.data||o.data||hojeISO())}.` : 'PDF salvo na pasta Downloads.', 3500); };
+  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcar(); aviso(foi ? `PDF salvo em RAP Representações / Pedido / ${pastaData(P.data||o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ window.open(URL.createObjectURL(blob),'_blank'); };
   bEmail.onclick = async ()=>{
     const ip0 = v.querySelector('#a-para'), para = ip0 ? ip0.value.trim() : '';
@@ -5301,10 +5301,10 @@ async function abrirAnexo(oid, aid){
       `<button class="btn btn-sec" onclick="fecharFolha()">Fechar</button><button class="btn btn-pri" id="an-baixar">${ic('baixar')} Baixar</button>`);
   } else {
     const w = window.open(url, '_blank');
-    if(!w){ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome, (o.pedido && o.pedido.data) || o.data || hojeISO()); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaData((o.pedido && o.pedido.data) || o.data || hojeISO())}.` : 'Arquivo salvo na pasta Downloads.', 3500); }
+    if(!w){ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome, (o.pedido && o.pedido.data) || o.data || hojeISO()); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b, pastaEmpresa(o)); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaData((o.pedido && o.pedido.data) || o.data || hojeISO(), pastaEmpresa(o))}.` : 'Arquivo salvo na pasta Downloads.', 3500); }
   }
   const bb = v ? v.querySelector('#an-baixar') : null;
-  if(bb) bb.onclick = async ()=>{ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome, (o.pedido && o.pedido.data) || o.data || hojeISO()); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaData((o.pedido && o.pedido.data) || o.data || hojeISO())}.` : 'Arquivo salvo na pasta Downloads.', 3500); };
+  if(bb) bb.onclick = async ()=>{ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome, (o.pedido && o.pedido.data) || o.data || hojeISO()); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b, pastaEmpresa(o)); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaData((o.pedido && o.pedido.data) || o.data || hojeISO(), pastaEmpresa(o))}.` : 'Arquivo salvo na pasta Downloads.', 3500); };
   setTimeout(()=> URL.revokeObjectURL(url), 10*60*1000);
 }
 async function excluirAnexo(oid, aid){
