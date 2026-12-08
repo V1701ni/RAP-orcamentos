@@ -2992,6 +2992,7 @@ async function pdfPronto(o){
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
+  aviso(guardado ? `PDF salvo em RAP Representações / Orçamento / ${pastaData(o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
   // enviou: o botão mostra "Enviado" e o app volta para o Início (o trabalho com este orçamento terminou)
   const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
@@ -4297,6 +4298,7 @@ async function pdfPedido(oid){
     </div>
 `;
   const v = abrirFolha('PDF do pedido pronto', corpo);
+  aviso(guardado ? `PDF salvo em RAP Representações / Pedido / ${pastaData(P.data||o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
   // mandou pelo WhatsApp ou e-mail: o pedido passa para "Enviado" e o app volta para o Início
   const enviou = (botao, meio, anexar)=>{
