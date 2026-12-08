@@ -2288,7 +2288,7 @@ function telaOrc(id){
   </main>
   <div class="barra"><div class="in">
     <div class="tt"><small>Total</small><strong id="barra-tot">${moeda(totais(o).total)}</strong></div>
-    <button class="btn btn-sec" id="b-salvar" onclick="salvarOrc()">Salvar</button>
+    <button class="btn btn-sec" id="b-salvar" onclick="salvarOrc()">Salvar no sistema</button>
     <button class="btn btn-pri" onclick="acoesPDF('${o.id}')">${ic('pdf')} Gerar PDF</button>
   </div></div>`;
 
@@ -2403,9 +2403,9 @@ function situacaoDaLista(oid){
 function salvarOrc(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const _oSalvar = acharOrc(tela.id); if(_oSalvar) delete _oSalvar.rascunho;
-  salvarJa(); agendarSinc(); aviso('Orçamento salvo.');
+  salvarJa(); agendarSinc(); aviso('Orçamento salvo no sistema.');
   const b = document.getElementById('b-salvar');
-  if(b){ b.textContent = '✓ Salvo'; b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(()=>{ b.textContent = 'Salvar'; b.classList.remove('ok'); }, 2200); }
+  if(b){ b.textContent = '✓ Salvo'; b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(()=>{ b.textContent = 'Salvar no sistema'; b.classList.remove('ok'); }, 2200); }
   const sv = document.getElementById('salvo'); if(sv){ sv.classList.add('mostra'); clearTimeout(sv._t); sv._t = setTimeout(()=>sv.classList.remove('mostra'), 2200); }
 }
 function opcoesHTML(o){
@@ -2883,7 +2883,7 @@ async function escolherPastaRap(){
   try{
     const h = await window.showDirectoryPicker({mode:'readwrite'});
     await guardarPastaRap(h);
-    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia.`, 5000);
+    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia. Na virada do mês, o relatório do mês que acabou vai sozinho para Relatórios.`, 5000);
     if(tela.nome==='config') telaConfig();
     return true;
   }catch(e){ if(e && e.name==='AbortError') return false; aviso('Não foi possível escolher a pasta.', 4000); return false; }
@@ -2916,7 +2916,7 @@ async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob, empresa){
 }
 function secaoPastaRapHTML(){
   return `<section class="bloco"><h2>Pasta no computador — RAP Representações</h2><div class="cartao">
-    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia (AAAA / Empresa / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
+    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia (AAAA / Empresa / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. O relatório do mês vai para Relatórios / AAAA / Nome do mês, sozinho na virada do mês. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
     <p class="txt-suave" id="pasta-rap-status">Pasta: ainda não escolhida.</p>
     <div class="acoes"><button class="btn btn-pri btn-cheio" onclick="escolherPastaRap()">Escolher pasta RAP Representações</button>
     <button class="btn btn-sec btn-cheio" onclick="esquecerPastaRap()">Esquecer pasta</button></div>
@@ -2964,7 +2964,7 @@ function mensagemEnvio(o){
   return `${primeiro ? `Olá, ${primeiro}!` : 'Olá!'} Tudo bem?\nSegue o orçamento nº ${numPDF(o)}, no valor total de ${moeda(totais(o).total)}${venc ? `, válido até ${dataBR(venc)}` : ''}.\nQualquer dúvida, estou à disposição.\n\n${quem} – RAP Representações`;
 }
 function marcarEnviado(o){ if(!o.enviadoEm){ o.enviadoEm = agora(); mudou(o); } }
-function pdfPronto(o){
+async function pdfPronto(o){
   delete o.rascunho; salvarJa();
   let blob;
   try{ blob = gerarPDF(o).output('blob'); }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
@@ -2972,26 +2972,27 @@ function pdfPronto(o){
   const arq = new File([blob], nome, {type:'application/pdf'});
   const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
   const tel = (o.cliente.tel||'').replace(/\D/g,'');
+  let jaSalvo = false, guardadoNaPasta = false;
+  const salvarArq = async ()=>{ if(jaSalvo) return guardadoNaPasta; jaSalvo = true; guardadoNaPasta = await salvarNaPastaRap('Orçamento', o.data||hojeISO(), nome, blob, pastaEmpresa(o)); if(guardadoNaPasta) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
+  const guardado = await salvarArq();
   const corpo = `
+    <p class="txt-suave">PDF guardado ${guardado ? `em RAP Representações / Orçamento / ${pastaData(o.data||hojeISO(), pastaEmpresa(o))}` : 'na pasta Downloads'}.</p>
     <label class="campo" style="margin-top:0"><span>Mensagem que vai junto <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemEnvio(o))}</textarea></label>
     <label class="campo"><span>E-mail do cliente <small>(para o e-mail)</small></span>
       <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(o.cliente.email||'')}" placeholder="cliente@email.com"></label>
-    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já foi baixado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
+    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já está guardado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       ${podeCompartilhar ? `<p class="dica-envio">Escolha o WhatsApp e depois a conversa do cliente. O PDF e a mensagem vão juntos.</p>`
         : zapShare ? `<p class="dica-envio">Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa do cliente: o PDF e a mensagem vão juntos. Se o WhatsApp não aparecer na lista, use o link abaixo.</p>
           <button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>`
-        : `<p class="dica-envio">O PDF é baixado e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
-      <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
+        : `<p class="dica-envio">O PDF já está guardado na pasta, e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Abrir no Outlook (anexar PDF)' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Orçamento', o.data||hojeISO(), nome, blob, pastaEmpresa(o)); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
-  const baixar = ()=>{ salvarArq(); marcarEnviado(o); };
   // enviou: o botão mostra "Enviado" e o app volta para o Início (o trabalho com este orçamento terminou)
   const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
     concluirEnvio(v, botao, {tipo:'orc', oid:o.id, num:o.num, para:o.cliente.empresa||o.cliente.nome||'', meio, anexar}); };
@@ -3013,7 +3014,6 @@ function pdfPronto(o){
     zapWeb();
   };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWeb;
-  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcarEnviado(o); aviso(foi ? `PDF salvo em RAP Representações / Orçamento / ${pastaData(o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ const u=URL.createObjectURL(blob); window.open(u,'_blank'); };
   bEmail.onclick = async ()=>{
     const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : (o.cliente.email||'');
@@ -3159,7 +3159,7 @@ async function emailPeloOutlook(botao, dados, depois){
   const rotulo = botao.innerHTML; botao.disabled = true; botao.innerHTML = 'Preparando no Outlook…';
   try{ const link = await rascunhoOutlook(dados, w); w.location.href = link; depois(); }
   catch(e){ try{ w.close(); }catch(_){} botao.disabled = false; botao.innerHTML = rotulo;
-    aviso('Não deu para criar o e-mail no Outlook: '+e.message+' Tente de novo ou use “Baixar PDF”.', 7000); }
+    aviso('Não deu para criar o e-mail no Outlook: '+e.message+' Tente de novo.', 7000); }
 }
 /* a tela de compartilhar só no celular: no computador (Windows também tem essa tela) o WhatsApp e o Outlook abrem no navegador */
 function ehCelular(){
@@ -4153,7 +4153,7 @@ function telaPedido(oid){
   </main>
   <div class="barra"><div class="in">
     <div class="tt"><small>Total do pedido</small><strong>${moeda(t.total)}</strong></div>
-    <button class="btn btn-sec" id="b-salvar" onclick="salvarPedido()">Salvar</button>
+    <button class="btn btn-sec" id="b-salvar" onclick="salvarPedido()">Salvar no sistema</button>
     <button class="btn btn-pri" onclick="pdfPedido('${o.id}')">${ic('pdf')} Gerar PDF</button>
   </div></div>`;
   document.getElementById('p-rep').onchange = e=>{
@@ -4165,7 +4165,7 @@ function telaPedido(oid){
   document.getElementById('p-obs').addEventListener('input', e=>{ P.obs = e.target.value; mudou(o); });
   document.getElementById('p-email-pedido').addEventListener('input', e=>{ const v = e.target.value.trim(); P.emailPara = v; const g = grupoRep(P.representada); if(g && v){ if(!E.config.emailRep) E.config.emailRep = {}; E.config.emailRep[g] = v; mudouGeral(); } mudou(o); });
 }
-function salvarPedido(){ salvarOrc(); const t = document.querySelector('.toast'); if(t) t.textContent = 'Pedido salvo.'; }
+function salvarPedido(){ salvarOrc(); const t = document.querySelector('.toast'); if(t) t.textContent = 'Pedido salvo no sistema.'; }
 async function confirmarEtapa(oid, st){
   const o = acharOrc(oid), P = o.pedido, atual = etapa(P);
   const pergunta = {enviado:`Confirma que o pedido já foi enviado para a ${P.representada||'representada'}?`, confirmado:`A ${P.representada||'representada'} confirmou o pedido?`,
@@ -4278,32 +4278,26 @@ async function pdfPedido(oid){
   const nome = nomeOrganizado('Pedido', o, `Pedido-RAP-${P.num}-${quem}.pdf`, P.data||o.data||hojeISO());
   const arq = new File([blob], nome, {type:'application/pdf'});
   const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
+  let jaSalvo = false, guardadoNaPasta = false;
+  const salvarArq = async ()=>{ if(jaSalvo) return guardadoNaPasta; jaSalvo = true; guardadoNaPasta = await salvarNaPastaRap('Pedido', (P.data||o.data||hojeISO()), nome, blob, pastaEmpresa(o)); if(guardadoNaPasta) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
+  const guardado = await salvarArq();
   const corpo = `
+    <p class="txt-suave">PDF guardado ${guardado ? `em RAP Representações / Pedido / ${pastaData(P.data||o.data||hojeISO(), pastaEmpresa(o))}` : 'na pasta Downloads'}.</p>
     <label class="campo" style="margin-top:0"><span>Mensagem para a ${esc(P.representada)} <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemPedido(o))}</textarea></label>
     <label class="campo"><span>E-mail da ${esc(P.representada)} <small>(para o e-mail; o app guarda para a próxima vez)</small></span>
       <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(emailPedidoPara(o))}" placeholder="pedidos@representada.com.br"></label>
-    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já foi baixado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
+    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já está guardado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
-      <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : zapShare ? 'Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa da representada: o PDF vai junto. Se o WhatsApp não aparecer na lista, use o link abaixo.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
+      <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : zapShare ? 'Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa da representada: o PDF vai junto. Se o WhatsApp não aparecer na lista, use o link abaixo.' : 'O PDF já está guardado na pasta, e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
       ${zapShare && !podeCompartilhar ? `<button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>` : ''}
-      <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
       <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Abrir no Outlook (anexar PDF)' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>
-    ${etapa(P)==='rascunho' ? `<div class="conf-env" id="a-conf" hidden><p>Já mandou o pedido para a ${esc(P.representada)}?</p>
-      <button class="btn btn-pri btn-cheio" id="a-enviado">${ic('check')} Sim, marcar como enviado</button>
-      <button class="link-simples" id="a-depois">Ainda não</button></div>` : ''}`;
+`;
   const v = abrirFolha('PDF do pedido pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const marcar = ()=>{ P.pdfEm = agora(); mudou(o); salvarJa();   // só baixar não é enviar: ele confirma
-    const cf = v.querySelector('#a-conf'); if(cf){ cf.hidden = false; setTimeout(()=> cf.scrollIntoView({behavior:'smooth', block:'nearest'}), 300); } };
-  if(v.querySelector('#a-enviado')){
-    v.querySelector('#a-enviado').onclick = ()=>{ mudarEtapa(oid,'enviado'); fecharFolha(()=> telaPedido(oid)); };
-    v.querySelector('#a-depois').onclick = ()=> fecharFolha();
-  }
-  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Pedido', (P.data||o.data||hojeISO()), nome, blob, pastaEmpresa(o)); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
   // mandou pelo WhatsApp ou e-mail: o pedido passa para "Enviado" e o app volta para o Início
   const enviou = (botao, meio, anexar)=>{
     P.pdfEm = agora();
@@ -4317,7 +4311,6 @@ async function pdfPedido(oid){
   };
   const zapWebPed = async ()=>{ await salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank'); enviou(bZap, 'zap', true); };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWebPed;
-  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcar(); aviso(foi ? `PDF salvo em RAP Representações / Pedido / ${pastaData(P.data||o.data||hojeISO(), pastaEmpresa(o))}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ window.open(URL.createObjectURL(blob),'_blank'); };
   bEmail.onclick = async ()=>{
     const ip0 = v.querySelector('#a-para'), para = ip0 ? ip0.value.trim() : '';
@@ -4625,8 +4618,8 @@ function mudarPctRep(g){
   };
 }
 /* PDF do mês, para guardar ou imprimir como o caderno */
-function pdfVendasMes(){
-  const ym = mesVendas, V = vendasDoMes(ym); if(!V.n){ aviso('Nenhuma venda neste mês.'); return; }
+function docVendasMes(ym){
+  const V = vendasDoMes(ym); if(!V.n) return null;
   const { jsPDF } = window.jspdf, doc = new jsPDF({unit:'mm', format:'a4'});
   doc.addFileToVFS('Barlow-R.ttf', FONTES.regular); doc.addFont('Barlow-R.ttf','Barlow','normal');
   doc.addFileToVFS('Barlow-B.ttf', FONTES.bold); doc.addFont('Barlow-B.ttf','Barlow','bold');
@@ -4672,10 +4665,42 @@ function pdfVendasMes(){
   const n = doc.getNumberOfPages();
   for(let k=1;k<=n;k++){ doc.setPage(k); f('Barlow','normal',8,SUAVE);
     doc.text(`${E.config.nome||''} · RAP Representações`, M, H-10); doc.text(`Página ${k} de ${n}`, R, H-10, {align:'right'}); }
-  // "Baixar" baixa direto, sem abrir a tela de compartilhar
-  const nome = `Vendas-RAP-${ym}.pdf`, blob = doc.output('blob');
+  return doc;
+}
+const nomeRelatorioMes = ym => `Relatorio-Vendas-RAP-${nomeMesPasta(ym.slice(5,7))}-${ym.slice(0,4)}.pdf`;
+async function salvarRelatorioMes(ym, blob){
+  try{
+    const handle = await lerPastaRap();
+    if(!handle || !await verificarPermissaoPasta(handle)) return false;
+    const pastaRel = await handle.getDirectoryHandle('Relatórios', {create:true});
+    const pastaAno = await pastaRel.getDirectoryHandle(ym.slice(0,4), {create:true});
+    const pastaMesR = await pastaAno.getDirectoryHandle(nomeMesPasta(ym.slice(5,7)), {create:true});
+    const fh = await pastaMesR.getFileHandle(nomeRelatorioMes(ym), {create:true});
+    const w = await fh.createWritable(); await w.write(blob); await w.close();
+    return true;
+  }catch(e){ console.error('relatorio', e); return false; }
+}
+async function pdfVendasMes(){
+  const ym = mesVendas, doc = docVendasMes(ym);
+  if(!doc){ aviso('Nenhuma venda neste mês.'); return; }
+  const blob = doc.output('blob');
+  if(await salvarRelatorioMes(ym, blob)){ aviso(`Relatório salvo em RAP Representações / Relatórios / ${ym.slice(0,4)} / ${nomeMesPasta(ym.slice(5,7))}.`); return; }
+  const nome = nomeRelatorioMes(ym);
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
   aviso('PDF salvo na pasta Downloads.');
+}
+/* virada do mes: na primeira abertura do mes novo, cria sozinho o relatorio do mes que acabou */
+async function verificarRelatorioVirada(){
+  try{
+    const ymAnt = somaMes(hojeISO().slice(0,7), -1);
+    if(E.config.relatorioGerado === ymAnt) return;
+    if(!vendasDoMes(ymAnt).n){ E.config.relatorioGerado = ymAnt; mudouGeral(); salvarJa(); return; }
+    const doc = docVendasMes(ymAnt); if(!doc) return;
+    if(await salvarRelatorioMes(ymAnt, doc.output('blob'))){
+      E.config.relatorioGerado = ymAnt; mudouGeral(); salvarJa();
+      aviso(`Relatório de ${nomeMesAno(ymAnt)} criado em RAP Representações / Relatórios / ${ymAnt.slice(0,4)} / ${nomeMesPasta(ymAnt.slice(5,7))}.`, 6000);
+    }
+  }catch(e){ console.error('virada', e); }
 }
 /* fornecedores novos (ex.: uma representada que não estava na lista) */
 function novoFornecedor(){
@@ -5944,13 +5969,13 @@ const GUIA = [
       `A mensagem que vai junto já vem pronta. Pode mudar, se quiser.`,
       `Toque em <b>Enviar pelo WhatsApp</b>. No celular, escolha o WhatsApp e depois a conversa do cliente: o PDF e a mensagem vão juntos.`,
       `Pronto. O botão mostra <b>✓ Enviado</b> e o app volta sozinho para o Início, com um aviso do que foi enviado.`],
-   fim:`Também dá para <b>Enviar pelo Outlook</b> (no computador, abre o e-mail já preenchido), só <b>Baixar PDF</b> (salva o arquivo na pasta Downloads) ou <b>Ver PDF</b> antes de mandar.`,
-   dica:`no computador, o PDF é baixado e o WhatsApp abre na conversa do cliente com a mensagem pronta. Falta só anexar: clique no clipe (ou no +), depois em <b>Documento</b>, e escolha o arquivo na pasta Downloads.`},
+   fim:`Também dá para <b>Enviar pelo Outlook</b> (no computador, abre o e-mail já preenchido) ou <b>Ver PDF</b> antes de mandar. O PDF já fica guardado na pasta sozinho.`,
+   dica:`no computador, o PDF já está guardado na pasta e o WhatsApp abre na conversa do cliente com a mensagem pronta. Falta só anexar: clique no clipe (ou no +), depois em <b>Documento</b>, e escolha o arquivo na pasta RAP Representações.`},
   {id:'enviado', t:'Como saber se já enviei um orçamento', k:'enviado nao enviado mandei saber conferir',
    l:[`Na lista, os orçamentos em aberto mostram <b>Enviado em</b> e a data.`,
       `Os que ainda não foram mandados mostram a etiqueta <b>Não enviado</b>.`,
       `Dentro do orçamento, a faixa no alto mostra a situação e quando foi enviado.`],
-   dica:`o app marca como enviado quando você envia pelo WhatsApp ou por e-mail, ou quando baixa o PDF.`},
+   dica:`o app marca como enviado quando você envia pelo WhatsApp ou por e-mail.`},
   {id:'cobrar', t:'Lembrar dos orçamentos que ainda não fecharam', k:'cobrar retorno resposta cliente sumiu lembrar vencendo nao fechou acompanhar esperando',
    p:[`No Início, o quadro <b>Para acompanhar</b> mostra alguns orçamentos em aberto que estão perto de vencer ou venceram há pouco.`,
       `Toque em <b>Ver todos e resolver</b>.`,
@@ -6009,7 +6034,7 @@ const GUIA = [
       `Confira a mensagem para a representada.`,
       `Toque em <b>Enviar pelo WhatsApp</b> e escolha a conversa da representada. Ou toque em <b>Enviar por e-mail</b>.`,
       `Pronto. O pedido passa para <b>Enviado</b> sozinho e o app volta para o Início.`],
-   dica:`se você só tocar em <b>Baixar PDF</b>, o app pergunta se já mandou o pedido. Se mandou por outro caminho, no pedido toque em <b>Já mandei de outro jeito: marcar como enviado</b>.`},
+   dica:`Se mandou por outro caminho, no pedido toque em <b>Já mandei de outro jeito: marcar como enviado</b>.`},
   {id:'etapas', t:'Acompanhar o pedido: enviado e confirmado', k:'etapa confirmado acompanhar andamento status pedido',
    l:[`Cada pedido passa por 3 etapas: <b>A fazer</b>, <b>Enviado</b> e <b>Confirmado</b>. O processo termina no confirmado.`,
       `Quando a representada confirmar, abra o pedido e toque em <b>A representada confirmou</b>.`,
@@ -6244,7 +6269,7 @@ document.addEventListener('focusin', e=>{
     if(r.bottom > vh - 90 || r.top < 70) el.scrollIntoView({block:'center', behavior:'smooth'});
   }, 350);
 });
-carregarInicio().then(()=>{ desenhar(); iniciarNuvem(); setTimeout(checarLembretes, 1500); });
+carregarInicio().then(()=>{ desenhar(); verificarRelatorioVirada(); iniciarNuvem(); setTimeout(checarLembretes, 1500); });
 </script>
 </body>
 </html>
