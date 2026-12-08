@@ -2871,7 +2871,7 @@ function nomeOrganizado(tipo, o, nomeBase, dataISO){
   return `${dia}_${jaTem ? base : tipo+'_'+base}${ext}`;
 }
 const nomeMesPasta = mm => { const n = MESES[Number(mm)-1]||''; return n ? n[0].toUpperCase()+n.slice(1) : mm; };
-const nomeDiaPasta = dataISO => { const p = String(dataISO||'').slice(0,10).split('-'); if(p.length!==3) return p[2]||''; const sem = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()]; return `Dia ${p[2]} - ${sem}`; };
+const nomeDiaPasta = dataISO => { const p = String(dataISO||'').slice(0,10).split('-'); if(p.length!==3) return p[2]||''; const sem = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()]; return `Dia ${p[2]}-${p[1]} - ${sem}`; };
 function pastaEmpresa(o){ const q = String((o && o.cliente && (o.cliente.empresa||o.cliente.nome)) || 'Sem cliente').replace(/[\/\\:*?"<>|]/g,'-').replace(/\s+/g,' ').trim().slice(0,80); return q || 'Sem cliente'; }
 function pastaData(dataISO, empresa){ const p = String(dataISO||'').slice(0,10).split('-'); return p.length===3 ? `${p[0]} / ${empresa||'Sem cliente'} / ${nomeMesPasta(p[1])} / ${nomeDiaPasta(dataISO)}` : String(dataISO||''); }
 let pastaRapHandle = null;
@@ -2889,7 +2889,7 @@ async function escolherPastaRap(){
   try{
     const h = await window.showDirectoryPicker({mode:'readwrite'});
     await guardarPastaRap(h);
-    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia. Na virada do mês, o relatório do mês que acabou vai sozinho para Relatórios.`, 5000);
+    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia. Na virada do mês, o relatório do mês que acabou vai sozinho para Relatórios de vendas mensais.`, 5000);
     if(tela.nome==='config') telaConfig();
     return true;
   }catch(e){ if(e && e.name==='AbortError') return false; aviso('Não foi possível escolher a pasta.', 4000); return false; }
@@ -2900,6 +2900,65 @@ async function esquecerPastaRap(){
   aviso('Pasta esquecida. Os PDFs voltam para Downloads.');
   if(tela.nome==='config') telaConfig();
 }
+
+/* renomeia as pastas ja salvas no PC com os nomes novos: dia com mes (Dia 07-12 - Segunda-feira)
+   e Relatorios vira Relatorios de vendas mensais. Copia os arquivos, confere e so depois apaga a pasta velha. */
+async function renomearPastasAntigas(){
+  const handle = await lerPastaRap();
+  if(!handle){ aviso('Escolha a pasta RAP Representações primeiro, em Configurações.'); return; }
+  if(!await verificarPermissaoPasta(handle)){ aviso('O app não tem permissão para mexer na pasta. Toque em “Escolher pasta RAP Representações” de novo e permita.'); return; }
+  if(!await confirmar('Renomear as pastas antigas? As pastas de dia mudam de “Dia 07 - Segunda-feira” para “Dia 07-12 - Segunda-feira” e a pasta “Relatórios” vira “Relatórios de vendas mensais”. Os arquivos não são apagados nem gerados de novo.', 'Sim, renomear', 'Não')) return;
+  let dias = 0, rel = false, erros = 0;
+  const moverArquivos = async (origem, destino) => {
+    for await (const [nome, h] of origem.entries()){
+      if(h.kind === 'file'){
+        try{
+          const f = await h.getFile();
+          const nh = await destino.getFileHandle(nome, {create:true});
+          const w = await nh.createWritable(); await w.write(f); await w.close();
+        }catch(e){ erros++; }
+      } else {
+        const nd = await destino.getDirectoryHandle(nome, {create:true});
+        await moverArquivos(h, nd);
+      }
+    }
+  };
+  try{
+    const antiga = await handle.getDirectoryHandle('Relatórios');
+    const nova = await handle.getDirectoryHandle('Relatórios de vendas mensais', {create:true});
+    const errAntes = erros;
+    await moverArquivos(antiga, nova);
+    if(erros === errAntes){ await handle.removeEntry('Relatórios', {recursive:true}); rel = true; }
+  }catch(e){ if(!e || e.name !== 'NotFoundError') erros++; }
+  for(const tipo of ['Orçamento','Pedido','Ordem de compra','Desenhos']){
+    let pastaTipo; try{ pastaTipo = await handle.getDirectoryHandle(tipo); }catch(e){ continue; }
+    for await (const [ano, hAno] of pastaTipo.entries()){
+      if(hAno.kind !== 'directory') continue;
+      for await (const [empresa, hEmp] of hAno.entries()){
+        if(hEmp.kind !== 'directory') continue;
+        for await (const [mesNome, hMes] of hEmp.entries()){
+          if(hMes.kind !== 'directory') continue;
+          const mm = String(MESES.indexOf(String(mesNome).toLowerCase()) + 1).padStart(2, '0');
+          if(mm === '00') continue;
+          const diasLista = [];
+          for await (const [diaNome, hDia] of hMes.entries()){ if(hDia.kind === 'directory') diasLista.push([diaNome, hDia]); }
+          for(const [diaNome, hDia] of diasLista){
+            const m = String(diaNome).match(/^Dia (\d{2}) - (.+)$/);
+            if(!m) continue;
+            const novoNome = `Dia ${m[1]}-${mm} - ${m[2]}`;
+            if(novoNome === diaNome) continue;
+            const destino = await hMes.getDirectoryHandle(novoNome, {create:true});
+            const errAntes = erros;
+            await moverArquivos(hDia, destino);
+            if(erros === errAntes){ await hMes.removeEntry(diaNome, {recursive:true}); dias++; }
+          }
+        }
+      }
+    }
+  }
+  aviso(dias || rel ? `Pastas renomeadas: ${rel ? 'Relatórios virou Relatórios de vendas mensais. ' : ''}${dias ? `${dias} ${dias===1 ? 'pasta de dia' : 'pastas de dia'} com o mês no nome.` : ''}${erros ? ` ${erros} ${erros===1 ? 'arquivo não deu para mover' : 'arquivos não deram para mover'}: confira na pasta.` : ''}` : 'Nenhuma pasta antiga para renomear.', 6000);
+}
+
 async function verificarPermissaoPasta(handle){
   if(!handle) return false;
   try{
@@ -2922,9 +2981,11 @@ async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob, empresa){
 }
 function secaoPastaRapHTML(){
   return `<section class="bloco"><h2>Pasta no computador — RAP Representações</h2><div class="cartao">
-    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia (AAAA / Empresa / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. O relatório do mês vai para Relatórios / AAAA / Nome do mês, sozinho na virada do mês. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
+    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, empresa, mês e dia (AAAA / Empresa / Nome do mês / Dia DD-MM - Segunda-feira), com a data do documento no nome. O relatório do mês vai para Relatórios de vendas mensais / AAAA / Nome do mês, sozinho na virada do mês. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
     <p class="txt-suave" id="pasta-rap-status">Pasta: ainda não escolhida.</p>
+    <p class="txt-suave">Já salvou PDFs antes? Toque em “Renomear pastas antigas” para mudar o nome das pastas que já estão no computador, sem precisar gerar tudo de novo.</p>
     <div class="acoes"><button class="btn btn-pri btn-cheio" onclick="escolherPastaRap()">Escolher pasta RAP Representações</button>
+    <button class="btn btn-sec btn-cheio" onclick="renomearPastasAntigas()">Renomear pastas antigas</button>
     <button class="btn btn-sec btn-cheio" onclick="esquecerPastaRap()">Esquecer pasta</button></div>
   </div></section>`;
 }
@@ -4681,7 +4742,7 @@ async function salvarRelatorioMes(ym, blob){
   try{
     const handle = await lerPastaRap();
     if(!handle || !await verificarPermissaoPasta(handle)) return false;
-    const pastaRel = await handle.getDirectoryHandle('Relatórios', {create:true});
+    const pastaRel = await handle.getDirectoryHandle('Relatórios de vendas mensais', {create:true});
     const pastaAno = await pastaRel.getDirectoryHandle(ym.slice(0,4), {create:true});
     const pastaMesR = await pastaAno.getDirectoryHandle(nomeMesPasta(ym.slice(5,7)), {create:true});
     const fh = await pastaMesR.getFileHandle(nomeRelatorioMes(ym), {create:true});
@@ -4693,7 +4754,7 @@ async function pdfVendasMes(){
   const ym = mesVendas, doc = docVendasMes(ym);
   if(!doc){ aviso('Nenhuma venda neste mês.'); return; }
   const blob = doc.output('blob');
-  if(await salvarRelatorioMes(ym, blob)){ aviso(`Relatório salvo em RAP Representações / Relatórios / ${ym.slice(0,4)} / ${nomeMesPasta(ym.slice(5,7))}.`); return; }
+  if(await salvarRelatorioMes(ym, blob)){ aviso(`Relatório salvo em RAP Representações / Relatórios de vendas mensais / ${ym.slice(0,4)} / ${nomeMesPasta(ym.slice(5,7))}.`); return; }
   const nome = nomeRelatorioMes(ym);
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
   aviso('PDF salvo na pasta Downloads.');
@@ -4707,7 +4768,7 @@ async function verificarRelatorioVirada(){
     const doc = docVendasMes(ymAnt); if(!doc) return;
     if(await salvarRelatorioMes(ymAnt, doc.output('blob'))){
       E.config.relatorioGerado = ymAnt; mudouGeral(); salvarJa();
-      aviso(`Relatório de ${nomeMesAno(ymAnt)} criado em RAP Representações / Relatórios / ${ymAnt.slice(0,4)} / ${nomeMesPasta(ymAnt.slice(5,7))}.`, 6000);
+      aviso(`Relatório de ${nomeMesAno(ymAnt)} criado em RAP Representações / Relatórios de vendas mensais / ${ymAnt.slice(0,4)} / ${nomeMesPasta(ymAnt.slice(5,7))}.`, 6000);
     }
   }catch(e){ console.error('virada', e); }
 }
