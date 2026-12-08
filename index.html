@@ -94,12 +94,12 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 140px}
 .duas + .campo,.duas + .duas{margin-top:14px}
 
 /* itens */
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:1px solid var(--linha);border-radius:12px;padding:12px 14px;background:#fff;width:100%;text-align:left}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:1px solid var(--linha);border-radius:12px;padding:16px 18px;background:#fff;width:100%;text-align:left}
 .item + .item{margin-top:8px}
-.item .nome{font-weight:700;color:var(--tinta)}
-.item .esp{color:var(--suave);font-size:15px}
-.item .conta{color:var(--suave);font-size:15px}
-.item .val{font-weight:700;color:var(--marinho);text-align:right;align-self:center;grid-row:1 / span 3;grid-column:2}
+.item .nome{font-weight:700;color:var(--tinta);font-size:20px;line-height:1.25}
+.item .esp{color:var(--suave);font-size:16px}
+.item .conta{color:var(--suave);font-size:16px}
+.item .val{font-weight:700;color:var(--marinho);text-align:right;align-self:center;grid-row:1 / span 3;grid-column:2;font-size:19px}
 .add-item{margin-top:12px;width:100%;min-height:54px;border:2px dashed #AFC0DA;background:#F7F9FD;color:var(--azul);border-radius:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
 .resumo{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin-top:4px}
 .resumo .r-tot{font-family:Plex,sans-serif;font-weight:700;font-size:22px;color:var(--marinho)}
@@ -149,7 +149,7 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 140px}
 .rs-item{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #EEF1F5;font-size:15px}
 .rs-item:first-of-type{border-top:0}
 .rs-item small{display:block;color:var(--suave)}
-.rs-item > b{color:var(--marinho);white-space:nowrap}
+.rs-item > b{color:var(--marinho);white-space:nowrap;font-size:17px}
 .rs-tot{background:#F2F6FD;border-color:#DCE6F7}
 .rs-final{margin-top:6px;padding-top:8px;border-top:1px solid #D5E0F3}
 .rs-final span,.rs-final b{font-family:Plex,sans-serif;font-size:20px;color:var(--marinho)!important;font-weight:700}
@@ -269,7 +269,7 @@ html.tm .link-simples{font-size:17px}
 html.tm .orc-acoes button{font-size:17px;min-height:50px}
 .item-card{display:flex;flex-direction:column}
 .item-card + .item-card{margin-top:10px}
-.item-card .item{border-bottom:0;border-radius:12px 12px 0 0}
+.item-card .item{border-bottom:0;border-left:4px solid var(--azul);border-radius:12px 12px 0 0}
 .item-card .orc-acoes{grid-template-columns:1fr 1fr;border-radius:0 0 12px 12px}
 
 /* quadro Precisa de retorno */
@@ -438,7 +438,7 @@ html.tm .np-item .meta{font-size:16px}
 html.tm .np-item .np-rasc{font-size:15.5px}
 
 /* etapas do pedido */
-.etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
 .etapas li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;position:relative;color:var(--suave);font-size:13.5px}
 .etapas li:not(:first-child)::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:var(--linha);z-index:0}
 .etapas li.feita:not(:first-child)::before,.etapas li.atual:not(:first-child)::before{background:var(--azul)}
@@ -1405,7 +1405,7 @@ function estadoInicial(){
     config:{
       nome:'Ralfe Antonio Pereira', cargo:'Representante comercial',
       whats:'(41) 99245-1717', email:'ralfeapereira@outlook.com', site:'rap-representacoes.onrender.com',
-      pagamento:'', entrega:'', validade:'7 dias', obs:'IPI incluso.', seq:{}, seqPed:{}, fornec:{...CNPJ_FORNECEDORES}, comissao:{},
+      pagamento:'', entrega:'', validade:'7 dias', obs:'IPI incluso.', seq:{}, seqPed:{}, fornec:{...CNPJ_FORNECEDORES}, comissao:{}, emailRep:{},
       ultimaCopia:'', aceite:false, textoMaior:false, escuro:false, dicaIOS:false
     },
     produtos: PRODUTOS_PADRAO.map(([cat,nome,un]) => ({id:uid(),cat,nome,un})),
@@ -1424,6 +1424,7 @@ function migrar(D){
   if(!Array.isArray(D.clientes)) D.clientes = [];
   if(!D.config.seq) D.config.seq = {};
   if(!D.config.fornec) D.config.fornec = {};
+  if(!D.config.emailRep) D.config.emailRep = {};
   FORNECEDORES.forEach(r=>{ if(!D.config.fornec[r]) D.config.fornec[r] = CNPJ_FORNECEDORES[r]; });
   if(!Array.isArray(D.produtos)) D.produtos = estadoInicial().produtos;
   if(!D.precos) D.precos = {};
@@ -1478,6 +1479,7 @@ function migrar(D){
   if(!Array.isArray(D.notas)) D.notas = [];
   if(D.versao < 9) D.versao = 9;
   D.notas = podarNotas(D.notas);
+  (D.orcs||[]).forEach(o=>{ const P = o.pedido; if(!P) return; if(P.status==='entregue'){ P.status='confirmado'; if(!P.confirmadoEm) P.confirmadoEm = P.entregueEm || P.enviadoEm || agora(); } delete P.entregueEm; });
   return D;
 }
 
@@ -1522,7 +1524,7 @@ function carregar(brutoIDB){
   const removidos = limparLixeira();
   if(!bruto || antes !== E.versao || removidos) salvarJa();
 }
-function ativos(){ return E.orcs.filter(o => !o.excluidoEm); }
+function ativos(){ return E.orcs.filter(o => !o.excluidoEm && !o.rascunho); }
 function lixoVencido(o){ return !!o.excluidoEm && (Date.now() - Date.parse(o.excluidoEm)) >= 30*DIA; }
 function limparLixeira(){
   const n = E.orcs.length;
@@ -1530,6 +1532,26 @@ function limparLixeira(){
     ((o.pedido && o.pedido.anexos) || []).forEach(a=>{ if(a.partes) (E._anexosApagar = E._anexosApagar || []).push({id:a.id, partes:a.partes}); try{ apagarAnexoLocal(a.id); }catch(e){} }); });
   E.orcs = E.orcs.filter(o => !lixoVencido(o));
   return n - E.orcs.length;
+}
+
+/* v10: rascunhos vazios (sem cliente e sem itens) somem sozinhos ao abrir o Início
+   ou a lista; se o rascunho apagado tinha o maior número do ano, a sequência volta
+   para o maior número que sobrou, para o número não ficar "furado" */
+function limparRascunhosVazios(){
+  const apagar = E.orcs.filter(o=>o.rascunho && !o.excluidoEm && !(o.cliente && (o.cliente.empresa||o.cliente.nome)) && !(o.itens && o.itens.length));
+  if(!apagar.length) return;
+  const anosAfetados = new Set();
+  apagar.forEach(o=>{ const m = String(o.num||'').match(/^(\d{4})-(\d+)/); if(m){ const ano = Number(m[1]);
+    const maiorAntes = Math.max(0, ...E.orcs.filter(x=>String(x.num||'').startsWith(m[1]+'-')).map(x=>Number(String(x.num).match(/^(\d{4})-(\d+)/)[2])));
+    if(Number(m[2]) >= maiorAntes) anosAfetados.add(ano); } });
+  E.orcs = E.orcs.filter(o=>!apagar.includes(o));
+  anosAfetados.forEach(ano=>{
+    let maior = 0;
+    E.orcs.forEach(x=>{ const m = String(x.num||'').match(/^(\d{4})-(\d+)/); if(m && Number(m[1])===ano) maior = Math.max(maior, Number(m[2])); });
+    if(!E.config.seq) E.config.seq = {};
+    E.config.seq[ano] = maior;
+  });
+  salvarJa();
 }
 
 /* ================= salvar ================= */
@@ -1789,7 +1811,9 @@ function casaBuscaOrc(texto){
   };
 }
 function telaInicio(){
+  limparRascunhosVazios();
   const A = ativos();
+  const rascComConteudo = E.orcs.filter(o=>o.rascunho && !o.excluidoEm && ((o.cliente && (o.cliente.empresa||o.cliente.nome)) || (o.itens && o.itens.length))).sort((a,b)=>(b.criado||'').localeCompare(a.criado||''));
   const doPer = A.filter(noPeriodo);
   const cont = s => doPer.filter(o=>s==='todos'||o.status===s).length;
   app.innerHTML = `
@@ -1809,6 +1833,7 @@ function telaInicio(){
       <button class="novo-ped an-novo" onclick="formNota()">${ic('nota',24)} Anotar</button>
     </div>
     <div class="inicio-painel">${notasInicioHTML()}${acompanharHTML()}${A.length ? resumoMesHTML() : ''}</div>
+    ${rascComConteudo.length ? `<button class="link-simples" style="margin:2px 2px 0" onclick="irComHistorico({nome:'orc',id:'${rascComConteudo[0].id}'})">Continuar rascunho não salvo: Nº ${esc(rascComConteudo[0].num)} — ${esc(rascComConteudo[0].cliente.empresa||rascComConteudo[0].cliente.nome||'Sem cliente')}</button>` : ''}
     ${listaOrcHTML(A, cont)}
     <p class="rodape-ver" id="rodape-nuvem">${esc(rodapeNuvem())}</p>
   </main>`;
@@ -1839,6 +1864,7 @@ function listaOrcHTML(A, cont){
 function escolherMesOrc(){ escolherMes(ativos().map(o=>o.data||''), periodo==='escolher' ? mesEscolhido : '', k=>{ periodo = 'escolher'; mesEscolhido = k; redesenharLista(); }); }
 function redesenharLista(){ if(tela.nome==='orcamentos') telaOrcamentos(); else telaInicio(); }
 function telaOrcamentos(){
+  limparRascunhosVazios();
   const A = ativos();
   const doPer = A.filter(noPeriodo);
   const cont = s => doPer.filter(o=>s==='todos'||o.status===s).length;
@@ -2091,7 +2117,7 @@ function novoOrc(base, modo){
     freteTipo: copia ? base.freteTipo : 'cif', freteValor: copia ? base.freteValor : '',
     desconto: copia ? base.desconto : '', descontoTipo: copia ? (base.descontoTipo||'R$') : '%',
     pagamento: copia ? base.pagamento : c.pagamento, entrega: copia ? base.entrega : c.entrega,
-    validade: copia ? base.validade : c.validade, obs: copia ? base.obs : c.obs
+    validade: copia ? base.validade : c.validade, obs: copia ? base.obs : c.obs, rascunho:true
   };
   E.orcs.push(o); mudou(o); mudouGeral();
   if(base){
@@ -2114,7 +2140,7 @@ function criarRevisao(oid){
     cliente:{...b.cliente}, origem: b.origem||'', representada:b.representada,
     itens:b.itens.map(i=>({...i,id:uid()})),
     freteTipo:b.freteTipo, freteValor:b.freteValor, desconto:b.desconto, descontoTipo:b.descontoTipo||'R$',
-    pagamento:b.pagamento, entrega:b.entrega, validade:b.validade, obs:b.obs
+    pagamento:b.pagamento, entrega:b.entrega, validade:b.validade, obs:b.obs, rascunho:true
   };
   E.orcs.push(o); mudou(o);
   ir({nome:'orc',id:o.id});
@@ -2178,6 +2204,7 @@ function telaOrc(id){
     <button class="topo-ajuda so-icone" onclick="abrirGuia('orcamentos')" aria-label="Ajuda: como fazer orçamentos">${ic('ajuda')}</button>
   </header>
   <main>
+    ${o.rascunho ? `<div class="aviso" role="status">Rascunho — ainda não aparece na lista. Toque em Salvar para ele aparecer.</div>` : ''}
     <div id="faixa-ped">${faixaPedidoHTML(o)}</div>
     <section class="bloco"><h2>Cliente</h2>
       ${clientes.length ? `<button class="btn ${o.cliente.nome||o.cliente.empresa ? 'btn-sec' : 'btn-pri'} btn-cheio puxar-cli" onclick="escolherClienteOrc('${o.id}')">${ic('cliente')} ${o.cliente.nome||o.cliente.empresa ? 'Trocar por cliente já cadastrado' : 'Puxar cliente já cadastrado'}</button>` : ''}
@@ -2375,6 +2402,7 @@ function situacaoDaLista(oid){
 /* botão Salvar: grava e volta para a lista */
 function salvarOrc(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const _oSalvar = acharOrc(tela.id); if(_oSalvar) delete _oSalvar.rascunho;
   salvarJa(); agendarSinc(); aviso('Orçamento salvo.');
   const b = document.getElementById('b-salvar');
   if(b){ b.textContent = '✓ Salvo'; b.classList.add('ok'); clearTimeout(b._t); b._t = setTimeout(()=>{ b.textContent = 'Salvar'; b.classList.remove('ok'); }, 2200); }
@@ -2818,6 +2846,80 @@ function nomeArquivo(o){
   const quem = (o.cliente.empresa||o.cliente.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
   return `Orcamento-RAP-${o.num}-${quem}.pdf`;
 }
+
+/* ===================== v10: nome organizado e pasta no PC =====================
+   Um app web não pode escrever sozinho numa pasta do PC: o navegador só baixa para
+   Downloads, salvo se o usuário escolher a pasta uma vez (File System Access API,
+   Chrome/Edge no PC). A escolha fica guardada no IndexedDB e os PDFs passam a ir
+   direto para RAP Representações / <Tipo> / <AAAA-MM>, com a data do dia no nome.
+   No celular o navegador não deixa escolher pasta: o arquivo vai para Downloads. */
+function nomeOrganizado(tipo, o, nomeBase){
+  const nome = String(nomeBase||'arquivo');
+  const m = nome.match(/(\.[A-Za-z0-9]+)$/);
+  const ext = m ? m[1] : '.pdf';
+  const base = nome.replace(/(\.[A-Za-z0-9]+)$/,'');
+  const normT = String(tipo||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const normB = base.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const jaTem = normT && normB.includes(normT);
+  return `${hojeISO()}_${jaTem ? base : tipo+'_'+base}${ext}`;
+}
+function pastaMes(dataISO){ return String(dataISO||'').slice(0,7); }
+let pastaRapHandle = null;
+async function guardarPastaRap(handle){
+  pastaRapHandle = handle||null;
+  try{ await idbDados('readwrite', st=>st.put(handle, 'pasta-rap')); }catch(e){}
+}
+async function lerPastaRap(){
+  if(pastaRapHandle) return pastaRapHandle;
+  try{ const h = await idbDados('readonly', st=>st.get('pasta-rap')); if(h){ pastaRapHandle = h; return h; } }catch(e){}
+  return null;
+}
+async function escolherPastaRap(){
+  if(!window.showDirectoryPicker){ aviso('Este navegador não permite escolher uma pasta. No PC, use o Chrome ou o Edge. O PDF vai para Downloads.', 6000); return false; }
+  try{
+    const h = await window.showDirectoryPicker({mode:'readwrite'});
+    await guardarPastaRap(h);
+    aviso(`Pasta escolhida: ${h.name}. Os próximos PDFs vão para RAP Representações / Orçamento, Pedido, Ordem de compra ou Desenhos, dentro da pasta do mês.`, 5000);
+    if(tela.nome==='config') telaConfig();
+    return true;
+  }catch(e){ if(e && e.name==='AbortError') return false; aviso('Não foi possível escolher a pasta.', 4000); return false; }
+}
+async function esquecerPastaRap(){
+  pastaRapHandle = null;
+  try{ await idbDados('readwrite', st=>st.delete('pasta-rap')); }catch(e){}
+  aviso('Pasta esquecida. Os PDFs voltam para Downloads.');
+  if(tela.nome==='config') telaConfig();
+}
+async function verificarPermissaoPasta(handle){
+  if(!handle) return false;
+  try{
+    if(await handle.queryPermission({mode:'readwrite'})==='granted') return true;
+    return (await handle.requestPermission({mode:'readwrite'}))==='granted';
+  }catch(e){ return false; }
+}
+async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob){
+  try{
+    const handle = await lerPastaRap();
+    if(!handle || !await verificarPermissaoPasta(handle)) return false;
+    const pastaTipo = await handle.getDirectoryHandle(tipo, {create:true});
+    const pastaMesHandle = await pastaTipo.getDirectoryHandle(pastaMes(dataISO), {create:true});
+    const fh = await pastaMesHandle.getFileHandle(nomeArq, {create:true});
+    const w = await fh.createWritable(); await w.write(blob); await w.close();
+    return true;
+  }catch(e){ console.error('pasta RAP', e); return false; }
+}
+function secaoPastaRapHTML(){
+  return `<section class="bloco"><h2>Pasta no computador — RAP Representações</h2><div class="cartao">
+    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro da pasta do mês (AAAA-MM), com a data do dia no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
+    <p class="txt-suave" id="pasta-rap-status">Pasta: ainda não escolhida.</p>
+    <div class="acoes"><button class="btn btn-pri btn-cheio" onclick="escolherPastaRap()">Escolher pasta RAP Representações</button>
+    <button class="btn btn-sec btn-cheio" onclick="esquecerPastaRap()">Esquecer pasta</button></div>
+  </div></section>`;
+}
+async function atualizarStatusPastaRap(){
+  const el = document.getElementById('pasta-rap-status'); if(!el) return;
+  try{ const h = await lerPastaRap(); el.textContent = h ? `Pasta escolhida: ${h.name}.` : 'Pasta: ainda não escolhida.'; }catch(e){ el.textContent = 'Pasta: ainda não escolhida.'; }
+}
 function acoesPDF(oid){
   const o = acharOrc(oid);
   if(!o.itens.length){ aviso('Adicione pelo menos um item.'); return; }
@@ -2857,15 +2959,19 @@ function mensagemEnvio(o){
 }
 function marcarEnviado(o){ if(!o.enviadoEm){ o.enviadoEm = agora(); mudou(o); } }
 function pdfPronto(o){
+  delete o.rascunho; salvarJa();
   let blob;
   try{ blob = gerarPDF(o).output('blob'); }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
-  const nome = nomeArquivo(o);
+  const nome = nomeOrganizado('Orcamento', o, nomeArquivo(o));
   const arq = new File([blob], nome, {type:'application/pdf'});
   const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
   const tel = (o.cliente.tel||'').replace(/\D/g,'');
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem que vai junto <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemEnvio(o))}</textarea></label>
+    <label class="campo"><span>E-mail do cliente <small>(para o e-mail)</small></span>
+      <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(o.cliente.email||'')}" placeholder="cliente@email.com"></label>
+    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já foi baixado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       ${podeCompartilhar ? `<p class="dica-envio">Escolha o WhatsApp e depois a conversa do cliente. O PDF e a mensagem vão juntos.</p>`
@@ -2873,20 +2979,20 @@ function pdfPronto(o){
           <button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>`
         : `<p class="dica-envio">O PDF é baixado e o WhatsApp abre ${tel.length>=10 ? 'na conversa do cliente' : 'para você escolher o contato'}, com a mensagem pronta. Depois é só anexar o arquivo no clipe.</p>`}
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
-      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
+      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Abrir no Outlook (anexar PDF)' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>`;
   const v = abrirFolha('PDF pronto', corpo);
   const msg = ()=> v.querySelector('#a-msg').value.trim();
-  const salvarArq = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Orçamento', o.data||hojeISO(), nome, blob); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
   const baixar = ()=>{ salvarArq(); marcarEnviado(o); };
   // enviou: o botão mostra "Enviado" e o app volta para o Início (o trabalho com este orçamento terminou)
   const enviou = (botao, meio, anexar)=>{ marcarEnviado(o); salvarJa(); agendarSinc();
     concluirEnvio(v, botao, {tipo:'orc', oid:o.id, num:o.num, para:o.cliente.empresa||o.cliente.nome||'', meio, anexar}); };
   const bZap = v.querySelector('#a-share'), bEmail = v.querySelector('#a-email');
   // sem a tela de compartilhar: baixa o PDF e abre o WhatsApp Web na conversa do cliente
-  const zapWeb = ()=>{
-    salvarArq();
+  const zapWeb = async ()=>{
+    await salvarArq();
     const numero = tel.length>=10 ? ((tel.startsWith('55') && tel.length>=12) ? tel : '55'+tel) : '';
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(msg())}`, '_blank');
     enviou(bZap, 'zap', true);
@@ -2901,21 +3007,23 @@ function pdfPronto(o){
     zapWeb();
   };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWeb;
-  v.querySelector('#a-baixar').onclick = ()=>{ baixar(); aviso('PDF salvo na pasta Downloads.', 3500); };
+  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcarEnviado(o); aviso(foi ? `PDF salvo em RAP Representações / Orçamento / ${pastaMes(o.data||hojeISO())}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ const u=URL.createObjectURL(blob); window.open(u,'_blank'); };
-  bEmail.onclick = ()=>{
+  bEmail.onclick = async ()=>{
+    const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : (o.cliente.email||'');
+    if(!para || !/@/.test(para)){ aviso('Preencha o e-mail de destino antes de enviar.'); if(ip) ip.focus(); return; }
     const c = E.config;
     const corpoEmail = `Olá${o.cliente.nome?', '+o.cliente.nome:''}!\n\nSegue em anexo o orçamento nº ${o.num}, no valor total de ${moeda(totais(o).total)}.\n\nQualquer dúvida, estou à disposição.\n\n${c.nome}\n${c.cargo}\n${c.whats}\n${c.email}`;
     if(podeCompartilhar){
       navigator.share({files:[arq], title:`Orçamento ${o.num} – RAP Representações`, text:corpoEmail}).then(()=>enviou(bEmail, 'email')).catch(()=>{});
     } else if(outlookConectado()){
-      emailPeloOutlook(bEmail, {para:o.cliente.email, assunto:`Orçamento ${o.num} – RAP Representações`, texto:corpoEmail, blob, nome}, ()=> enviou(bEmail, 'outlook'));
+      emailPeloOutlook(bEmail, {para, assunto:`Orçamento ${o.num} – RAP Representações`, texto:corpoEmail, blob, nome}, ()=> enviou(bEmail, 'outlook'));
     } else if(emailNoOutlookWeb()){
-      salvarArq(); window.open(linkOutlookWeb(o.cliente.email, `Orçamento ${o.num} – RAP Representações`, corpoEmail), '_blank');
+      await salvarArq(); window.open(linkOutlookWeb(para, `Orçamento ${o.num} – RAP Representações`, corpoEmail), '_blank');
       enviou(bEmail, 'outlookweb', true);
     } else {
-      salvarArq();
-      location.href = `mailto:${encodeURIComponent(o.cliente.email||'')}?subject=${encodeURIComponent('Orçamento '+o.num+' – RAP Representações')}&body=${encodeURIComponent(corpoEmail)}`;
+      await salvarArq();
+      location.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent('Orçamento '+o.num+' – RAP Representações')}&body=${encodeURIComponent(corpoEmail)}`;
       enviou(bEmail, 'email', true);
     }
   };
@@ -2926,10 +3034,11 @@ function pdfPronto(o){
    cria o e-mail como rascunho no Outlook dele — destinatário, assunto, mensagem e PDF anexado — e abre
    numa aba nova para ele conferir e clicar em Enviar. Login: OAuth com PKCE, sem servidor. */
 const OUTLOOK_CLIENT_ID = '';   // ID do aplicativo (client ID) registrado no portal da Microsoft — passo a passo no README
+function outlookClientId(){ return (E.config && E.config.outlookClientId) || OUTLOOK_CLIENT_ID; }
 const MS_AUT = 'https://login.microsoftonline.com/common/oauth2/v2.0';
 const MS_ESCOPOS = 'openid profile offline_access User.Read Mail.ReadWrite';
 const OUTLOOK_SIMULADO = TESTE && !OUTLOOK_CLIENT_ID;   // na versão de teste dá para experimentar sem a conta
-const outlookDisponivel = ()=> !!OUTLOOK_CLIENT_ID || OUTLOOK_SIMULADO;
+const outlookDisponivel = ()=> !!outlookClientId() || OUTLOOK_SIMULADO;
 const chaveOut = ()=> CHAVE+'-outlook';
 function outlookConta(){ try{ return JSON.parse(localStorage.getItem(chaveOut())||'null'); }catch(e){ return null; } }
 function guardarOutlook(x){ try{ if(x) localStorage.setItem(chaveOut(), JSON.stringify(x)); else localStorage.removeItem(chaveOut()); }catch(e){} }
@@ -2940,7 +3049,7 @@ const redirOutlook = ()=> location.origin + location.pathname;
 function aguardeNaJanela(w, txt){ try{ w.document.title = 'RAP Orçamentos'; w.document.body.innerHTML = `<p style="font:18px system-ui,sans-serif;color:#13295C;padding:32px">${txt}</p>`; }catch(e){} }
 async function pedirToken(campos){
   const r = await fetch(`${MS_AUT}/token`, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body: new URLSearchParams({client_id:OUTLOOK_CLIENT_ID, scope:MS_ESCOPOS, ...campos})});
+    body: new URLSearchParams({client_id:outlookClientId(), scope:MS_ESCOPOS, ...campos})});
   const j = await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.error_description || j.error || 'Não deu para entrar na conta.');
   return {access:j.access_token, refresh:j.refresh_token, exp: Date.now() + ((j.expires_in||3600) - 120)*1000};
@@ -2958,7 +3067,7 @@ async function graph(caminho, op, token){
 async function loginOutlook(w, escolherConta){
   const verif = aleatorio(48), state = aleatorio(16);
   const desafio = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verif)));
-  const q = {client_id:OUTLOOK_CLIENT_ID, response_type:'code', redirect_uri:redirOutlook(), response_mode:'query', scope:MS_ESCOPOS,
+  const q = {client_id:outlookClientId(), response_type:'code', redirect_uri:redirOutlook(), response_mode:'query', scope:MS_ESCOPOS,
     state, code_challenge:desafio, code_challenge_method:'S256'};
   if(escolherConta) q.prompt = 'select_account';
   w.location.href = `${MS_AUT}/authorize?${new URLSearchParams(q)}`;
@@ -3057,10 +3166,14 @@ function linkOutlookWeb(para, assunto, corpo){
   return 'https://outlook.live.com/mail/0/deeplink/compose?' + new URLSearchParams({to: String(para||'').trim(), subject: assunto, body: corpo}).toString().replace(/\+/g, '%20');
 }
 function mudarEmailWeb(v){ E.config.emailWeb = v; mudouGeral(); salvarJa(); }
+function salvarClientIdOutlook(v){ E.config.outlookClientId = String(v||'').trim(); mudouGeral(); salvarJa(); if(tela.nome==='config') telaConfig(); }
 function secaoOutlookHTML(){
   const web = `<label class="opcao"><input type="checkbox" ${emailNoOutlookWeb() ? 'checked' : ''} onchange="mudarEmailWeb(this.checked)">
       <span>Abrir o e-mail no Outlook do navegador<small>No computador, o botão de e-mail abre o outlook.live.com já com para quem vai, assunto e mensagem.</small></span></label>`;
-  if(!outlookDisponivel()) return `<section class="bloco"><h2>E-mail no computador</h2><div class="cartao">${web}
+  if(!outlookDisponivel()) return `<section class="bloco"><h2>Outlook</h2><div class="cartao">${web}
+    <p class="txt-suave">Sem o Client ID, o botão de e-mail abre o Outlook na web e o PDF precisa ser anexado à mão. Para o PDF já sair anexado, cole abaixo o Client ID do aplicativo registrado na Microsoft.</p>
+    <label class="campo"><span>Client ID do Outlook (Microsoft)</span><input id="outlook-clientid" inputmode="text" autocomplete="off" value="${esc(E.config.outlookClientId||'')}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" onchange="salvarClientIdOutlook(this.value)"></label>
+    ${(E.config.outlookClientId||'').trim() ? `<button class="btn btn-pri btn-cheio" onclick="conectarOutlook()">${ic('email')} Conectar o Outlook</button>` : ''}
     <p class="txt-suave" style="margin-bottom:0">O PDF fica na pasta Downloads. No Outlook, é só clicar em <b>Anexar</b> › <b>Procurar neste computador</b> e escolher o arquivo.</p></div></section>`;
   const c = outlookConta();
   return `<section class="bloco"><h2>Outlook</h2><div class="cartao">
@@ -3238,7 +3351,7 @@ function gerarPDF(o0, comoPedido){
   const pad = 2.4;
   function cabTabela(){
     doc.setFillColor(...MAR); doc.roundedRect(M, y, R-M, 9, 1.6, 1.6, 'F');
-    cor([255,255,255]); f('BarlowSB','normal',9.5);
+    cor([255,255,255]); f('BarlowSB','normal',10.5);
     cols.forEach((cl,i)=>{ const tx = cl.a==='right' ? xs[i]+cl.w-pad : xs[i]+pad; doc.text(cl.t, tx, y+6, {align:cl.a}); });
     y += 9;
   }
@@ -3246,26 +3359,26 @@ function gerarPDF(o0, comoPedido){
   const peso = pesoInfo(o);
   cabTabela();
   o.itens.forEach((it,k)=>{
-    f('Barlow','bold',10); const ln = doc.splitTextToSize(it.prod, cols[1].w - pad*2);
-    f('Barlow','normal',9); const le = it.espec ? doc.splitTextToSize(it.espec, cols[1].w - pad*2) : [];
-    const h = Math.max(valorItem(it).d && temDesc ? 11 : 9, 3.4 + ln.length*4.4 + le.length*4 + 1.6);
+    f('Barlow','bold',11.5); const ln = doc.splitTextToSize(it.prod, cols[1].w - pad*2);
+    f('Barlow','normal',12); const le = it.espec ? doc.splitTextToSize(it.espec, cols[1].w - pad*2) : [];
+    const h = Math.max(12, 3.4 + ln.length*5.0 + le.length*5.3 + 1.6);
     const junto = (k===o.itens.length-1 && peso) ? 7 : 0;      // o último item fica junto da linha do peso
     if(y + h + junto > LIM){ doc.addPage(); y = cabecalho(false); cabTabela(); }
     if(k%2===1){ doc.setFillColor(245,247,251); doc.rect(M, y, R-M, h, 'F'); }
-    let yy = y + 5.6;
-    cor(SUAVE); f('Barlow','normal',10); doc.text(String(k+1), xs[0]+pad, yy);
-    cor(TINTA); f('Barlow','bold',10); ln.forEach((l,i)=> doc.text(l, xs[1]+pad, yy + i*4.4));
-    cor(SUAVE); f('Barlow','normal',9); le.forEach((l,i)=> doc.text(l, xs[1]+pad, yy + ln.length*4.4 + i*4 - .2));
-    cor(TXT); f('Barlow','normal',10);
+    let yy = y + 6.2;
+    cor(SUAVE); f('Barlow','normal',11); doc.text(String(k+1), xs[0]+pad, yy);
+    cor(TINTA); f('Barlow','bold',11.5); ln.forEach((l,i)=> doc.text(l, xs[1]+pad, yy + i*5.0));
+    cor(TXT); f('Barlow','normal',12); le.forEach((l,i)=> doc.text(l, xs[1]+pad, yy + ln.length*5.0 + i*5.3 - .2));
+    cor(TXT); f('Barlow','normal',11.5);
     doc.text(num(lerNum(it.qtd)), xs[2]+cols[2].w-pad, yy, {align:'right'});
     doc.text(it.un, xs[3]+pad, yy);
     doc.text(moedaUnit(lerNum(it.preco)), xs[4]+cols[4].w-pad, yy, {align:'right'});
     const vi = valorItem(it);
     if(temDesc && vi.d){
-      cor([22,122,62]); f('Barlow','normal',10); doc.text(textoDesc(it), xs[5]+cols[5].w-pad, yy, {align:'right'});
+      cor([22,122,62]); f('Barlow','normal',11); doc.text(textoDesc(it), xs[5]+cols[5].w-pad, yy, {align:'right'});
       f('Barlow','normal',8.5); doc.text('– '+moeda(vi.d), xs[5]+cols[5].w-pad, yy+4.2, {align:'right'});
     }
-    cor(TINTA); f('BarlowSB','normal',10);
+    cor(TINTA); f('BarlowSB','normal',12);
     doc.text(moeda(vi.liq), xs[cT]+cols[cT].w-pad, yy, {align:'right'});
     y += h;
     doc.setDrawColor(...LIN); doc.setLineWidth(.2); doc.line(M, y, R, y);
@@ -3359,6 +3472,7 @@ function telaConfig(){
     <button class="aj-cfg" onclick="abrirGuia()">${ic('ajuda',28)}<span><b>Guia do app</b><small>Como fazer cada coisa, passo a passo</small></span>${ic('seta',20)}</button>
     ${secaoNuvemHTML()}
     ${secaoOutlookHTML()}
+    ${secaoPastaRapHTML()}
     <section class="bloco"><h2>Seus dados no PDF</h2><div class="cartao">
       ${campo('nome','Nome')}${campo('cargo','Cargo')}${campo('whats','WhatsApp','', 'inputmode="tel"')}${campo('email','E-mail','','type="email"')}${campo('site','Site')}
       <label class="opcao" style="margin-top:18px"><input type="checkbox" id="op-aceite" ${c.aceite?'checked':''}><span>Incluir campo de aceite do cliente no PDF<small>Duas linhas no final do PDF, para assinatura e data.</small></span></label>
@@ -3375,6 +3489,7 @@ function telaConfig(){
     <section class="bloco"><h2>CNPJ dos fornecedores</h2><div class="cartao">
       <p style="margin:0 0 4px;color:var(--suave);font-size:15px">Sai no PDF quando o fornecedor é escolhido no orçamento.</p>
       ${fornecedores().map(r=>`<label class="campo"><span>${esc(r)}</span><input data-forn="${esc(r)}" inputmode="numeric" value="${esc(c.fornec[r]||'')}" placeholder="00.000.000/0000-00"></label>
+        <label class="campo"><span>E-mail para pedidos — ${esc(r)}</span><input data-emailrep="${esc(r)}" type="email" inputmode="email" autocomplete="off" value="${esc(((c.emailRep||{})[grupoRep(r)])||'')}" placeholder="pedidos@representada.com.br"></label>
         ${(c.fornecExtra||[]).includes(r) ? `<button class="link-simples exc-txt" data-f="${esc(r)}" onclick="tirarFornecedor(this.dataset.f)">Tirar ${esc(r)} da lista</button>` : ''}`).join('')}
       <button class="btn btn-sec btn-cheio" style="margin-top:16px" onclick="novoFornecedor()">${ic('mais')} Adicionar fornecedor</button>
     </div></section>
@@ -3424,6 +3539,7 @@ function telaConfig(){
   ligarEscolhas(app, ()=>c, mudouGeral);
   app.querySelectorAll('[data-com]').forEach(el=>{ selecionarAoTocar(el); el.addEventListener('input', ()=>{ el.value = el.value.replace(/[^\d,.]/g,''); if(!c.comissao) c.comissao = {}; c.comissao[el.dataset.com] = el.value.trim(); mudouGeral(); }); });
   app.querySelectorAll('[data-forn]').forEach(el=> el.addEventListener('input', ()=>{ el.value = mascaraCNPJ(el.value); c.fornec[el.dataset.forn] = el.value; mudouGeral(); }));
+  app.querySelectorAll('[data-emailrep]').forEach(el=> el.addEventListener('input', ()=>{ const g = grupoRep(el.dataset.emailrep); if(!g) return; if(!c.emailRep) c.emailRep = {}; c.emailRep[g] = el.value.trim(); mudouGeral(); }));
   app.querySelectorAll('[data-k]').forEach(el=> el.addEventListener('input', ()=>{
     if(el.dataset.k==='whats') el.value = mascaraTel(el.value);
     c[el.dataset.k] = el.value; mudouGeral();
@@ -3433,6 +3549,7 @@ function telaConfig(){
   document.getElementById('op-aceite').addEventListener('change', e=>{ c.aceite = e.target.checked; mudouGeral(); aviso(c.aceite ? 'O PDF vai sair com o campo de aceite.' : 'Campo de aceite desligado.'); });
   document.getElementById('op-tm').addEventListener('change', e=>{ c.textoMaior = e.target.checked; document.documentElement.classList.toggle('tm', c.textoMaior); salvar(); });
   document.getElementById('op-esc').addEventListener('change', e=>{ c.escuro = e.target.checked; document.documentElement.classList.toggle('escuro', c.escuro); salvar(); });
+  atualizarStatusPastaRap();
 }
 function baixarArquivo(conteudo, nome, tipo){
   const blob = new Blob([conteudo], {type:tipo});
@@ -3872,12 +3989,12 @@ async function perguntarPedido(o){
   if(await confirmar(`Venda fechada! Quer emitir o pedido para a ${o.representada||'representada'} agora?`, 'Emitir pedido agora', 'Depois')) emitirPedido(o.id);
   else aviso('Tudo bem. O pedido fica esperando em Pedidos, na aba “A fazer”.', 4500);
 }
-/* etapas do pedido: a fazer → enviado → confirmado pela representada → entregue */
+/* etapas do pedido: a fazer → enviado → confirmado pela representada (o processo termina aqui) */
 const ETAPAS = [['rascunho','A fazer','Em preparação, ainda não enviado'],['enviado','Enviado','Enviado à representada'],
-                ['confirmado','Confirmado','Confirmado pela representada'],['entregue','Entregue','Entregue ao cliente']];
+                ['confirmado','Confirmado','Confirmado pela representada']];
 const NOME_ETAPA = Object.fromEntries(ETAPAS.map(([k,t])=>[k,t]));
-const DATA_ETAPA = {enviado:'enviadoEm', confirmado:'confirmadoEm', entregue:'entregueEm'};
-const etapa = P => P ? (P.status || (P.emitidoEm ? 'enviado' : 'rascunho')) : null;   // pedidos antigos: PDF já enviado = enviado
+const DATA_ETAPA = {enviado:'enviadoEm', confirmado:'confirmadoEm'};
+const etapa = P => P ? ((P.status==='entregue' ? 'confirmado' : P.status) || (P.emitidoEm ? 'enviado' : 'rascunho')) : null;   // pedidos antigos: PDF já enviado = enviado; 'entregue' antigo vira confirmado
 const dataEtapa = (P, st) => P[DATA_ETAPA[st]] || (st==='enviado' ? P.emitidoEm : null);
 const pedidoFeito = o => !!(o.pedido && etapa(o.pedido)!=='rascunho');   // só sai de "A fazer" quando ele confirma que enviou
 function darNumeroPedido(o){
@@ -3895,7 +4012,7 @@ function mudarEtapa(oid, st, semAviso){
   ordem.forEach((e,n)=>{ const d = DATA_ETAPA[e]; if(!d) return; if(n <= k){ if(!P[d]) P[d] = (e==='enviado' && P.emitidoEm) ? P.emitidoEm : agora(); } else delete P[d]; });
   if(st==='rascunho') delete P.emitidoEm;
   mudou(o); salvarJa(); agendarSinc();
-  const msg = {rascunho:'Pedido voltou para “A fazer”.', enviado:`Pedido ${P.num} marcado como enviado.`, confirmado:`Pedido ${P.num}: a representada confirmou.`, entregue:`Pedido ${P.num} entregue ao cliente.`}[st];
+  const msg = {rascunho:'Pedido voltou para “A fazer”.', enviado:`Pedido ${P.num} marcado como enviado.`, confirmado:`Pedido ${P.num}: a representada confirmou.`}[st];
   if(!semAviso) aviso(msg, 3500);
 }
 /* marca dos itens do orçamento: mostra quando o orçamento mudou depois que o pedido foi montado */
@@ -3963,7 +4080,7 @@ function telaPedido(oid){
   const faltaCli = [!c.cnpj && 'CNPJ/CPF', !c.endereco && 'endereço', !c.cidade && 'cidade'].filter(Boolean);
   const frete = o.freteTipo==='cif' ? 'Incluso (CIF)' : o.freteTipo==='fob' ? 'Por conta do cliente (FOB)' : `Taxa de entrega de ${moeda(t.frete)}`;
   const k = ETAPAS.findIndex(e=>e[0]===st);
-  const prox = {rascunho:['enviado','Marcar como enviado'], enviado:['confirmado','A representada confirmou'], confirmado:['entregue','Marcar como entregue']}[st];
+  const prox = {rascunho:['enviado','Marcar como enviado'], enviado:['confirmado','A representada confirmou']}[st];
   app.innerHTML = `
   <header class="topo">
     <button onclick="voltar()" aria-label="Voltar">${ic('voltar')}</button>
@@ -3991,6 +4108,8 @@ function telaPedido(oid){
       <label class="campo" style="margin-top:0"><span>Para qual representada vai o pedido</span>
         <select id="p-rep"><option value="">Escolha</option>${[...new Set([...fornecedores(), ...(P.representada?[P.representada]:[])])].map(r=>`<option ${P.representada===r?'selected':''}>${esc(r)}</option>`).join('')}</select></label>
       <p class="txt-suave" style="margin:8px 2px 0">${cf ? 'CNPJ '+esc(cf) : P.representada ? 'CNPJ não cadastrado (em Configurações).' : ''}</p>
+      <label class="campo"><span>E-mail para onde vai o pedido</span><input id="p-email-pedido" type="email" inputmode="email" autocomplete="off" value="${esc(emailPedidoPara(o))}" placeholder="pedidos@representada.com.br"></label>
+      <p class="txt-suave" style="margin:6px 2px 0">Diferente do e-mail do cliente no orçamento. O app guarda por representada.</p>
     </div></section>
     <section class="bloco"><h2>Itens do pedido <small class="h-sub">${P.itens.length} de ${P.itens.length+P.fora.length}</small></h2>
       <p class="txt-suave" style="margin:-4px 2px 10px">Altere ou tire os itens que o cliente não quis. O orçamento continua igual.</p>
@@ -4035,12 +4154,13 @@ function telaPedido(oid){
     P.representada = e.target.value; mudou(o); telaPedido(oid);
   };
   document.getElementById('p-obs').addEventListener('input', e=>{ P.obs = e.target.value; mudou(o); });
+  document.getElementById('p-email-pedido').addEventListener('input', e=>{ const v = e.target.value.trim(); P.emailPara = v; const g = grupoRep(P.representada); if(g && v){ if(!E.config.emailRep) E.config.emailRep = {}; E.config.emailRep[g] = v; mudouGeral(); } mudou(o); });
 }
 function salvarPedido(){ salvarOrc(); const t = document.querySelector('.toast'); if(t) t.textContent = 'Pedido salvo.'; }
 async function confirmarEtapa(oid, st){
   const o = acharOrc(oid), P = o.pedido, atual = etapa(P);
   const pergunta = {enviado:`Confirma que o pedido já foi enviado para a ${P.representada||'representada'}?`, confirmado:`A ${P.representada||'representada'} confirmou o pedido?`,
-    entregue:'O material já foi entregue ao cliente?', rascunho:'Voltar o pedido para “A fazer”? Ele volta a aparecer como pendente.'}[st];
+    rascunho:'Voltar o pedido para “A fazer”? Ele volta a aparecer como pendente.'}[st];
   const volta = ETAPAS.findIndex(e=>e[0]===st) < ETAPAS.findIndex(e=>e[0]===atual);
   if(volta && st!=='rascunho'){ mudarEtapa(oid, st); telaPedido(oid); return; }
   if(st==='enviado' && !temOC(o)){
@@ -4125,8 +4245,10 @@ async function juntarDesenhos(doc, o){
   }
   return faltou;
 }
+function emailPedidoPara(o){ const P = o && o.pedido; return (P && P.emailPara) || ((E.config.emailRep||{})[grupoRep(P ? P.representada : '')]) || ''; }
 async function pdfPedido(oid){
   const o = acharOrc(oid), P = o.pedido;
+  delete o.rascunho;
   if(!P.representada){ aviso('Escolha para qual representada vai o pedido.'); document.getElementById('p-rep').focus(); return; }
   const inc = P.itens.findIndex(i=>faltaNoItem(i).length);
   if(inc>=0){ aviso(`O item ${P.itens[inc].prod} está sem ${faltaNoItem(P.itens[inc]).join(' e ')}. Corrija no orçamento.`, 4500); return; }
@@ -4144,20 +4266,21 @@ async function pdfPedido(oid){
   }catch(e){ console.error(e); aviso('Não foi possível gerar o PDF.'); return; }
   if(faltou) aviso(`${faltou===1 ? '1 desenho não entrou' : faltou+' desenhos não entraram'} no PDF: ainda não chegaram neste aparelho. Confira a internet.`, 6000);
   const quem = (o.cliente.empresa||o.cliente.nome||'cliente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
-  const nome = `Emissao-de-pedido-RAP-${P.num}-${quem}.pdf`;
+  const nome = nomeOrganizado('Pedido', o, `Emissao-de-pedido-RAP-${P.num}-${quem}.pdf`);
   const arq = new File([blob], nome, {type:'application/pdf'});
   const shareArq = !!(navigator.canShare && navigator.canShare({files:[arq]})), podeCompartilhar = ehCelular() && shareArq, zapShare = shareArq;
   const corpo = `
     <label class="campo" style="margin-top:0"><span>Mensagem para a ${esc(P.representada)} <small>(pode mudar)</small></span>
       <textarea id="a-msg" rows="6">${esc(mensagemPedido(o))}</textarea></label>
-    ${podeCompartilhar ? '' : `<label class="campo"><span>E-mail da ${esc(P.representada)} <small>(para o e-mail; o app guarda para a próxima vez)</small></span>
-      <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(((E.config.emailRep||{})[grupoRep(P.representada)])||'')}" placeholder="pedidos@representada.com.br"></label>`}
+    <label class="campo"><span>E-mail da ${esc(P.representada)} <small>(para o e-mail; o app guarda para a próxima vez)</small></span>
+      <input id="a-para" type="email" inputmode="email" autocomplete="off" value="${esc(emailPedidoPara(o))}" placeholder="pedidos@representada.com.br"></label>
+    ${!outlookConectado() && !podeCompartilhar && emailNoOutlookWeb() ? `<p class="aviso">O Outlook na web não aceita anexo por link. O PDF já foi baixado com o nome ${esc(nome)} — no Outlook, clique em Anexar › Procurar neste computador e escolha esse arquivo.</p>` : ''}
     <div class="acoes" style="margin-top:14px">
       <button class="btn btn-zap btn-cheio" id="a-share">${ic('zap')} Enviar pelo WhatsApp</button>
       <p class="dica-envio">${podeCompartilhar ? 'Escolha o WhatsApp e depois a conversa da representada.' : zapShare ? 'Na janela que abrir, escolha o <b>WhatsApp</b> e depois a conversa da representada: o PDF vai junto. Se o WhatsApp não aparecer na lista, use o link abaixo.' : 'O PDF é baixado e o WhatsApp abre para você escolher a conversa da representada. Depois é só anexar no clipe.'}</p>
       ${zapShare && !podeCompartilhar ? `<button class="link-simples" id="a-zapweb">Abrir no WhatsApp Web (aí o PDF precisa ser anexado no clipe)</button>` : ''}
       <button class="btn btn-sec btn-cheio" id="a-baixar">${ic('baixar')} Baixar PDF</button>
-      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Enviar pelo Outlook' : 'Enviar por e-mail'}</button>
+      <button class="btn btn-sec btn-cheio" id="a-email">${ic('email')} ${podeCompartilhar ? 'Enviar por e-mail' : outlookConectado() ? 'Enviar pelo Outlook (PDF já anexado)' : emailNoOutlookWeb() ? 'Abrir no Outlook (anexar PDF)' : 'Enviar por e-mail'}</button>
       <button class="btn btn-sec btn-cheio" id="a-ver">${ic('olho')} Ver PDF</button>
     </div>
     ${etapa(P)==='rascunho' ? `<div class="conf-env" id="a-conf" hidden><p>Já mandou o pedido para a ${esc(P.representada)}?</p>
@@ -4171,7 +4294,7 @@ async function pdfPedido(oid){
     v.querySelector('#a-enviado').onclick = ()=>{ mudarEtapa(oid,'enviado'); fecharFolha(()=> telaPedido(oid)); };
     v.querySelector('#a-depois').onclick = ()=> fecharFolha();
   }
-  const salvarArq = ()=>{ const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); };
+  const salvarArq = async ()=>{ const foi = await salvarNaPastaRap('Pedido', (P.data||o.data||hojeISO()), nome, blob); if(foi) return true; const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); return false; };
   // mandou pelo WhatsApp ou e-mail: o pedido passa para "Enviado" e o app volta para o Início
   const enviou = (botao, meio, anexar)=>{
     P.pdfEm = agora();
@@ -4183,20 +4306,21 @@ async function pdfPedido(oid){
     if(zapShare){ try{ await navigator.share({files:[arq], text:msg()}); enviou(bZap, 'zap'); }catch(e){ if(e && e.name !== 'AbortError' && !podeCompartilhar) zapWebPed(); } return; }
     zapWebPed();
   };
-  const zapWebPed = ()=>{ salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank'); enviou(bZap, 'zap', true); };
+  const zapWebPed = async ()=>{ await salvarArq(); window.open(`https://wa.me/?text=${encodeURIComponent(msg())}`, '_blank'); enviou(bZap, 'zap', true); };
   if(v.querySelector('#a-zapweb')) v.querySelector('#a-zapweb').onclick = zapWebPed;
-  v.querySelector('#a-baixar').onclick = ()=>{ salvarArq(); marcar(); aviso('PDF salvo na pasta Downloads.', 3500); };
+  v.querySelector('#a-baixar').onclick = async ()=>{ const foi = await salvarArq(); marcar(); aviso(foi ? `PDF salvo em RAP Representações / Pedido / ${pastaMes(P.data||o.data||hojeISO())}.` : 'PDF salvo na pasta Downloads.', 3500); };
   v.querySelector('#a-ver').onclick = ()=>{ window.open(URL.createObjectURL(blob),'_blank'); };
-  bEmail.onclick = ()=>{
+  bEmail.onclick = async ()=>{
+    const ip0 = v.querySelector('#a-para'), para = ip0 ? ip0.value.trim() : '';
+    if(!para || !/@/.test(para)){ aviso('Preencha o e-mail de destino antes de enviar.'); if(ip0) ip0.focus(); return; }
     const assunto = `Emissão de pedido ${P.num} – ${o.cliente.empresa||o.cliente.nome} – RAP Representações`;
     const c = E.config, texto = msg() + `\n${c.cargo||''}\n${c.whats||''}\n${c.email||''}`;
     if(podeCompartilhar){ navigator.share({files:[arq], title:assunto, text:texto}).then(()=>enviou(bEmail, 'email')).catch(()=>{}); return; }
-    // guarda o e-mail da representada para os próximos pedidos
-    const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : '';
-    if(para && /@/.test(para)){ const g = grupoRep(P.representada); E.config.emailRep = {...(E.config.emailRep||{})}; if(E.config.emailRep[g] !== para){ E.config.emailRep[g] = para; mudouGeral(); salvarJa(); } }
+    // guarda o e-mail do pedido e o da representada para os próximos pedidos
+    P.emailPara = para; { const g = grupoRep(P.representada); if(g){ E.config.emailRep = {...(E.config.emailRep||{})}; if(E.config.emailRep[g] !== para){ E.config.emailRep[g] = para; mudouGeral(); } } mudou(o); }
     if(outlookConectado()){ emailPeloOutlook(bEmail, {para, assunto, texto, blob, nome}, ()=> enviou(bEmail, 'outlook')); return; }
-    if(emailNoOutlookWeb()){ salvarArq(); window.open(linkOutlookWeb(para, assunto, texto), '_blank'); enviou(bEmail, 'outlookweb', true); return; }
-    salvarArq(); location.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
+    if(emailNoOutlookWeb()){ await salvarArq(); window.open(linkOutlookWeb(para, assunto, texto), '_blank'); enviou(bEmail, 'outlookweb', true); return; }
+    await salvarArq(); location.href = `mailto:${encodeURIComponent(para)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(texto)}`;
     enviou(bEmail, 'email', true);
   };
 }
@@ -4378,7 +4502,7 @@ function descancelarPedido(oid, silencioso){
   aviso(`Pedido ${P.num} voltou a valer.`);
 }
 
-/* ===== pedidos parados: sem confirmação da representada ou com a entrega passando do prazo ===== */
+/* ===== pedidos parados: sem confirmação da representada (o processo termina no confirmado) ===== */
 function diasDoPrazo(txt){ const m = String(txt||'').match(/(\d+)\s*dias?(\s*[uú]teis)?/i); return m ? {n:Number(m[1]), uteis:!!m[2]} : null; }
 function somaPrazo(iso, pz){
   if(!pz.uteis) return somaDias(iso, pz.n);
@@ -4394,19 +4518,13 @@ function pedidosParados(){
       const ev = dataEtapa(P,'enviado'); if(!ev) return null; const d0 = dataLocal(ev); if(d0 < lim) return null;
       const dias = -diasAte(d0); return dias >= 2 ? {o, st, dias, txt: `Sem confirmação há ${dias} dias`, curto: `Sem confirmação · ${dias} dias`, prox:'confirmado', bt:'Confirmou'} : null;
     }
-    if(st==='confirmado'){
-      const cf = dataEtapa(P,'confirmado'); if(!cf) return null; const d0 = dataLocal(cf); if(d0 < lim) return null;
-      const pz = diasDoPrazo(o.entrega);
-      if(pz){ const prev = somaPrazo(d0, pz); const atraso = -diasAte(prev);
-        return atraso > 0 ? {o, st, dias: atraso, txt: `Entrega era para ${dataBR(prev).slice(0,5)}: confira`, curto: 'Entrega atrasada', prox:'entregue', bt:'Entregue'} : null; }
-      const dias = -diasAte(d0); return dias >= 15 ? {o, st, dias, txt: `Confirmado há ${dias} dias, ainda não entregue`, curto: `Não entregue · ${dias} dias`, prox:'entregue', bt:'Entregue'} : null;
-    }
+    // confirmado e a ultima etapa: nao ha mais nada para acompanhar neste pedido
     return null;
   }).filter(Boolean).sort((a,b)=> b.dias - a.dias);
 }
 async function marcarEtapaInicio(oid, st){
   const o = acharOrc(oid), P = o && o.pedido; if(!P) return;
-  const q = st==='confirmado' ? `A ${grupoRep(P.representada)||'representada'} confirmou o pedido Nº ${P.num}?` : `O material do pedido Nº ${P.num} já foi entregue ao cliente?`;
+  const q = `A ${grupoRep(P.representada)||'representada'} confirmou o pedido Nº ${P.num}?`;
   if(await confirmar(q, 'Sim', 'Ainda não')){ mudarEtapa(oid, st); if(tela.nome==='inicio') telaInicio(); else desenhar(); }
 }
 
@@ -5168,13 +5286,16 @@ async function abrirAnexo(oid, aid){
     return;
   }
   const url = URL.createObjectURL(b);
+  let v = null;
   if(a.tipo==='img'){
-    abrirFolha(a.nome, `<img class="oc-foto" src="${url}" alt="${(a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem de compra'}: ${esc(a.nome)}">`,
-      `<button class="btn btn-sec" onclick="fecharFolha()">Fechar</button><a class="btn btn-pri" href="${url}" download="${esc(a.nome)}">${ic('baixar')} Baixar</a>`);
+    v = abrirFolha(a.nome, `<img class="oc-foto" src="${url}" alt="${(a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem de compra'}: ${esc(a.nome)}">`,
+      `<button class="btn btn-sec" onclick="fecharFolha()">Fechar</button><button class="btn btn-pri" id="an-baixar">${ic('baixar')} Baixar</button>`);
   } else {
     const w = window.open(url, '_blank');
-    if(!w){ const l = document.createElement('a'); l.href = url; l.download = a.nome; document.body.appendChild(l); l.click(); l.remove(); }
+    if(!w){ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaMes((o.pedido && o.pedido.data) || o.data || hojeISO())}.` : 'Arquivo salvo na pasta Downloads.', 3500); }
   }
+  const bb = v ? v.querySelector('#an-baixar') : null;
+  if(bb) bb.onclick = async ()=>{ const tipo = (a.cat||'oc')==='desenho' ? 'Desenhos' : 'Ordem de compra'; const nomeOrg = nomeOrganizado((a.cat||'oc')==='desenho' ? 'Desenho' : 'Ordem-de-compra', o, a.nome); const foi = await salvarNaPastaRap(tipo, (o.pedido && o.pedido.data) || o.data || hojeISO(), nomeOrg, b); if(!foi){ const l = document.createElement('a'); l.href = url; l.download = nomeOrg; document.body.appendChild(l); l.click(); l.remove(); } aviso(foi ? `Arquivo salvo em RAP Representações / ${tipo} / ${pastaMes((o.pedido && o.pedido.data) || o.data || hojeISO())}.` : 'Arquivo salvo na pasta Downloads.', 3500); };
   setTimeout(()=> URL.revokeObjectURL(url), 10*60*1000);
 }
 async function excluirAnexo(oid, aid){
@@ -5616,7 +5737,7 @@ function listaPedidos(){
   const quando = o => dataEtapa(o.pedido, etapa(o.pedido)) || o.pedido.criado || '';
   const por = st => com.filter(o=>etapa(o.pedido)===st).sort((a,b)=> quando(b).localeCompare(quando(a)));
   const canc = A.filter(pedCancelado).sort((a,b)=> b.pedido.canceladoEm.localeCompare(a.pedido.canceladoEm));
-  return {fazer: semPedido(), enviado: por('enviado'), confirmado: por('confirmado'), entregue: por('entregue'), cancelado: canc};
+  return {fazer: semPedido(), enviado: por('enviado'), confirmado: por('confirmado'), cancelado: canc};
 }
 function telaPedidos(){
   app.innerHTML = `
@@ -5632,15 +5753,15 @@ function listarPedidos(){
   const el = document.getElementById('ped-corpo'); if(!el) return;
   const dt = lerDataBusca(buscaPed), resto = dt ? dt.resto : buscaPed;
   const L0 = listaPedidos(), q = norm(resto.trim()), dig = dt ? '' : resto.replace(/\D/g,'');
-  const naData = o => { const P = o.pedido; return [P && P.data, dataFechado(o), P && P.enviadoEm && dataLocal(P.enviadoEm), P && P.confirmadoEm && dataLocal(P.confirmadoEm), P && P.entregueEm && dataLocal(P.entregueEm)].some(dt.teste); };
+  const naData = o => { const P = o.pedido; return [P && P.data, dataFechado(o), P && P.enviadoEm && dataLocal(P.enviadoEm), P && P.confirmadoEm && dataLocal(P.confirmadoEm)].some(dt.teste); };
   const bate = o => (!mesPed || dataDoPedido(o).startsWith(mesPed)) && (!dt || naData(o)) &&
     (!q || textoPedido(o).includes(q) || (dig.length >= 3 && [o.cliente&&o.cliente.cnpj, o.cliente&&o.cliente.tel, o.cliente&&o.cliente.telEmpresa, o.pedido&&o.pedido.num, o.pedido&&o.pedido.ocNum, o.num].join(' ').replace(/\D/g,'').includes(dig)));
   const L = Object.fromEntries(Object.entries(L0).map(([k,l])=>[k, l.filter(bate)]));
   let l = L[filtroPed] || [];
-  const abas = [['fazer','A fazer'],['enviado','Enviados'],['confirmado','Confirmados'],['entregue','Entregues']];
+  const abas = [['fazer','A fazer'],['enviado','Enviados'],['confirmado','Confirmados']];
   const vazio = {fazer:['Nada para fazer','Quando você marcar um orçamento como “Fechado”, ele aparece aqui para virar pedido.'],
     enviado:['Nenhum pedido enviado','Quando você enviar o PDF do pedido pelo WhatsApp ou por e-mail, ele vem para cá sozinho.'],
-    confirmado:['Nenhum confirmado','Quando a representada confirmar, marque no pedido.'], entregue:['Nenhum entregue ainda','Quando o material chegar no cliente, marque como entregue.'],
+    confirmado:['Nenhum confirmado','Quando a representada confirmar, marque no pedido.'],
     cancelado:['Nenhum pedido cancelado','Pedidos cancelados ficam guardados aqui.']}[filtroPed];
   const todasAbas = [...abas, ['cancelado','Cancelados']], nomeAba = k => (todasAbas.find(a=>a[0]===k)||['',''])[1];
   const parados = new Map(pedidosParados().map(x=>[x.o.id, x.txt]));
@@ -5653,7 +5774,7 @@ function listarPedidos(){
     <div class="filtros filtros-per" role="group" aria-label="Período dos pedidos">
       <button class="filtro" aria-pressed="${!mesPed}" onclick="mesPed='';listarPedidos()">Todos os meses</button>
       <button class="filtro filtro-mes" aria-pressed="${!!mesPed}" onclick="escolherMesPed()">${mesPed ? `${rotuloMes(mesPed)} ▾` : 'Escolher mês ▾'}</button></div>
-    <p class="txt-suave ped-ajuda">${{fazer:'Orçamentos fechados esperando o pedido. Toque para montar e enviar.', cancelado:'Pedidos cancelados. Não entram no total vendido nem na comissão.', enviado:'Pedidos já mandados para a representada.', confirmado:'Pedidos que a representada confirmou.', entregue:'Material entregue ao cliente.'}[filtroPed]}</p>
+    <p class="txt-suave ped-ajuda">${{fazer:'Orçamentos fechados esperando o pedido. Toque para montar e enviar.', cancelado:'Pedidos cancelados. Não entram no total vendido nem na comissão.', enviado:'Pedidos já mandados para a representada.', confirmado:'Pedidos que a representada confirmou.'}[filtroPed]}</p>
     <div class="lista">${l.length ? l.map(o => filtroPed==='fazer' ? `<button class="np-item" onclick="emitirPedido('${o.id}')">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(o.pedido?orcDoPedido(o):o).total)}</span>
         <span class="meta">Orçamento Nº ${esc(o.num)} · fechado em ${dataBR(dataFechado(o))}${o.representada ? ' · '+esc(o.representada) : ''}</span>
@@ -5880,20 +6001,19 @@ const GUIA = [
       `Toque em <b>Enviar pelo WhatsApp</b> e escolha a conversa da representada. Ou toque em <b>Enviar por e-mail</b>.`,
       `Pronto. O pedido passa para <b>Enviado</b> sozinho e o app volta para o Início.`],
    dica:`se você só tocar em <b>Baixar PDF</b>, o app pergunta se já mandou o pedido. Se mandou por outro caminho, no pedido toque em <b>Já mandei de outro jeito: marcar como enviado</b>.`},
-  {id:'etapas', t:'Acompanhar o pedido: enviado, confirmado e entregue', k:'etapa confirmado entregue acompanhar andamento status pedido',
-   l:[`Cada pedido passa por 4 etapas: <b>A fazer</b>, <b>Enviado</b>, <b>Confirmado</b> e <b>Entregue</b>.`,
+  {id:'etapas', t:'Acompanhar o pedido: enviado e confirmado', k:'etapa confirmado acompanhar andamento status pedido',
+   l:[`Cada pedido passa por 3 etapas: <b>A fazer</b>, <b>Enviado</b> e <b>Confirmado</b>. O processo termina no confirmado.`,
       `Quando a representada confirmar, abra o pedido e toque em <b>A representada confirmou</b>.`,
-      `Quando o material chegar no cliente, toque em <b>Marcar como entregue</b>.`,
       `Marcou errado? Toque em <b>Voltar para…</b>, logo abaixo do botão.`],
    fim:`Na aba <b>Pedidos</b>, cada etapa tem a sua lista.`, ir:'pedidos'},
   {id:'achar-ped', t:'Achar um pedido', k:'achar buscar procurar pedido numero oc data mes',
-   l:[`Na aba <b>Pedidos</b>, escolha a etapa: A fazer, Enviados, Confirmados ou Entregues.`,
+   l:[`Na aba <b>Pedidos</b>, escolha a etapa: A fazer, Enviados ou Confirmados.`,
       `Busque pelo cliente, CNPJ, número do pedido, número da ordem de compra, produto ou data.`,
       `Use <b>Escolher mês</b> para ver só um mês.`],
    dica:`se o pedido estiver em outra etapa, o app mostra “Achei em:” com o atalho.`, ir:'pedidos'},
-  {id:'acompanhar', t:'Pedidos sem confirmação ou com a entrega atrasada', k:'parado atrasado confirmacao entrega cobrar representada lembrar acompanhar prazo',
-   l:[`No Início, o quadro <b>Para acompanhar</b> também mostra os pedidos que a representada não confirmou depois de 2 dias, e os confirmados cuja entrega passou do prazo.`,
-      `Toque em <b>Ver todos e resolver</b>. Em cada pedido, toque em <b>Confirmou</b>, <b>Entregue</b> ou <b>Lembrar depois</b>.`,
+  {id:'acompanhar', t:'Pedidos sem confirmação', k:'parado confirmacao cobrar representada lembrar acompanhar prazo',
+   l:[`No Início, o quadro <b>Para acompanhar</b> também mostra os pedidos que a representada não confirmou depois de 2 dias.`,
+      `Toque em <b>Ver todos e resolver</b>. Em cada pedido, toque em <b>Confirmou</b> ou <b>Lembrar depois</b>.`,
       `Toque no nome do cliente para abrir o pedido.`],
    dica:`na aba Pedidos, esses pedidos também aparecem com o aviso em amarelo.`},
   {id:'cancelar', t:'Cancelar um pedido', k:'cancelar cancelado desistiu pedido riscar cancelamento',
