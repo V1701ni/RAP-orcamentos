@@ -62,7 +62,9 @@ main{max-width:760px;margin:0 auto;padding:18px 16px 140px}
 .filtros-per .filtro{height:36px;padding:0 13px;font-size:14.5px}
 .filtro{flex:none;border:1px solid var(--linha);background:#fff;border-radius:999px;height:40px;padding:0 16px;font-weight:600;color:var(--texto)}
 .filtro[aria-pressed=true]{background:var(--marinho);border-color:var(--marinho);color:#fff}
-.lista{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.lista{margin-top:10px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}
+.orc-card.ultimo .orc,.orc-card.ultimo .orc-acoes{border-color:var(--azul-vivo);background:#DCE8FB}
+.np-item.ultimo,.cli-item.ultimo{border-color:var(--azul-vivo);background:#DCE8FB}
 .orc{display:flex;flex-direction:column;align-items:stretch;gap:5px;background:#fff;border:1px solid var(--linha);border-radius:var(--raio);padding:14px 16px;text-align:left;width:100%}
 .o-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
 .o-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:3px}
@@ -574,7 +576,7 @@ html.escuro :is(.faixa-info button,.tel-conferir button){border-color:#3A4560;co
 .an-sec h2{font-size:16px;margin:22px 2px 8px;display:flex;align-items:center;gap:8px;color:var(--tinta)}
 .an-sec h2 small{font-size:13px;font-weight:700;color:var(--suave);background:#E8ECF2;border-radius:999px;padding:1px 8px}
 .an-sec.atrasada h2{color:var(--vermelho)}
-.an-lista{display:flex;flex-direction:column;gap:8px}
+.an-lista{display:flex;flex-direction:column;gap:8px;max-height:62vh;overflow-y:auto;overscroll-behavior:contain;padding:2px;scrollbar-width:thin}
 .an-item{display:flex;align-items:stretch;background:var(--branco);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
 .an-item.atrasada{border-left:4px solid var(--vermelho)}
 .an-check{flex:none;width:58px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:#fff;padding:0}
@@ -1674,7 +1676,9 @@ let tela = {nome:'inicio'};
 const telasAnt = [];
 let filtro = 'todos', periodo = 'tudo', ordem = 'recentes', busca = '', mesEscolhido = '';   // mesEscolhido: 'AAAA-MM' ou 'AAAA' (ano inteiro)
 function ir(t){ tela = t; desenhar(); window.scrollTo(0,0); }
-function irComHistorico(t){ telasAnt.push(tela); history.pushState({tela:1}, ''); ir(t); }
+let ultimoAberto = {}, _rolarUltimo = false;   // ultimo item aberto em cada lista, para marcar ao voltar
+function rolarUltimoSePreciso(){ if(!_rolarUltimo) return; _rolarUltimo = false; const u = document.querySelector('.ultimo'); if(u) u.scrollIntoView({block:'nearest'}); }
+function irComHistorico(t){ if(t && t.id){ if(t.nome==='orc') ultimoAberto.orc = t.id; else if(t.nome==='pedido') ultimoAberto.pedido = t.id; else if(t.nome==='cliente') ultimoAberto.cliente = t.id; _rolarUltimo = true; } telasAnt.push(tela); history.pushState({tela:1}, ''); ir(t); }
 function voltar(){ if(history.state) history.back(); else { telasAnt.length = 0; ir({nome:'inicio'}); } }
 
 /* janelas abertas entram no histórico: o voltar do celular fecha só a janela */
@@ -1893,6 +1897,7 @@ function atualizarLista(){
   if(fora) el.insertAdjacentHTML(l.length ? 'beforeend' : 'afterbegin', `<div class="fora-per">${l.length ? 'Tem mais' : 'Não achei neste período, mas tem'} ${fora} em outros períodos. <button class="link-simples" onclick="periodo='tudo';redesenharLista()">Ver todos os períodos</button></div>`);
   const dt = lerDataBusca(busca);
   if(dt && l.length) el.insertAdjacentHTML('afterbegin', `<p class="txt-suave busca-data">Buscando pela data ${esc(dt.rotulo)}${dt.resto ? ` e por “${esc(dt.resto)}”` : ''}.</p>`);
+  rolarUltimoSePreciso();
 }
 const NOME_ST = {aberto:'Em aberto',fechado:'Fechado',perdido:'Perdido'};
 /* em aberto, ainda dentro do prazo e nunca enviado ao cliente (os antigos e vencidos não contam) */
@@ -1923,7 +1928,8 @@ function listaHTML(lista, total){
     const enviado = o.status!=='aberto' ? '' : o.enviadoEm ? `<span class="o-info">Enviado em ${diaMes(dataLocal(o.enviadoEm))}</span>`
       : naoEnviado(o) ? `<span class="etq etq-naoenv">Não enviado</span>` : '';
     const ped = o.pedido && o.pedido.num ? `<span class="etq etq-ped">${ic('caixa',13)} Pedido ${esc(o.pedido.num)} · ${nomeEtapaPed(o)}</span>` : '';
-    return `${div}<div class="orc-card c-${o.status}"><button class="orc" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
+    const ult = ultimoAberto.orc===o.id;
+    return `${div}<div class="orc-card c-${o.status}${ult?' ultimo':''}"><button class="orc" onclick="irComHistorico({nome:'orc',id:'${o.id}'})">
       <span class="o-topo"><span class="cli">${esc(quem)}</span><span class="tot">${moeda(totais(o).total)}</span></span>
       <span class="meta">${meta}</span>
       <span class="o-tags"><span class="status st-${o.status}"><i aria-hidden="true"></i>${NOME_ST[o.status]}${quando ? ` em ${quando}` : ''}</span>${ped}${etiquetaValidade(o)}${enviado}</span>
@@ -4485,6 +4491,7 @@ function telaCliente(oid){
       <div class="lista">${listaHTML(l)}</div>
     </section>
   </main>`;
+  rolarUltimoSePreciso();
 }
 
 /* ===== pedido cancelado: sai do total e da comissão, mas fica registrado (como a linha riscada no caderno) ===== */
@@ -5811,11 +5818,11 @@ function listarPedidos(){
       <button class="filtro" aria-pressed="${!mesPed}" onclick="mesPed='';listarPedidos()">Todos os meses</button>
       <button class="filtro filtro-mes" aria-pressed="${!!mesPed}" onclick="escolherMesPed()">${mesPed ? `${rotuloMes(mesPed)} ▾` : 'Escolher mês ▾'}</button></div>
     <p class="txt-suave ped-ajuda">${{fazer:'Orçamentos fechados esperando o pedido. Toque para montar e enviar.', cancelado:'Pedidos cancelados. Não entram no total vendido nem na comissão.', enviado:'Pedidos já mandados para a representada.', confirmado:'Pedidos que a representada confirmou.'}[filtroPed]}</p>
-    <div class="lista">${l.length ? l.map(o => filtroPed==='fazer' ? `<button class="np-item" onclick="emitirPedido('${o.id}')">
+    <div class="lista">${l.length ? l.map(o => filtroPed==='fazer' ? `<button class="np-item${ultimoAberto.pedido===o.id?' ultimo':''}" onclick="emitirPedido('${o.id}')">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(o.pedido?orcDoPedido(o):o).total)}</span>
         <span class="meta">Orçamento Nº ${esc(o.num)} · fechado em ${dataBR(dataFechado(o))}${o.representada ? ' · '+esc(o.representada) : ''}</span>
         ${o.pedido ? `<span class="np-rasc">Pedido começado, ainda não enviado. Toque para continuar.</span>` : ''}${o.pedido ? chipsAnexos(o, true) : ''}</button>`
-      : `<button class="np-item" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">
+      : `<button class="np-item${ultimoAberto.pedido===o.id?' ultimo':''}" onclick="irComHistorico({nome:'pedido',id:'${o.id}'})">
         <span class="cli">${esc(o.cliente.empresa||o.cliente.nome||'Sem cliente')}</span><span class="tot">${moeda(totais(orcDoPedido(o)).total)}</span>
         <span class="meta">Pedido Nº ${esc(o.pedido.num)} · Orç. ${esc(o.num)} · ${esc(o.pedido.representada||'')} · ${pedCancelado(o) ? 'cancelado em '+dataBR(dataLocal(o.pedido.canceladoEm)) : NOME_ETAPA[etapa(o.pedido)].toLowerCase()+' em '+dataBR(dataLocal(dataEtapa(o.pedido, etapa(o.pedido))))}</span>
         ${parados.has(o.id) ? `<span class="np-rasc">${parados.get(o.id)}</span>` : ''}${chipsAnexos(o)}</button>`).join('')
@@ -5824,6 +5831,7 @@ function listarPedidos(){
     ${filtroPed==='cancelado' ? `<button class="link-simples ped-canc" onclick="filtroPed='enviado';listarPedidos()">Voltar para os pedidos</button>`
       : L0.cancelado.length ? `<button class="link-simples ped-canc" onclick="filtroPed='cancelado';listarPedidos()">Ver pedidos cancelados (${L0.cancelado.length})</button>` : ''}
     ${todosL.length > limitePed ? `<button class="btn btn-sec btn-cheio mais-lista" onclick="limitePed+=60;listarPedidos()">Mostrar mais ${Math.min(60, todosL.length-limitePed)} (de ${todosL.length.toLocaleString('pt-BR')})</button>` : ''}`;
+  rolarUltimoSePreciso();
 }
 
 /* ================= tela: clientes ================= */
@@ -5889,12 +5897,13 @@ function listarClientes(){
   el.innerHTML = l.length ? l.map(g=>{
     const quem = g.c.empresa || g.c.nome;
     const sub = [g.c.empresa && g.c.nome ? g.c.nome : '', g.c.cidade].filter(Boolean).join(' · ');
-    return `<button class="cli-item" onclick="irComHistorico({nome:'cliente',id:'${g.id}'})">
+    return `<button class="cli-item${ultimoAberto.cliente===g.id?' ultimo':''}" onclick="irComHistorico({nome:'cliente',id:'${g.id}'})">
       <span class="ci-nome">${esc(quem)}</span><span class="ci-vend">${g.nf ? moedaCurta(g.vendido) : ''}<small>${g.nf ? 'comprado' : 'ainda não comprou'}</small></span>
       ${sub ? `<span class="ci-sub">${esc(sub)}</span>` : ''}
       <span class="ci-meta">${g.cad ? `Cadastrado em ${dataBR(g.ultima)} · nenhum orçamento ainda` : `${qtdTxt(g.n)}${g.ab ? ` · ${g.ab} em aberto` : ''} · último em ${dataBR(g.ultima)}`}</span>
     </button>`; }).join('')
     : `<div class="vazio"><strong>Nada encontrado</strong>Tente outro nome ou número.</div>`;
+  rolarUltimoSePreciso();
 }
 
 /* ================= guia do app: como fazer cada coisa ================= */
