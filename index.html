@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2864,7 +2865,9 @@ function nomeOrganizado(tipo, o, nomeBase, dataISO){
   const dia = String(dataISO || (o && o.data) || hojeISO()).slice(0,10);
   return `${dia}_${jaTem ? base : tipo+'_'+base}${ext}`;
 }
-function pastaData(dataISO){ const p = String(dataISO||'').slice(0,10).split('-'); return p.length===3 ? p.join(' / ') : String(dataISO||''); }
+const nomeMesPasta = mm => { const n = MESES[Number(mm)-1]||''; return n ? n[0].toUpperCase()+n.slice(1) : mm; };
+const nomeDiaPasta = dataISO => { const p = String(dataISO||'').slice(0,10).split('-'); if(p.length!==3) return p[2]||''; const sem = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][new Date(Number(p[0]), Number(p[1])-1, Number(p[2])).getDay()]; return `Dia ${p[2]} - ${sem}`; };
+function pastaData(dataISO){ const p = String(dataISO||'').slice(0,10).split('-'); return p.length===3 ? `${p[0]} / ${nomeMesPasta(p[1])} / ${nomeDiaPasta(dataISO)}` : String(dataISO||''); }
 let pastaRapHandle = null;
 async function guardarPastaRap(handle){
   pastaRapHandle = handle||null;
@@ -2905,7 +2908,7 @@ async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob){
     const pastaTipo = await handle.getDirectoryHandle(tipo, {create:true});
     const [ano, mes, dia] = String(dataISO||hojeISO()).slice(0,10).split('-');
     let pastaDia = pastaTipo;
-    for(const sub of [ano, mes, dia]) pastaDia = await pastaDia.getDirectoryHandle(sub, {create:true});
+    for(const sub of [ano, nomeMesPasta(mes), nomeDiaPasta(dataISO)]) pastaDia = await pastaDia.getDirectoryHandle(sub, {create:true});
     const fh = await pastaDia.getFileHandle(nomeArq, {create:true});
     const w = await fh.createWritable(); await w.write(blob); await w.close();
     return true;
@@ -2913,7 +2916,7 @@ async function salvarNaPastaRap(tipo, dataISO, nomeArq, blob){
 }
 function secaoPastaRapHTML(){
   return `<section class="bloco"><h2>Pasta no computador — RAP Representações</h2><div class="cartao">
-    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, mês e dia (AAAA / MM / DD), com a data do documento no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
+    <p class="txt-suave">No PC, no Chrome ou no Edge, escolha a pasta uma vez. Depois os PDFs vão direto para Orçamento, Pedido, Ordem de compra ou Desenhos, dentro das pastas de ano, mês e dia (AAAA / Nome do mês / Dia DD - Segunda-feira), com a data do documento no nome. No celular o navegador não deixa escolher pasta e o arquivo vai para Downloads.</p>
     <p class="txt-suave" id="pasta-rap-status">Pasta: ainda não escolhida.</p>
     <div class="acoes"><button class="btn btn-pri btn-cheio" onclick="escolherPastaRap()">Escolher pasta RAP Representações</button>
     <button class="btn btn-sec btn-cheio" onclick="esquecerPastaRap()">Esquecer pasta</button></div>
