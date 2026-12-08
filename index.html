@@ -1678,7 +1678,7 @@ let filtro = 'todos', periodo = 'tudo', ordem = 'recentes', busca = '', mesEscol
 function ir(t){ tela = t; desenhar(); window.scrollTo(0,0); }
 let ultimoAberto = {}, _rolarUltimo = false;   // ultimo item aberto em cada lista, para marcar ao voltar
 function rolarUltimoSePreciso(){ if(!_rolarUltimo) return; _rolarUltimo = false; const u = document.querySelector('.ultimo'); if(u) u.scrollIntoView({block:'nearest'}); }
-function irComHistorico(t){ if(t && t.id){ if(t.nome==='orc') ultimoAberto.orc = t.id; else if(t.nome==='pedido') ultimoAberto.pedido = t.id; else if(t.nome==='cliente') ultimoAberto.cliente = t.id; _rolarUltimo = true; } telasAnt.push(tela); history.pushState({tela:1}, ''); ir(t); }
+function irComHistorico(t){ if(t && t.id){ if(t.nome==='orc') ultimoAberto.orc = t.id; else if(t.nome==='pedido') ultimoAberto.pedido = t.id; else if(t.nome==='cliente') ultimoAberto.cliente = t.id; _rolarUltimo = true; try{ E.config.ultimoAberto = {...ultimoAberto}; mudouGeral(); }catch(e){} } telasAnt.push(tela); history.pushState({tela:1}, ''); ir(t); }
 function voltar(){ if(history.state) history.back(); else { telasAnt.length = 0; ir({nome:'inicio'}); } }
 
 /* janelas abertas entram no histórico: o voltar do celular fecha só a janela */
@@ -2930,31 +2930,32 @@ async function renomearPastasAntigas(){
     await moverArquivos(antiga, nova);
     if(erros === errAntes){ await handle.removeEntry('Relatórios', {recursive:true}); rel = true; }
   }catch(e){ if(!e || e.name !== 'NotFoundError') erros++; }
-  for(const tipo of ['Orçamento','Pedido','Ordem de compra','Desenhos']){
-    let pastaTipo; try{ pastaTipo = await handle.getDirectoryHandle(tipo); }catch(e){ continue; }
-    for await (const [ano, hAno] of pastaTipo.entries()){
-      if(hAno.kind !== 'directory') continue;
-      for await (const [empresa, hEmp] of hAno.entries()){
-        if(hEmp.kind !== 'directory') continue;
-        for await (const [mesNome, hMes] of hEmp.entries()){
-          if(hMes.kind !== 'directory') continue;
-          const mm = String(MESES.indexOf(String(mesNome).toLowerCase()) + 1).padStart(2, '0');
-          if(mm === '00') continue;
-          const diasLista = [];
-          for await (const [diaNome, hDia] of hMes.entries()){ if(hDia.kind === 'directory') diasLista.push([diaNome, hDia]); }
-          for(const [diaNome, hDia] of diasLista){
-            const m = String(diaNome).match(/^Dia (\d{2}) - (.+)$/);
-            if(!m) continue;
-            const novoNome = `Dia ${m[1]}-${mm} - ${m[2]}`;
-            if(novoNome === diaNome) continue;
-            const destino = await hMes.getDirectoryHandle(novoNome, {create:true});
-            const errAntes = erros;
-            await moverArquivos(hDia, destino);
-            if(erros === errAntes){ await hMes.removeEntry(diaNome, {recursive:true}); dias++; }
-          }
+  /* procura pastas de dia em qualquer nivel: pastas salvas antes de a empresa
+     entrar na organizacao ficavam em Tipo / Ano / Mes / Dia..., e as novas em
+     Tipo / Ano / Empresa / Mes / Dia... O mes vem da pasta-mae mais proxima. */
+  const renomearDiasEm = async (pasta, mmPai) => {
+    const entradas = [];
+    for await (const [nome, h] of pasta.entries()){ if(h.kind === 'directory') entradas.push([nome, h]); }
+    for(const [nome, h] of entradas){
+      const idxMes = MESES.indexOf(String(nome).toLowerCase());
+      const mmAqui = idxMes >= 0 ? String(idxMes + 1).padStart(2, '0') : (/^\d{2}$/.test(nome) ? nome : mmPai);
+      const m = String(nome).match(/^Dia (\d{2}) - (.+)$/);
+      if(m && mmAqui){
+        const novoNome = `Dia ${m[1]}-${mmAqui} - ${m[2]}`;
+        if(novoNome !== nome){
+          const destino = await pasta.getDirectoryHandle(novoNome, {create:true});
+          const errAntes = erros;
+          await moverArquivos(h, destino);
+          if(erros === errAntes){ await pasta.removeEntry(nome, {recursive:true}); dias++; }
+          continue;
         }
       }
+      await renomearDiasEm(h, mmAqui);
     }
+  };
+  for(const tipo of ['Orçamento','Pedido','Ordem de compra','Desenhos']){
+    let pastaTipo; try{ pastaTipo = await handle.getDirectoryHandle(tipo); }catch(e){ continue; }
+    await renomearDiasEm(pastaTipo, null);
   }
   aviso(dias || rel ? `Pastas renomeadas: ${rel ? 'Relatórios virou Relatórios de vendas mensais. ' : ''}${dias ? `${dias} ${dias===1 ? 'pasta de dia' : 'pastas de dia'} com o mês no nome.` : ''}${erros ? ` ${erros} ${erros===1 ? 'arquivo não deu para mover' : 'arquivos não deram para mover'}: confira na pasta.` : ''}` : 'Nenhuma pasta antiga para renomear.', 6000);
 }
@@ -3580,7 +3581,7 @@ function telaConfig(){
       <button class="btn btn-sec btn-cheio" onclick="irComHistorico({nome:'produtos'})">Editar lista de produtos</button>
     </div></section>
     <section class="bloco"><h2>Cópia de segurança</h2><div class="cartao">
-      <p style="margin:0 0 12px;color:var(--suave);font-size:15px">${SINC.u ? 'Os orçamentos já ficam guardados na nuvem. A cópia é um reforço extra, guardada como arquivo.' : 'Os orçamentos ficam guardados só neste aparelho. Faça uma cópia de vez em quando, ou para passar tudo para outro aparelho.'}</p>
+      <p style="margin:0 0 12px;color:var(--suave);font-size:15px">${SINC.u ? 'Os orçamentos já ficam guardados na nuvem. A cópia é um reforço extra, guardada como arquivo.' : 'Os orçamentos ficam guardados só neste aparelho. Com a pasta RAP Representações escolhida, o app guarda uma cópia sozinho na pasta, uma vez por semana. Sem pasta, faça uma cópia de vez em quando, ou para passar tudo para outro aparelho.'}</p>
       <p style="margin:0 0 12px;font-size:15px;color:var(--tinta);font-weight:600">${c.ultimaCopia ? `Última cópia: ${quando(c.ultimaCopia)}` : 'Nenhuma cópia salva ainda.'}</p>
       <div class="acoes">
         <button class="btn btn-pri btn-cheio" onclick="exportar()">${ic('baixar')} Salvar cópia</button>
@@ -4759,17 +4760,38 @@ async function pdfVendasMes(){
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000);
   aviso('PDF salvo na pasta Downloads.');
 }
+/* copia de seguranca automatica: uma vez por semana, guarda uma copia na pasta RAP.
+   Sem pasta escolhida, nao faz nada sozinho: a copia continua manual, em Configuracoes. */
+async function verificarCopiaAutomatica(){
+  try{
+    const uc = E.config.ultimaCopia;
+    if(uc && (Date.now() - Date.parse(uc)) < 7*DIA) return;   // ja tem copia recente
+    const handle = await lerPastaRap();
+    if(!handle || !await verificarPermissaoPasta(handle)) return;
+    const pasta = await handle.getDirectoryHandle('Cópia de segurança', {create:true});
+    const fh = await pasta.getFileHandle(`orcamentos-rap-copia-${hojeISO()}.json`, {create:true});
+    const w = await fh.createWritable(); await w.write(JSON.stringify(E, null, 1)); await w.close();
+    E.config.ultimaCopia = agora(); mudouGeral(); salvarJa();
+    aviso('Cópia de segurança guardada na pasta RAP Representações / Cópia de segurança.', 5000);
+  }catch(e){ console.error('copia auto', e); }
+}
+
 /* virada do mes: na primeira abertura do mes novo, cria sozinho o relatorio do mes que acabou */
 async function verificarRelatorioVirada(){
   try{
     const ymAnt = somaMes(hojeISO().slice(0,7), -1);
-    if(E.config.relatorioGerado === ymAnt) return;
-    if(!vendasDoMes(ymAnt).n){ E.config.relatorioGerado = ymAnt; mudouGeral(); salvarJa(); return; }
-    const doc = docVendasMes(ymAnt); if(!doc) return;
-    if(await salvarRelatorioMes(ymAnt, doc.output('blob'))){
-      E.config.relatorioGerado = ymAnt; mudouGeral(); salvarJa();
-      aviso(`Relatório de ${nomeMesAno(ymAnt)} criado em RAP Representações / Relatórios de vendas mensais / ${ymAnt.slice(0,4)} / ${nomeMesPasta(ymAnt.slice(5,7))}.`, 6000);
+    let mes = E.config.relatorioGerado ? somaMes(E.config.relatorioGerado, 1) : ymAnt;
+    const criados = [];
+    while(mes <= ymAnt){
+      if(!vendasDoMes(mes).n){ E.config.relatorioGerado = mes; mudouGeral(); salvarJa(); mes = somaMes(mes, 1); continue; }
+      const doc = docVendasMes(mes); if(!doc){ mes = somaMes(mes, 1); continue; }
+      if(await salvarRelatorioMes(mes, doc.output('blob'))){
+        E.config.relatorioGerado = mes; mudouGeral(); salvarJa();
+        criados.push(nomeMesAno(mes));
+      } else break;   // sem pasta ou sem permissão: tenta de novo na próxima abertura
+      mes = somaMes(mes, 1);
     }
+    if(criados.length) aviso(`Relatório${criados.length>1?'s':''} criado${criados.length>1?'s':''} em RAP Representações / Relatórios de vendas mensais: ${criados.join(', ')}.`, 6000);
   }catch(e){ console.error('virada', e); }
 }
 /* fornecedores novos (ex.: uma representada que não estava na lista) */
@@ -6203,9 +6225,9 @@ const GUIA = [
       `Em <b>Adicionar produto</b>, preencha nome, grupo e unidade e toque em <b>Adicionar</b>.`,
       `Para tirar um produto, toque na lixeira ao lado dele.`]},
   {id:'copia', t:'Cópia de segurança', k:'copia seguranca backup salvar restaurar outro aparelho',
-   p:[`Nas Configurações, em <b>Cópia de segurança</b>, toque em <b>Salvar cópia</b>. Um arquivo vai para a pasta Downloads.`,
+   p:[`Se a pasta RAP Representações estiver escolhida, o app guarda uma cópia sozinho na pasta, uma vez por semana. Sem pasta, toque em <b>Salvar cópia</b> nas Configurações, em <b>Cópia de segurança</b>: um arquivo vai para a pasta Downloads.`,
       `Para trazer de volta, ou passar tudo para outro aparelho, toque em <b>Restaurar cópia</b> e escolha o arquivo.`],
-   dica:`restaurar troca os dados deste aparelho pelos da cópia. Com a conta na nuvem, tudo já fica guardado e a cópia é só um reforço. O Início lembra quando faz tempo que você não salva.`},
+   dica:`restaurar troca os dados deste aparelho pelos da cópia. Com a conta na nuvem, tudo já fica guardado e a cópia é só um reforço. O Início lembra quando faz tempo que você não salva. A cópia automática vai para RAP Representações / Cópia de segurança.`},
   {id:'nuvem', t:'Ver os mesmos orçamentos no celular e no computador', k:'nuvem conta entrar login senha sincronizar celular computador',
    p:[`Nas Configurações, em <b>Conta e nuvem</b>, toque em <b>Entrar na conta</b>.`,
       `Digite o e-mail e a senha e toque em <b>Entrar</b>. Faça isso uma vez em cada aparelho.`,
@@ -6341,7 +6363,7 @@ document.addEventListener('focusin', e=>{
     if(r.bottom > vh - 90 || r.top < 70) el.scrollIntoView({block:'center', behavior:'smooth'});
   }, 350);
 });
-carregarInicio().then(()=>{ desenhar(); verificarRelatorioVirada(); iniciarNuvem(); setTimeout(checarLembretes, 1500); });
+carregarInicio().then(()=>{ ultimoAberto = (E.config && E.config.ultimoAberto) || {}; desenhar(); verificarRelatorioVirada(); verificarCopiaAutomatica(); iniciarNuvem(); setTimeout(checarLembretes, 1500); });
 </script>
 </body>
 </html>
