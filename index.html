@@ -3088,11 +3088,13 @@ async function pdfPronto(o){
     const ip = v.querySelector('#a-para'), para = ip ? ip.value.trim() : (o.cliente.email||'');
     if(!para || !/@/.test(para)){ aviso('Preencha o e-mail de destino antes de enviar.'); if(ip) ip.focus(); return; }
     const c = E.config;
-    const corpoEmail = `Olá${o.cliente.nome?', '+o.cliente.nome:''}!\n\nSegue em anexo o orçamento nº ${o.num}, no valor total de ${moeda(totais(o).total)}.\n\nQualquer dúvida, estou à disposição.\n\n${c.nome}\n${c.cargo}\n${c.whats}\n${c.email}`;
+    // sem a assinatura em texto: no Outlook conectado ela vai como imagem (ASSINATURA_IMGS)
+    const corpoSemAssinatura = `Olá${o.cliente.nome?', '+o.cliente.nome:''}!\n\nSegue em anexo o orçamento nº ${o.num}, no valor total de ${moeda(totais(o).total)}.\n\nQualquer dúvida, estou à disposição.`;
+    const corpoEmail = `${corpoSemAssinatura}\n\n${c.nome}\n${c.cargo}\n${c.whats}\n${c.email}`;
     if(podeCompartilhar){
       navigator.share({files:[arq], title:`Orçamento ${o.num} – RAP Representações`, text:corpoEmail}).then(()=>enviou(bEmail, 'email')).catch(()=>{});
     } else if(outlookConectado()){
-      emailPeloOutlook(bEmail, {para, assunto:`Orçamento ${o.num} – RAP Representações`, texto:corpoEmail, blob, nome}, ()=> enviou(bEmail, 'outlook'));
+      emailPeloOutlook(bEmail, {para, assunto:`Orçamento ${o.num} – RAP Representações`, texto:corpoSemAssinatura, blob, nome}, ()=> enviou(bEmail, 'outlook'));
     } else if(emailNoOutlookWeb()){
       await salvarArq(); window.open(linkOutlookWeb(para, `Orçamento ${o.num} – RAP Representações`, corpoEmail), '_blank');
       enviou(bEmail, 'outlookweb', true);
