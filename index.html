@@ -939,7 +939,39 @@ html.escuro .fx-cat-info.passou{color:#FF8E80} html.escuro .fx-cat-info.perto{co
 html.escuro .fx-cat{border-top-color:var(--linha)} html.escuro .fx-cat:active{background:#1B2640}
 /* lista de lançamentos */
 .fx-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.fx-filtros{scroll-margin-top:96px;align-items:center}
 .fx-filtros .filtro{display:inline-flex;align-items:center;gap:6px}
+.fx-h2{font-size:17px;margin:0 0 8px;color:var(--tinta)}
+.fx-sub{margin:0 0 10px;color:var(--suave);font-size:14px}
+.fx-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--fx-grade);margin:0 0 10px}
+.fx-seg button{border:0;background:transparent;border-radius:9px;min-height:44px;padding:4px 8px;font-weight:700;font-size:15px;color:var(--texto);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.fx-seg button small{font-weight:600;color:var(--suave);font-size:13px;font-variant-numeric:tabular-nums}
+.fx-seg button[aria-pressed=true]{background:var(--branco);color:var(--tinta);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fx-trilho i.ent{background:var(--fx-ent)}
+.fx-cat.sel{background:#EEF4FE;border-radius:10px;padding-left:8px;padding-right:8px}
+html.escuro .fx-cat.sel{background:#1B2640}
+.fx-cat-comp{margin-top:4px;font-size:13.5px;color:var(--suave)}
+.fx-cat-comp .ruim,.fx-comp .ruim{color:#B42318;font-weight:700} .fx-cat-comp .bom,.fx-comp .bom{color:#167A3E;font-weight:700}
+html.escuro .fx-cat-comp .ruim,html.escuro .fx-comp .ruim{color:#FF8E80} html.escuro .fx-cat-comp .bom,html.escuro .fx-comp .bom{color:#7FD9A1}
+.fx-comp{border-top:1px solid var(--linha);padding:9px 16px;font-size:14.5px;color:var(--texto)}
+.fx-filtros .f-cat{gap:7px}
+.fx-filtros .f-atras[aria-pressed=false]{color:#B42318;border-color:#F3C4BE}
+.fx-ordem{margin-left:auto;display:inline-flex}
+.fx-ordem select{height:40px;border:1px solid var(--linha);border-radius:999px;padding:0 12px;background:var(--branco);color:var(--texto);font:inherit;font-weight:600;font-size:15px}
+.fx-resumo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:2px 2px 8px;color:var(--texto);font-size:15px}
+.fx-resumo .v-ent{color:var(--fx-ent);font-weight:700} .fx-resumo .v-sai{color:#A8430F;font-weight:700}
+html.escuro .fx-resumo .v-sai{color:#F29A6A}
+.fx-sub-reps{margin:2px 0 8px 12px;padding-left:10px;border-left:2px solid var(--fx-grade);display:flex;flex-direction:column;gap:2px}
+.fx-rep{display:grid;grid-template-columns:minmax(0,1fr) 70px auto;align-items:center;gap:10px;border:0;background:none;text-align:left;min-height:40px;padding:2px 4px;border-radius:8px;color:var(--texto);font:inherit;font-size:15px}
+.fx-rep span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.fx-rep i{display:block;height:8px;border-radius:3px;background:var(--fx-ent);opacity:.65;min-width:3px}
+.fx-rep b{font-family:Plex,sans-serif;font-variant-numeric:tabular-nums;color:var(--tinta);font-size:15px;text-align:right}
+.fx-rep:active{background:#F1F5FC}
+.fx-com-alerta{background:#FFF6E5;border-color:#F2D29B}
+html.escuro .fx-com-alerta{background:#3A2E14;border-color:#6B5220}
+.fx-cfg-com{border-bottom:1px solid var(--linha);padding-bottom:12px;margin-bottom:4px}
+.fx-vazio-bts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.fx-vazio-bts .btn{min-height:44px}
 .fx-dia{margin:14px 2px 6px;font-size:14px;font-weight:700;color:var(--suave);display:flex;justify-content:space-between;gap:10px}
 .fx-dia:first-child{margin-top:4px}
 .fx-l{display:flex;align-items:stretch;background:var(--branco);border:1px solid var(--linha);border-radius:12px;overflow:hidden}
@@ -5971,7 +6003,8 @@ const FIN_CATS = {
   sai: ['Casa e aluguel','Contas (luz, água, internet)','Mercado','Alimentação fora','Combustível','Carro','Saúde','Educação','Impostos e taxas','Cartão de crédito','Empresa / trabalho','Lazer','Outras despesas']
 };
 const NOME_TIPO = {ent:'Entrada', sai:'Despesa'};
-let mesFin = '', filtroFin = 'todos', buscaFin = '';
+let mesFin = '', filtroFin = 'todos', buscaFin = '', catFin = null, tipoCatFin = 'sai', ordemFin = 'recentes';
+/* catFin = {tipo, cat}: categoria escolhida no quadro (separada da busca, para não sumir tudo ao trocar Entradas/Despesas) */
 
 function finNovo(){ return {lanc:[], series:[], cats:{ent:[...FIN_CATS.ent], sai:[...FIN_CATS.sai]}, limites:{}, altAno:{}, altBase:'', _sincAno:{}, _vistoAno:{}, _sincBase:'', _vistoBase:''}; }
 function migrarFin(D){
@@ -5983,7 +6016,7 @@ function migrarFin(D){
   ['altBase','_sincBase','_vistoBase'].forEach(k=>{ if(typeof F[k] !== 'string') F[k] = ''; });
   /* excluídos há mais de 90 dias saem de vez (o aviso de exclusão já chegou aos outros aparelhos) */
   const velho = l => l.excluido && (Date.now() - Date.parse(l.alterado||0)) > 90*DIA;
-  F.lanc = F.lanc.filter(l=>l && l.id && !velho(l));
+  F.lanc = F.lanc.filter(l=>l && l.id && (l.auto || !velho(l)));
   F.series = F.series.filter(s=>s && s.id && !velho(s));
   return D;
 }
@@ -6013,6 +6046,62 @@ function gerarFixas(ym){
   return criou;
 }
 
+/* --- comissão automática: as vendas de um mês viram entradas "a receber" no mês seguinte, uma por representada --- */
+const slugRep = g => norm(g).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'') || 'sem';
+const comAutoLig = () => fin().comAuto !== false;
+function diaComissao(){ const d = Number(fin().comDia); return d >= 1 && d <= 31 ? d : 10; }
+function catComissao(){
+  const F = fin(); let c = F.cats.ent.find(x=>norm(x).startsWith('comissao'));
+  if(!c){ c = 'Comissão'; F.cats.ent.unshift(c); finMudouBase(); }
+  return c;
+}
+const ehComissao = l => l.tipo==='ent' && (l.auto==='com' || norm(l.cat||'').startsWith('comissao'));
+const comManualNoMes = ym => doMes(ym).filter(l=>l.tipo==='ent' && !l.auto && norm(l.cat||'').startsWith('comissao'));
+function comPrevista(ymPaga){   /* o que o app calcula para cair em ymPaga, pelas vendas do mês anterior */
+  if(typeof vendasDoMes !== 'function') return null;
+  const vm = somaMes(ymPaga, -1), V = vendasDoMes(vm);
+  return {vm, V, total: r2(V.grupos.reduce((s,x)=>s + (Number(x.c.v)||0), 0)), reps: V.grupos.filter(x=>x.c.v > 0).length};
+}
+function gerarComissoes(ym){
+  if(typeof vendasDoMes !== 'function' || !comAutoLig() || !ym) return false;
+  const F = fin(), hoje = chaveMes(new Date());
+  if(!F.comInicio){ F.comInicio = hoje; finMudouBase(); }
+  if(ym < F.comInicio || ym > somaMes(hoje, 1)) return false;
+  if(comManualNoMes(ym).length) return false;           // já lançou à mão: o app não duplica (mostra o aviso para trocar)
+  const P = comPrevista(ym), cat = catComissao(), dia = diaComissao(), vistos = new Set();
+  let mudou = false;
+  P.V.grupos.forEach(x=>{
+    const id = `com-${P.vm}-${slugRep(x.g)}`; vistos.add(id);
+    const v = r2(Number(x.c.v)||0);
+    const obs = `Vendas de ${mesSo(P.vm)}: ${moeda(x.v)}${x.pct!=null ? ` a ${pctTxt(x.pct)}` : ''}${x.c.sem ? ` · ${x.c.sem} ${x.c.sem===1 ? 'venda' : 'vendas'} sem %` : ''}`;
+    let l = F.lanc.find(z=>z.id===id);
+    if(!l){
+      if(!(v > 0)) return;
+      l = {id, auto:'com', rep:x.g, ref:P.vm, tipo:'ent', valor:v, desc:`Comissão ${x.g}`, cat, data:dataNoMes(ym, dia), pago:false, obs, criado:agora()};
+      F.lanc.push(l); finMudouLanc(l); mudou = true; return;
+    }
+    if(l.pago || l.manual || (l.excluido && !l.zerado)) return;   // recebida, mudada à mão ou excluída por você: fica como está
+    if(!(v > 0)){ if(!l.excluido){ l.excluido = true; l.zerado = true; finMudouLanc(l); mudou = true; } return; }
+    const data = l.dataManual ? l.data : dataNoMes(ym, dia);
+    if(l.excluido || l.valor !== v || l.obs !== obs || l.data !== data){
+      const a0 = anoDe(l.data); delete l.excluido; delete l.zerado; Object.assign(l, {valor:v, obs, data}); finMudouLanc(l, a0); mudou = true;
+    }
+  });
+  /* representada que não tem mais venda naquele mês (pedido cancelado, por exemplo) */
+  F.lanc.filter(l=>l.auto==='com' && l.ref===P.vm && !vistos.has(l.id) && !l.pago && !l.manual && !l.excluido)
+    .forEach(l=>{ l.excluido = true; l.zerado = true; finMudouLanc(l); mudou = true; });
+  return mudou;
+}
+function trocarComissaoManual(ym){
+  const manuais = comManualNoMes(ym);
+  manuais.forEach(l=>{ l.excluido = true; finMudouLanc(l); });
+  gerarComissoes(ym); salvarJa(); telaFinancas();
+  avisoDesfazer('Comissão separada por representada.', ()=>{
+    fin().lanc.filter(l=>l.auto==='com' && ymDe(l.data)===ym && !l.pago).forEach(l=>{ l.excluido = true; l.zerado = false; finMudouLanc(l); });
+    manuais.forEach(l=>{ delete l.excluido; finMudouLanc(l); }); salvarJa(); telaFinancas();
+  });
+}
+
 /* --- contas --- */
 function totaisMes(ym){
   const l = doMes(ym);
@@ -6036,14 +6125,21 @@ function telaFinancas(){
   const hoje = chaveMes(new Date());
   if(!mesFin) mesFin = hoje;
   const ym = mesFin;
-  if(gerarFixas(ym) | gerarFixas(hoje)) salvarJa();
+  if(gerarFixas(ym) | gerarFixas(hoje) | gerarComissoes(ym) | gerarComissoes(hoje) | gerarComissoes(somaMes(hoje, 1))) salvarJa();
   const T = totaisMes(ym), mes = mesSo(ym), F = fin();
+  const ymAnt = somaMes(ym, -1), Tant = totaisMes(ymAnt);
+  const compara = (a, b, ruimSeSobe) => {
+    if(!(b > 0)) return '';
+    const p = Math.round((a - b) / b * 100);
+    if(p === 0) return `<span>igual</span>`;
+    const ruim = (p > 0) === ruimSeSobe;
+    return `<span class="${ruim ? 'ruim' : 'bom'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>`;
+  };
+  const compEnt = compara(T.ent, Tant.ent, false), compSai = compara(T.sai, Tant.sai, true);
   const datas = lancAtivos().map(l=>l.data).filter(Boolean).sort();
   const podeVoltar = (datas.length && datas[0].slice(0,7) < ym) || ym > somaMes(hoje,-24);
   const podeIr = ym < somaMes(hoje, 1);
-  const Vm = (typeof vendasDoMes==='function') ? vendasDoMes(ym) : null;
-  const jaComissao = doMes(ym).some(l=>l.tipo==='ent' && norm(l.cat).startsWith('comissao'));
-  const sugereCom = Vm && Vm.c && Vm.c.v > 0 && !jaComissao;
+  const faixasCom = comissaoFaixas(ym);
   app.innerHTML = `
   <header class="topo"><span class="titulo">Finanças</span><span class="espaco"></span>
     <button onclick="formCategorias()" aria-label="Categorias e limites">${ic('engr')}<span class="so-pc">Categorias</span></button></header>
@@ -6053,7 +6149,7 @@ function telaFinancas(){
       <b>${nomeMesAno(ym)}</b>
       <button class="btn btn-sec" onclick="mudarMesFin(1)" ${podeIr ? '' : 'disabled'} aria-label="Próximo mês">${ic('seta',20)}</button>
     </div>
-    ${ym!==hoje ? `<p class="txt-suave" style="text-align:center;margin:-4px 0 10px"><button class="link-simples" style="margin:0" onclick="mesFin='';telaFinancas()">Voltar para ${mesSo(hoje)}</button></p>` : ''}
+    ${ym!==hoje ? `<p class="txt-suave" style="text-align:center;margin:-4px 0 10px"><button class="link-simples" style="margin:0" onclick="mesFin='';limparFiltrosFin();telaFinancas()">Voltar para ${mesSo(hoje)}</button></p>` : ''}
     <section class="fx-hero" aria-label="Resumo de ${mes}">
       <div class="fx-saldo"><small>Saldo de ${mes}</small>
         <strong>${T.saldo < 0 ? '− ' : ''}${moeda(Math.abs(T.saldo))}</strong>
@@ -6063,26 +6159,26 @@ function telaFinancas(){
         <div><span><i class="fx-bola ent"></i>Entradas</span><b>${moeda(T.ent)}</b>${T.aReceber.n ? `<em>${moeda(T.aReceber.v)} a receber</em>` : '<em>&nbsp;</em>'}</div>
         <div><span><i class="fx-bola sai"></i>Despesas</span><b>${moeda(T.sai)}</b>${T.aPagar.n ? `<em>${moeda(T.aPagar.v)} a pagar</em>` : '<em>&nbsp;</em>'}</div>
       </div>
+      ${Tant.n && T.n && (compEnt || compSai) ? `<div class="fx-comp">Comparado com ${mesSo(ymAnt)}: ${compEnt ? `entradas ${compEnt}` : ''}${compEnt && compSai ? ' · ' : ''}${compSai ? `despesas ${compSai}` : ''}</div>` : ''}
       ${T.aPagar.n ? `<div class="fx-pend"><span>Ainda falta pagar <b>${moeda(T.aPagar.v)}</b> em ${T.aPagar.n} ${T.aPagar.n===1 ? 'conta' : 'contas'}.</span>${T.ent ? `<span>Se pagar tudo, sobra <b>${moeda(r2(T.ent - T.sai))}</b>.</span>` : ''}</div>` : ''}
     </section>
     <div class="fx-acoes">
       <button class="btn fx-btn-ent" onclick="formLanc(null,'ent')">${ic('mais',22)} Entrada</button>
       <button class="btn fx-btn-sai" onclick="formLanc(null,'sai')">${ic('baixar',22)} Despesa</button>
     </div>
-    ${sugereCom ? `<div class="faixa-info faixa-azul fx-com" role="status"><p>Sua comissão de ${mes} pelas vendas do app: <b>${moeda(Vm.c.v)}</b>.</p><button onclick="lancarComissao()">Lançar como entrada</button></div>` : ''}
+    ${faixasCom}
     <div class="fx-grade-pc">
       <section class="fx-sec"><h2>Entradas e despesas mês a mês</h2><p class="fx-sub">Últimos 6 meses. Toque num mês para ver os valores.</p>
         <div class="fx-legenda"><span><i class="fx-bola ent"></i>Entradas</span><span><i class="fx-bola sai"></i>Despesas</span></div>
         <div class="fx-graf" id="fx-g-meses"></div>
         <details class="fx-tab"><summary>Ver em tabela</summary><div id="fx-t-meses"></div></details></section>
-      <section class="fx-sec"><h2>Para onde foi o dinheiro em ${mes}</h2><p class="fx-sub">Despesas por categoria${Object.keys(F.limites||{}).length ? ', com o limite que você marcou' : ''}.</p>
-        <div id="fx-cats"></div></section>
+      <section class="fx-sec" id="fx-sec-cats"><div id="fx-cats"></div></section>
     </div>
     <section class="fx-sec" id="fx-sec-saldo"><h2>Saldo dia a dia em ${mes}</h2><p class="fx-sub">Quanto sobrava (ou faltava) a cada dia, somando entradas e tirando despesas.</p>
       <div class="fx-graf" id="fx-g-dias"></div></section>
     <section class="fx-sec"><h2>Lançamentos de ${mes}</h2>
       <div class="fx-filtros" id="fx-filtros"></div>
-      ${T.n > 6 ? `<div class="busca" style="margin:0 0 6px">${ic('busca')}<label class="sr" for="fx-q">Buscar lançamento</label><input id="fx-q" type="search" placeholder="Buscar por nome ou categoria" value="${esc(buscaFin)}" oninput="buscaFin=this.value;listarFin()"></div>` : ''}
+      ${T.n > 4 || buscaFin ? `<div class="busca" style="margin:0 0 6px">${ic('busca')}<label class="sr" for="fx-q">Buscar lançamento</label><input id="fx-q" type="search" placeholder="Buscar por nome, categoria ou observação" value="${esc(buscaFin)}" oninput="buscaFin=this.value;listarFin()"></div>` : ''}
       <div id="fx-lista"></div></section>
     <div class="fx-rodape">
       <button class="btn btn-sec" onclick="pdfFinMes()" ${T.n ? '' : 'disabled'}>${ic('pdf')} PDF de ${mes}</button>
@@ -6094,7 +6190,8 @@ function telaFinancas(){
   desenharGraficosFin();
   listarFin();
 }
-function mudarMesFin(k){ mesFin = somaMes(mesFin || chaveMes(new Date()), k); filtroFin = 'todos'; buscaFin = ''; telaFinancas(); window.scrollTo(0,0); }
+function limparFiltrosFin(){ filtroFin = 'todos'; buscaFin = ''; catFin = null; }
+function mudarMesFin(k){ mesFin = somaMes(mesFin || chaveMes(new Date()), k); limparFiltrosFin(); telaFinancas(); window.scrollTo(0,0); }
 function desenharGraficosFin(){
   const ym = mesFin || chaveMes(new Date());
   grafMeses(document.getElementById('fx-g-meses'), document.getElementById('fx-t-meses'), ym);
@@ -6175,34 +6272,81 @@ function grafMeses(box, tabBox, ym){
   svg.addEventListener('pointerleave', ()=>{ ultimo = -1; esconderDica(box); box.querySelectorAll('.sombra').forEach(r=>r.classList.remove('on')); });
   svg.addEventListener('click', e=>{
     const a = e.target.closest('.alvo'); if(!a) return; const i = Number(a.dataset.i);
-    if(D[i].m !== ym && (e.pointerType==='mouse' || box._ultToque===i)){ mesFin = D[i].m; filtroFin='todos'; buscaFin=''; telaFinancas(); return; }
+    if(D[i].m !== ym && (e.pointerType==='mouse' || box._ultToque===i)){ mesFin = D[i].m; limparFiltrosFin(); telaFinancas(); return; }
     box._ultToque = i; mostrar(i, e);
   });
 }
 
-/* quadro 2: despesas por categoria, com limite */
+/* quadro 2: por categoria, com botão para trocar entre despesas e entradas */
 function catsHTML(box, ym){
   if(!box) return;
-  const L = porCategoria(ym, 'sai'), lim = fin().limites || {};
-  const semGasto = Object.keys(lim).filter(c=>lerNum(lim[c]) > 0 && !L.some(x=>x.cat===c) && fin().cats.sai.includes(c));
-  if(!L.length && !semGasto.length){ box.innerHTML = `<p class="txt-suave" style="margin:4px 0 0">Nenhuma despesa em ${mesSo(ym)}.</p>`; return; }
-  const tot = L.reduce((s,x)=>s+x.v,0) || 1;
-  const max = Math.max(...L.map(x=>Math.max(x.v, lerNum(lim[x.cat])||0)), ...semGasto.map(c=>lerNum(lim[c])), 1);
-  const linha = (cat, v) => {
-    const l = lerNum(lim[cat]) || 0, pct = Math.round(v / tot * 100);
-    let info = '';
-    if(l > 0){
-      if(v > l) info = `<div class="fx-cat-info passou">${ic('baixo',16)} Passou ${moeda(r2(v-l))} do limite de ${moeda(l)}</div>`;
-      else if(v >= l*0.85) info = `<div class="fx-cat-info perto">${ic('ajuda',16)} Perto do limite: sobram ${moeda(r2(l-v))} de ${moeda(l)}</div>`;
-      else info = `<div class="fx-cat-info">${ic('check',16)} Dentro do limite: sobram ${moeda(r2(l-v))} de ${moeda(l)}</div>`;
+  const totE = totaisMes(ym), temSai = totE.sai > 0, temEnt = totE.ent > 0;
+  if(tipoCatFin==='sai' && !temSai && temEnt) tipoCatFin = 'ent';
+  if(tipoCatFin==='ent' && !temEnt && temSai) tipoCatFin = 'sai';
+  const tipo = tipoCatFin, ehSai = tipo==='sai', mes = mesSo(ym);
+  const L = porCategoria(ym, tipo), lim = ehSai ? (fin().limites || {}) : {};
+  const ymAnt = somaMes(ym, -1), mesAnt = mesSo(ymAnt);
+  const Lant = new Map(porCategoria(ymAnt, tipo).map(x=>[x.cat, x.v])), temAnt = doMes(ymAnt).some(l=>l.tipo===tipo);
+  const semGasto = ehSai ? Object.keys(lim).filter(c=>lerNum(lim[c]) > 0 && !L.some(x=>x.cat===c) && fin().cats.sai.includes(c)) : [];
+  const cab = `<h2 class="fx-h2">${ehSai ? 'Para onde foi o dinheiro' : 'De onde veio o dinheiro'} em ${mes}</h2>
+    <div class="fx-seg" role="group" aria-label="Ver por categoria">
+      <button type="button" data-tc="sai" aria-pressed="${ehSai}"><i class="fx-bola sai"></i>Despesas <small>${moeda(totE.sai)}</small></button>
+      <button type="button" data-tc="ent" aria-pressed="${!ehSai}"><i class="fx-bola ent"></i>Entradas <small>${moeda(totE.ent)}</small></button></div>
+    <p class="fx-sub">${ehSai ? `Despesas por categoria${Object.keys(lim).length ? ', com o limite que você marcou' : ''}.` : 'Entradas por categoria.'}${temAnt ? ` Comparando com ${mesAnt}.` : ''} Toque numa categoria para ver os lançamentos dela.</p>`;
+  let corpo;
+  if(!L.length && !semGasto.length) corpo = `<p class="txt-suave" style="margin:4px 0 0">${ehSai ? 'Nenhuma despesa' : 'Nenhuma entrada'} em ${mes}.</p>`;
+  else {
+    const tot = L.reduce((s,x)=>s+x.v,0) || 1;
+    const max = Math.max(...L.map(x=>Math.max(x.v, lerNum(lim[x.cat])||0)), ...semGasto.map(c=>lerNum(lim[c])), 1);
+    const linha = (cat, v) => {
+      const l = lerNum(lim[cat]) || 0, pct = Math.round(v / tot * 100);
+      let info = '';
+      if(l > 0){
+        if(v > l) info = `<div class="fx-cat-info passou">${ic('baixo',16)} Passou ${moeda(r2(v-l))} do limite de ${moeda(l)}</div>`;
+        else if(v >= l*0.85) info = `<div class="fx-cat-info perto">${ic('ajuda',16)} Perto do limite: sobram ${moeda(r2(l-v))} de ${moeda(l)}</div>`;
+        else info = `<div class="fx-cat-info">${ic('check',16)} Dentro do limite: sobram ${moeda(r2(l-v))} de ${moeda(l)}</div>`;
+      }
+      let comp = '';
+      if(temAnt){
+        const a = Lant.get(cat) || 0, d = r2(v - a);
+        if(!a && v) comp = `<span>Não teve em ${mesAnt}</span>`;
+        else if(Math.abs(d) < 0.005) comp = `<span>Igual a ${mesAnt}</span>`;
+        else { const ruim = (d > 0) === ehSai; comp = `<span class="${ruim ? 'ruim' : 'bom'}">${d > 0 ? '▲' : '▼'} ${moeda(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'} que em ${mesAnt}</span>`; }
+      }
+      const sel = catFin && catFin.tipo===tipo && catFin.cat===cat;
+      return `<button class="fx-cat${sel ? ' sel' : ''}" data-cat="${esc(cat)}" aria-pressed="${!!sel}" aria-label="${esc(cat)}: ${moeda(v)}. Ver os lançamentos">
+        <div class="fx-cat-topo"><b>${esc(cat)}</b><span>${moeda(v)}${v ? `<small>${pct}%</small>` : ''}</span></div>
+        <div class="fx-trilho"><i class="${tipo}" style="width:${(v/max*100).toFixed(2)}%;${v ? '' : 'display:none'}"></i>${l > 0 ? `<span class="lim" style="left:calc(${(l/max*100).toFixed(2)}% - 1px)" title="Limite"></span>` : ''}</div>${info}${comp ? `<div class="fx-cat-comp">${comp}</div>` : ''}</button>`;
+    };
+    corpo = L.map(x=>{
+      let h = linha(x.cat, x.v);
+      if(!ehSai && norm(x.cat).startsWith('comissao')){
+        const m = new Map(); doMes(ym).filter(l=>l.tipo==='ent' && catDe(l)===x.cat).forEach(l=>{ const k = l.rep || (l.desc && norm(l.desc)!==norm(x.cat) ? l.desc : 'Sem representada'); m.set(k, r2((m.get(k)||0) + l.valor)); });
+        const R = [...m.entries()].sort((a,b)=>b[1]-a[1]);
+        if(R.length) h += `<div class="fx-sub-reps" aria-label="Comissão por representada">${R.map(([r,v])=>`<button type="button" class="fx-rep" data-rep="${esc(r)}"><span>${esc(r)}</span><i style="width:${(v/x.v*100).toFixed(1)}%"></i><b>${moeda(v)}</b></button>`).join('')}</div>`;
+      }
+      return h;
+    }).join('') + semGasto.map(c=>linha(c, 0)).join('');
+    if(temAnt){
+      const sumiu = [...Lant.keys()].filter(c=>!L.some(x=>x.cat===c));
+      if(sumiu.length) corpo += `<p class="nota" style="margin-top:8px">Em ${mesAnt} também teve: ${sumiu.map(c=>`${esc(c)} (${moeda(Lant.get(c))})`).join(', ')}.</p>`;
     }
-    return `<button class="fx-cat" data-cat="${esc(cat)}" aria-label="${esc(cat)}: ${moeda(v)}. Ver os lançamentos">
-      <div class="fx-cat-topo"><b>${esc(cat)}</b><span>${moeda(v)}${v ? `<small>${pct}%</small>` : ''}</span></div>
-      <div class="fx-trilho"><i style="width:${(v/max*100).toFixed(2)}%;${v ? '' : 'display:none'}"></i>${l > 0 ? `<span class="lim" style="left:calc(${(l/max*100).toFixed(2)}% - 1px)" title="Limite"></span>` : ''}</div>${info}</button>`;
+    if(ehSai) corpo += Object.keys(lim).length ? `<p class="nota" style="margin-top:8px">A risca escura na barra é o limite do mês.</p>` : `<button class="link-simples" onclick="formCategorias()">Marcar um limite por categoria</button>`;
+  }
+  box.innerHTML = cab + corpo;
+  box.onclick = e=>{
+    const rp = e.target.closest('[data-rep]');
+    if(rp){ catFin = null; filtroFin = 'ent'; buscaFin = rp.dataset.rep; const q = document.getElementById('fx-q'); if(q) q.value = buscaFin; listarFin(); document.getElementById('fx-filtros').scrollIntoView({behavior:'smooth', block:'start'}); return; }
+    const t = e.target.closest('[data-tc]');
+    if(t){ if(t.dataset.tc !== tipoCatFin){ tipoCatFin = t.dataset.tc; catsHTML(box, ym); } return; }
+    const b = e.target.closest('[data-cat]'); if(!b) return;
+    const cat = b.dataset.cat;
+    if(catFin && catFin.tipo===tipo && catFin.cat===cat){ catFin = null; catsHTML(box, ym); listarFin(); return; }
+    catFin = {tipo, cat}; filtroFin = tipo; buscaFin = '';
+    const q = document.getElementById('fx-q'); if(q) q.value = '';
+    catsHTML(box, ym); listarFin();
+    document.getElementById('fx-filtros').scrollIntoView({behavior:'smooth', block:'start'});
   };
-  box.innerHTML = L.map(x=>linha(x.cat, x.v)).join('') + semGasto.map(c=>linha(c, 0)).join('')
-    + (Object.keys(lim).length ? `<p class="nota" style="margin-top:8px">A risca escura na barra é o limite do mês. Toque numa categoria para ver os lançamentos dela.</p>` : `<button class="link-simples" onclick="formCategorias()">Marcar um limite por categoria</button>`);
-  box.onclick = e=>{ const b = e.target.closest('[data-cat]'); if(!b) return; filtroFin = 'todos'; buscaFin = b.dataset.cat; const q = document.getElementById('fx-q'); if(q) q.value = buscaFin; listarFin(); document.getElementById('fx-lista').scrollIntoView({behavior:'smooth', block:'start'}); };
 }
 
 /* gráfico 3: saldo acumulado dia a dia */
@@ -6251,7 +6395,7 @@ function grafDias(box, ym){
 function itemFinHTML(l, comData){
   const T = l.tipo, cat = l.cat || '';
   const est = l.pago ? '' : atrasada(l) ? `<span class="etq etq-atras">${T==='sai' ? 'Atrasada' : 'Não recebida'}</span>` : `<span class="etq etq-pend">${T==='sai' ? 'A pagar' : 'A receber'}${venceLogo(l) ? ' · ' + textoDiaFin(l.data) : ''}</span>`;
-  const fixa = l.serie ? `<span class="etq etq-fixa">Todo mês</span>` : '';
+  const fixa = l.serie ? `<span class="etq etq-fixa">Todo mês</span>` : l.auto==='com' ? `<span class="etq etq-fixa">Vendas de ${mesSo(l.ref)}</span>` : '';
   return `<div class="fx-l ${T}">
     <button class="fx-l-abrir" data-abrir="${l.id}" aria-label="${NOME_TIPO[T]}: ${esc(l.desc||cat)}, ${moeda(l.valor)}. Abrir">
       <span class="fx-l-txt"><b>${esc(l.desc || cat || NOME_TIPO[T])}</b><small>${comData ? esc(textoDiaFin(l.data)) + ' · ' : ''}${esc(cat)}${est}${fixa}</small></span>
@@ -6265,20 +6409,54 @@ function textoDiaFin(iso){
   const [a,m,d] = iso.split('-').map(Number);
   return `${DIAS_SEM[new Date(a,m-1,d).getDay()]}, ${diaMes(iso)}`;
 }
+const catDe = x => x.cat || (x.tipo==='ent' ? 'Outras entradas' : 'Outras despesas');
+function filtroFinPor(k){
+  filtroFin = k;
+  if(catFin && (k==='ent' || k==='sai') && catFin.tipo !== k) catFin = null;   // categoria de despesa não combina com "Entradas"
+  listarFin(); const b = document.getElementById('fx-cats'); if(b) catsHTML(b, mesFin || chaveMes(new Date()));
+}
+function tirarCatFin(){ catFin = null; listarFin(); const b = document.getElementById('fx-cats'); if(b) catsHTML(b, mesFin || chaveMes(new Date())); }
+function limparBuscaFin(){ buscaFin = ''; const q = document.getElementById('fx-q'); if(q) q.value = ''; listarFin(); }
+function verTodosFin(){ limparFiltrosFin(); const q = document.getElementById('fx-q'); if(q) q.value = ''; listarFin(); const b = document.getElementById('fx-cats'); if(b) catsHTML(b, mesFin || chaveMes(new Date())); }
 function listarFin(){
   const el = document.getElementById('fx-lista'), fl = document.getElementById('fx-filtros'); if(!el) return;
   const ym = mesFin || chaveMes(new Date()), todos = doMes(ym);
-  const cont = {todos:todos.length, ent:todos.filter(l=>l.tipo==='ent').length, sai:todos.filter(l=>l.tipo==='sai').length, pend:todos.filter(l=>!l.pago).length};
-  if(fl) fl.innerHTML = [['todos','Todos'],['ent','Entradas'],['sai','Despesas'],['pend','A pagar / receber']].map(([k,t])=>
-    `<button class="filtro" aria-pressed="${filtroFin===k}" onclick="filtroFin='${k}';listarFin()">${t}<span class="f-n">${cont[k]}</span></button>`).join('');
+  const cont = {todos:todos.length, ent:todos.filter(l=>l.tipo==='ent').length, sai:todos.filter(l=>l.tipo==='sai').length, pend:todos.filter(l=>!l.pago).length, atras:todos.filter(atrasada).length};
+  const chips = [['todos','Todos'],['ent','Entradas'],['sai','Despesas'],['pend','A pagar / receber']];
+  if(cont.atras || filtroFin==='atras') chips.push(['atras','Atrasadas']);
+  if(fl) fl.innerHTML = chips.map(([k,t])=>
+    `<button class="filtro${k==='atras' ? ' f-atras' : ''}" aria-pressed="${filtroFin===k}" onclick="filtroFinPor('${k}')">${t}<span class="f-n">${cont[k]}</span></button>`).join('')
+    + (catFin ? `<button class="filtro f-cat" aria-pressed="true" onclick="tirarCatFin()" aria-label="Tirar o filtro da categoria ${esc(catFin.cat)}"><i class="fx-bola ${catFin.tipo}"></i>${esc(catFin.cat)} ${ic('x',16)}</button>` : '')
+    + (todos.length > 1 ? `<label class="fx-ordem"><span class="sr">Ordem</span><select onchange="ordemFin=this.value;listarFin()">
+        ${[['recentes','Mais recentes'],['antigos','Mais antigos'],['maior','Maior valor'],['menor','Menor valor']].map(([k,t])=>`<option value="${k}"${ordemFin===k?' selected':''}>${t}</option>`).join('')}</select></label>` : '');
   if(!todos.length){ el.innerHTML = `<div class="vazio" style="padding:24px 10px"><strong>Nenhum lançamento em ${mesSo(ym)}</strong>Use os botões “Entrada” e “Despesa” lá em cima. Contas que se repetem (aluguel, luz, internet) você marca como “todo mês” e elas aparecem sozinhas.</div>`; return; }
   const q = norm(buscaFin.trim());
-  let l = todos.filter(x=> filtroFin==='todos' || (filtroFin==='pend' ? !x.pago : x.tipo===filtroFin));
-  if(q) l = l.filter(x=> norm(`${x.desc} ${x.cat} ${x.obs||''}`).includes(q));
-  if(!l.length){ el.innerHTML = `<div class="vazio" style="padding:20px 10px"><strong>Nada encontrado</strong>${q ? `<button class="link-simples" onclick="buscaFin='';const q=document.getElementById('fx-q');if(q)q.value='';listarFin()">Limpar a busca</button>` : 'Tente outro filtro.'}</div>`; return; }
-  l.sort((a,b)=> b.data.localeCompare(a.data) || (b.criado||'').localeCompare(a.criado||''));
+  let l = todos.filter(x=> filtroFin==='todos' || (filtroFin==='pend' ? !x.pago : filtroFin==='atras' ? atrasada(x) : x.tipo===filtroFin));
+  if(catFin) l = l.filter(x=> x.tipo===catFin.tipo && catDe(x)===catFin.cat);
+  if(q) l = l.filter(x=> norm(`${x.desc} ${x.cat} ${x.rep||''} ${x.obs||''} ${valorCampo(x.valor)}`).includes(q));
+  const filtrado = filtroFin!=='todos' || catFin || q;
+  if(!l.length){
+    const motivos = [];
+    if(filtroFin!=='todos') motivos.push(`<b>${chips.find(c=>c[0]===filtroFin)[1]}</b>`);
+    if(catFin) motivos.push(`categoria <b>${esc(catFin.cat)}</b>`);
+    if(q) motivos.push(`busca “<b>${esc(buscaFin.trim())}</b>”`);
+    el.innerHTML = `<div class="vazio" style="padding:20px 10px"><strong>Nada encontrado</strong>Nenhum lançamento com ${motivos.join(' + ')}.
+      <div class="fx-vazio-bts">${catFin ? `<button class="btn btn-sec" onclick="tirarCatFin()">Tirar a categoria</button>` : ''}${q ? `<button class="btn btn-sec" onclick="limparBuscaFin()">Limpar a busca</button>` : ''}<button class="btn btn-sec" onclick="verTodosFin()">Ver todos (${todos.length})</button></div></div>`;
+    return;
+  }
+  const porValor = ordemFin==='maior' || ordemFin==='menor';
+  if(porValor) l.sort((a,b)=> ordemFin==='maior' ? b.valor-a.valor : a.valor-b.valor);
+  else if(ordemFin==='antigos') l.sort((a,b)=> a.data.localeCompare(b.data) || (a.criado||'').localeCompare(b.criado||''));
+  else l.sort((a,b)=> b.data.localeCompare(a.data) || (b.criado||'').localeCompare(a.criado||''));
+  let resumo = '';
+  if(filtrado){
+    const e = r2(l.filter(x=>x.tipo==='ent').reduce((s,x)=>s+x.valor,0)), d = r2(l.filter(x=>x.tipo==='sai').reduce((s,x)=>s+x.valor,0));
+    const partes = []; if(e) partes.push(`<span class="v-ent">+ ${moeda(e)}</span>`); if(d) partes.push(`<span class="v-sai">− ${moeda(d)}</span>`);
+    resumo = `<div class="fx-resumo"><span>${l.length} ${l.length===1 ? 'lançamento' : 'lançamentos'}: ${partes.join(' · ')}</span><button class="link-simples" style="margin:0;min-height:36px" onclick="verTodosFin()">Ver todos</button></div>`;
+  }
+  if(porValor){ el.innerHTML = resumo + l.map(x=>itemFinHTML(x, true)).join(''); el.onclick = cliqueLancFin; return; }
   const grupos = new Map(); l.forEach(x=>{ if(!grupos.has(x.data)) grupos.set(x.data, []); grupos.get(x.data).push(x); });
-  el.innerHTML = (q ? `<p class="txt-suave" style="margin:2px 2px 8px">Mostrando “${esc(buscaFin)}”: ${moeda(r2(l.reduce((s,x)=>s+sinal(x)*x.valor,0)))} no total. <button class="link-simples" style="margin:0;min-height:36px" onclick="buscaFin='';const q=document.getElementById('fx-q');if(q)q.value='';listarFin()">Ver todos</button></p>` : '')
+  el.innerHTML = resumo
     + [...grupos.entries()].map(([d, xs])=>{ const tot = r2(xs.reduce((s,x)=>s+sinal(x)*x.valor,0));
       return `<div class="fx-dia"><span>${textoDiaFin(d)[0].toUpperCase()+textoDiaFin(d).slice(1)}</span><span>${tot>=0?'+':'−'} ${moeda(Math.abs(tot))}</span></div>${xs.map(x=>itemFinHTML(x)).join('')}`; }).join('');
   el.onclick = cliqueLancFin;
@@ -6315,6 +6493,7 @@ function formLanc(id, tipoNovo, pre){
     <div class="fx-tipo" role="group" aria-label="Tipo">
       <button type="button" class="ent" data-t="ent">${ic('mais',20)} Entrada</button>
       <button type="button" class="sai" data-t="sai">${ic('baixar',20)} Despesa</button></div>
+    ${atual && atual.auto==='com' ? `<p class="faixa-info fx-com" style="margin:0 0 12px"><span>Lançada sozinha pelas vendas de ${nomeMesAno(atual.ref)} da ${esc(atual.rep)}. ${atual.manual ? 'Você mudou o valor, então o app não mexe mais nela.' : 'Se as vendas mudarem, o valor acompanha até você marcar “Já recebi”. Se mudar o valor aqui (por exemplo, veio diferente), ele fica como você colocou.'}</span></p>` : ''}
     <label class="campo"><span>Valor</span><div class="fx-valor"><b>R$</b><input id="fx-valor" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${atual ? valorCampo(atual.valor) : pre && pre.valor ? valorCampo(pre.valor) : ''}"></div></label>
     <label class="campo"><span id="fx-desc-rot">O que foi?</span>
       <input id="fx-desc" list="fx-descs" autocapitalize="sentences" value="${esc(atual ? atual.desc : (pre && pre.desc) || '')}" placeholder=""></label>
@@ -6326,6 +6505,7 @@ function formLanc(id, tipoNovo, pre){
       : serie ? `<label class="fx-check"><input type="checkbox" id="fx-prox"><span>Mudar também nos próximos meses <small>Sem marcar, a mudança vale só para ${mesSo(ymDe(atual.data))}.</small></span></label>` : ''}
     <label class="campo"><span>Observação <small>(opcional)</small></span><input id="fx-obs" value="${esc(atual ? atual.obs||'' : '')}" placeholder="Ex.: parcela 3 de 10"></label>
     ${atual ? `<div class="fx-mais">
+      <button type="button" class="btn btn-sec btn-cheio" id="fx-dup">${ic('copia')} Lançar de novo (cópia)</button>
       ${serie ? `<button type="button" class="btn btn-sec btn-cheio" id="fx-parar">${ic('x')} Parar de repetir depois de ${mesSo(ymDe(atual.data))}</button>` : ''}
       <button type="button" class="btn btn-perigo btn-cheio" id="fx-exc">${ic('lixo')} ${serie ? `Excluir só a de ${mesSo(ymDe(atual.data))}` : 'Excluir lançamento'}</button></div>` : ''}`,
     `<button class="btn btn-sec" onclick="fecharFolha()">Cancelar</button><button class="btn btn-pri" id="fx-ok">${atual ? 'Salvar' : 'Lançar'}</button>`);
@@ -6366,6 +6546,7 @@ function formLanc(id, tipoNovo, pre){
     const pago = cbPago.checked;
     if(atual){
       const anoAntes = anoDe(atual.data);
+      if(atual.auto==='com'){ if(r2(atual.valor) !== valor || atual.tipo !== tipo) atual.manual = true; if(atual.data !== data) atual.dataManual = true; }
       Object.assign(atual, {tipo, valor, desc, cat:catF, data, pago, obs}); if(pago && !atual.pagoEm) atual.pagoEm = agora(); if(!pago) delete atual.pagoEm;
       finMudouLanc(atual, anoAntes);
       const prox = v.querySelector('#fx-prox');
@@ -6393,6 +6574,8 @@ function formLanc(id, tipoNovo, pre){
       aviso(`${atual ? 'Salvo' : NOME_TIPO[tipo] + ' lançada'}: ${moeda(valor)}${ymNovo!==ymTela && tela.nome==='financas' ? ` (em ${mesSo(ymNovo)})` : ''}.`);
     });
   };
+  const dup = v.querySelector('#fx-dup');
+  if(dup) dup.onclick = ()=>{ const c = {valor:atual.valor, desc:atual.desc, cat:atual.cat}; fecharFolha(()=>formLanc(null, atual.tipo, c)); };
   const exc = v.querySelector('#fx-exc');
   if(exc) exc.onclick = async ()=>{
     if(!await confirmar(serie ? `Excluir “${atual.desc||atual.cat}” só de ${mesSo(ymDe(atual.data))}? Nos outros meses ela continua.` : `Excluir “${atual.desc||atual.cat}” de ${moeda(atual.valor)}?`)) return;
@@ -6408,6 +6591,25 @@ function formLanc(id, tipoNovo, pre){
     salvarJa(); fecharFolha(()=>{ redesenharFin(); aviso('Não vai mais repetir.'); });
   };
 }
+function comissaoFaixas(ym){
+  if(typeof vendasDoMes !== 'function') return '';
+  const F = fin(), hoje = chaveMes(new Date()), out = [];
+  const P = comPrevista(ym);
+  /* lançou à mão, tudo junto: oferece trocar pelo detalhe */
+  const man = comManualNoMes(ym);
+  if(comAutoLig() && man.length && P.total > 0 && ym >= (F.comInicio || hoje))
+    out.push(`<div class="faixa-info faixa-azul fx-com" role="status"><p>A comissão de ${mesSo(ym)} foi lançada à mão (${moeda(r2(man.reduce((s,x)=>s+x.valor,0)))}), sem separar por representada. Pelas vendas de ${mesSo(P.vm)}, o app calcula <b>${moeda(P.total)}</b> em ${P.reps} ${P.reps===1 ? 'representada' : 'representadas'}.</p><button onclick="trocarComissaoManual('${ym}')">Separar por representada</button></div>`);
+  /* representada que vendeu e está sem % */
+  const semPct = P.V.grupos.filter(x=>x.c.sem && x.g!=='Sem representada');
+  if(comAutoLig() && semPct.length && ym >= (F.comInicio || hoje))
+    out.push(`<div class="faixa-info fx-com fx-com-alerta" role="status"><p>Falta a % de comissão de ${semPct.map(x=>`<b>${esc(x.g)}</b>`).join(', ')} nas vendas de ${mesSo(P.vm)}. Sem ela, essa comissão não entra aqui.</p><button onclick="mesVendas='${P.vm}';irAba('relatorio')">Colocar a %</button></div>`);
+  /* comissão que está se formando com as vendas deste mês */
+  if(comAutoLig() && ym <= hoje){
+    const prox = somaMes(ym, 1), Pn = comPrevista(prox);
+    if(Pn && Pn.total > 0) out.push(`<div class="faixa-info faixa-azul fx-com fx-com-prox" role="status"><p>Comissão das vendas de ${mesSo(ym)} até agora: <b>${moeda(Pn.total)}</b>${Pn.reps > 1 ? ` (${Pn.V.grupos.filter(x=>x.c.v>0).map(x=>`${esc(x.g)} ${moeda(x.c.v)}`).join(' · ')})` : ''}. Entra sozinha em ${mesSo(prox)}, dia ${diaComissao()}, como “a receber”.</p>${prox <= somaMes(hoje,1) ? `<button onclick="mudarMesFin(1)">Ver ${mesSo(prox)}</button>` : ''}</div>`);
+  }
+  return out.join('');
+}
 function lancarComissao(){
   const ym = mesFin || chaveMes(new Date()), V = vendasDoMes(ym);
   const cat = fin().cats.ent.find(c=>norm(c).startsWith('comissao')) || 'Comissão';
@@ -6422,11 +6624,21 @@ function formCategorias(){
   const v = abrirFolha('Categorias e limites', `
     <div class="fx-tipo" role="group" aria-label="Tipo"><button type="button" class="sai" data-t="sai">Despesas</button><button type="button" class="ent" data-t="ent">Entradas</button></div>
     <p class="txt-suave" id="fx-cfg-dica" style="margin:12px 2px 0"></p>
+    <div id="fx-cfg-com"></div>
     <div id="fx-cfg-lista"></div>
     <div class="fx-add-cat"><label class="sr" for="fx-nova">Nova categoria</label><input id="fx-nova" placeholder="Nova categoria" autocapitalize="sentences"><button type="button" class="btn btn-sec" id="fx-add">${ic('mais',20)} Pôr</button></div>`,
     `<button class="btn btn-pri" onclick="fecharFolha()">Pronto</button>`);
-  const lista = v.querySelector('#fx-cfg-lista');
+  const lista = v.querySelector('#fx-cfg-lista'), cfgCom = v.querySelector('#fx-cfg-com');
+  function desenharCom(){
+    cfgCom.innerHTML = tipo!=='ent' ? '' : `<div class="fx-cfg-com">
+      <label class="fx-check" style="margin-top:12px"><input type="checkbox" id="fx-com-auto" ${comAutoLig() ? 'checked' : ''}><span>Lançar a comissão sozinha <small>As vendas de um mês entram no mês seguinte como “a receber”, uma linha por representada.</small></span></label>
+      <label class="campo"><span>Dia do mês em que a comissão costuma cair</span><input id="fx-com-dia" type="number" inputmode="numeric" min="1" max="31" value="${diaComissao()}" ${comAutoLig() ? '' : 'disabled'}></label></div>`;
+    if(tipo!=='ent') return;
+    cfgCom.querySelector('#fx-com-auto').onchange = e=>{ F.comAuto = e.target.checked; finMudouBase(); if(F.comAuto) gerarComissoes(chaveMes(new Date())); salvarJa(); desenharCom(); if(tela.nome==='financas') telaFinancas(); };
+    cfgCom.querySelector('#fx-com-dia').onchange = e=>{ const d = Math.round(Number(e.target.value)); if(!(d >= 1 && d <= 31)){ aviso('Digite um dia de 1 a 31.'); e.target.value = diaComissao(); return; } F.comDia = d; finMudouBase(); const h = chaveMes(new Date()); gerarComissoes(h); gerarComissoes(somaMes(h,1)); salvarJa(); if(tela.nome==='financas') telaFinancas(); aviso(`Comissão passa a cair no dia ${d}.`); };
+  }
   function desenhar(){
+    desenharCom();
     v.querySelectorAll('.fx-tipo button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===tipo));
     v.querySelector('#fx-cfg-dica').textContent = tipo==='sai' ? 'Limite do mês é opcional: o app avisa quando a categoria chega perto ou passa dele.' : 'As categorias aparecem para escolher quando você lança uma entrada.';
     lista.innerHTML = (tipo==='sai' ? `<div class="fx-cfg-cab"><span>Categoria</span><span>Limite por mês</span><span></span></div>` : '<div style="height:10px"></div>')
@@ -6461,13 +6673,13 @@ function formCategorias(){
 function finInicioHTML(){
   if(!E.fin) return '';
   const hoje = chaveMes(new Date());
-  if(gerarFixas(hoje)) salvar();
+  if(gerarFixas(hoje) | gerarComissoes(hoje) | gerarComissoes(somaMes(hoje, 1))) salvar();
   const l = lancAtivos().filter(x=>x.tipo==='sai' && !x.pago && diasAte(x.data) <= 3).sort((a,b)=>a.data.localeCompare(b.data));
   if(!l.length) return '';
   const tot = r2(l.reduce((s,x)=>s+x.valor,0));
   return `<section class="fx-painel" id="fx-painel"><h2>${ic('carteira',20)} Contas para pagar · ${moeda(tot)}</h2>
     ${l.slice(0,5).map(x=>itemFinHTML(x, true)).join('')}
-    <button class="an-ver" onclick="mesFin='';filtroFin='pend';irAba('financas')">${l.length > 5 ? `Ver mais ${l.length-5} nas Finanças ›` : 'Abrir Finanças ›'}</button></section>`;
+    <button class="an-ver" onclick="mesFin='';limparFiltrosFin();filtroFin='pend';irAba('financas')">${l.length > 5 ? `Ver mais ${l.length-5} nas Finanças ›` : 'Abrir Finanças ›'}</button></section>`;
 }
 document.addEventListener('click', e=>{ const p = e.target.closest('#fx-painel'); if(p) cliqueLancFin(e); });
 
@@ -6494,6 +6706,7 @@ function mesclarBaseRemota(b){
   if((b.alt||'') > (F.altBase||'')){
     if(b.cats && Array.isArray(b.cats.ent) && Array.isArray(b.cats.sai)) F.cats = b.cats;
     if(b.limites && typeof b.limites==='object') F.limites = b.limites;
+    if(b.com && typeof b.com==='object'){ F.comAuto = b.com.auto !== false; if(b.com.dia) F.comDia = b.com.dia; if(b.com.inicio && (!F.comInicio || b.com.inicio < F.comInicio)) F.comInicio = b.com.inicio; }
     F.altBase = b.alt; F._sincBase = b.alt; mud = true;
   }
   if(soAqui) F.altBase = agora();
@@ -6527,7 +6740,7 @@ async function sincFinancas(uid){
   if(sujos.length || !base || F.altBase !== F._sincBase){
     if(!F.altBase) F.altBase = agora();
     const versao = F.altBase;
-    await NUVEM.salvarDado(uid, nomeBase, JSON.parse(JSON.stringify({series:F.series.map(semMarcas), cats:F.cats, limites:F.limites, alt:versao, anos})));
+    await NUVEM.salvarDado(uid, nomeBase, JSON.parse(JSON.stringify({series:F.series.map(semMarcas), cats:F.cats, limites:F.limites, com:{auto:F.comAuto!==false, dia:F.comDia||10, inicio:F.comInicio||''}, alt:versao, anos})));
     if(F.altBase === versao){ F._sincBase = versao; F._vistoBase = versao; }
   }
   if(sujos.length || !base) salvarJa();
@@ -6570,21 +6783,24 @@ function pdfFinMes(){
   });
   y += 26;
   if(T.aPagar.n || T.aReceber.n){ f('Barlow','normal',9.5,SUAVE); doc.text([T.aPagar.n ? `Falta pagar ${moeda(T.aPagar.v)} (${T.aPagar.n} ${T.aPagar.n===1?'conta':'contas'})` : '', T.aReceber.n ? `Falta receber ${moeda(T.aReceber.v)}` : ''].filter(Boolean).join('   ·   '), M, y); y += 7; }
-  /* despesas por categoria, com barra */
-  const cats = porCategoria(ym, 'sai');
-  if(cats.length){
-    y += 2; f('Plex','bold',12,MAR); doc.text('Despesas por categoria', M, y); y += 6;
+  /* por categoria, com barra: despesas e entradas */
+  const blocoCats = (tipo, titulo, cor, total) => {
+    const cats = porCategoria(ym, tipo); if(!cats.length) return;
+    quebra(16); y += 2; f('Plex','bold',12,MAR); doc.text(titulo, M, y); y += 6;
     const mx = Math.max(...cats.map(c=>c.v)), bx = M + 62, bwMax = R - 40 - bx;
     cats.forEach(c=>{
       quebra(8);
       f('Barlow','normal',10,TINTA); doc.text(corta(c.cat, 58), M, y);
-      doc.setFillColor(...LAR); doc.roundedRect(bx, y-3.2, Math.max(0.8, bwMax * c.v / mx), 3.6, 0.8, 0.8, 'F');
+      doc.setFillColor(...cor); doc.roundedRect(bx, y-3.2, Math.max(0.8, bwMax * c.v / mx), 3.6, 0.8, 0.8, 'F');
       f('Barlow','bold',10,TINTA); doc.text(moeda(c.v), R, y, {align:'right'});
-      f('Barlow','normal',8.5,SUAVE); doc.text(`${Math.round(c.v / T.sai * 100)}%`, R-26, y, {align:'right'});
-      const l = lerNum(fin().limites[c.cat]); if(l > 0 && c.v > l){ f('Barlow','bold',8,[180,35,24]); doc.text(`passou ${moeda(r2(c.v-l))} do limite`, bx, y+4); y += 3; }
+      f('Barlow','normal',8.5,SUAVE); doc.text(`${Math.round(c.v / (total||1) * 100)}%`, R-26, y, {align:'right'});
+      const l = tipo==='sai' ? lerNum(fin().limites[c.cat]) : 0; if(l > 0 && c.v > l){ f('Barlow','bold',8,[180,35,24]); doc.text(`passou ${moeda(r2(c.v-l))} do limite`, bx, y+4); y += 3; }
       y += 7;
     });
-  }
+    y += 2;
+  };
+  blocoCats('sai', 'Despesas por categoria', LAR, T.sai);
+  blocoCats('ent', 'Entradas por categoria', AZ, T.ent);
   /* lançamentos */
   y += 4; quebra(20); f('Plex','bold',12,MAR); doc.text('Lançamentos', M, y); y += 7;
   f('Barlow','bold',8.5,SUAVE); doc.text('Dia', M+1, y); doc.text('Descrição', M+14, y); doc.text('Categoria', M+92, y); doc.text('Situação', M+136, y); doc.text('Valor', R-1, y, {align:'right'});
@@ -7031,7 +7247,10 @@ const GUIA = [
   {id:'graficos', t:'Ver para onde foi o dinheiro', k:'grafico barras categoria limite saldo mes comparar',
    l:[`No alto fica o <b>saldo do mês</b>: entradas menos despesas.`,
       `O gráfico <b>mês a mês</b> compara entradas (azul) e despesas (laranja) dos últimos 6 meses. Toque num mês para ver os valores.`,
-      `Em <b>Para onde foi o dinheiro</b>, cada categoria tem uma barra. Toque numa para ver só os lançamentos dela.`,
+      `Em <b>Para onde foi o dinheiro</b>, cada categoria tem uma barra. Use os botões <b>Despesas</b> e <b>Entradas</b> para ver de onde veio o dinheiro também. Toque numa categoria para ver só os lançamentos dela; toque de novo (ou no X do filtro) para tirar.`,
+      `Embaixo de cada categoria aparece quanto ela subiu ou desceu em relação ao mês anterior.`,
+      `A <b>comissão</b> entra sozinha: as vendas de um mês viram, no mês seguinte, uma entrada “a receber” para cada representada. Em <b>Entradas</b>, a barra Comissão mostra quanto veio de cada uma. O dia em que cai você muda em <b>Categorias e limites › Entradas</b>.`,
+      `Na lista dá para filtrar <b>Atrasadas</b>, ordenar por <b>maior valor</b> e, abrindo um lançamento, <b>lançar de novo</b> uma cópia.`,
       `Em <b>Categorias e limites</b> você marca quanto quer gastar por mês em cada categoria. O app avisa quando chega perto ou passa.`,
       `Para guardar ou imprimir, toque em <b>PDF</b> no fim da tela.`], ir:'financas'}
  ]},
